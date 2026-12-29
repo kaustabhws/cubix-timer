@@ -19,7 +19,7 @@ import com.aricneto.twistytimer.listener.DialogListenerMessage;
 import com.aricneto.twistytimer.puzzle.TrainerScrambler;
 import com.aricneto.twistytimer.utils.Prefs;
 import com.aricneto.twistytimer.utils.ThemeUtils;
-import com.google.android.material.tabs.TabLayout;
+import com.aricneto.twistytimer.layout.TimerTabLayout;
 
 import androidx.appcompat.content.res.AppCompatResources;
 import androidx.cardview.widget.CardView;
@@ -126,7 +126,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     RelativeLayout rootLayout;
     CardView mToolbar;
     LockedViewPager viewPager;
-    TabLayout tabLayout;
+    TimerTabLayout tabLayout;
     View tabView;
     View puzzleSpinnerLayout;
 
@@ -139,7 +139,6 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
 
     ActionMode actionMode;
 
-    private LinearLayout      tabStrip;
     private NavigationAdapter viewPagerAdapter;
 
     // Stores the current puzzle being timed/shown
@@ -421,8 +420,6 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        // setup background gradient
-        rootLayout.setBackground(ThemeUtils.fetchBackgroundGradient(mContext, ThemeUtils.getPreferredTheme()));
 
         navButtonCategory.setOnClickListener(clickListener);
         navButtonHistory.setOnClickListener(clickListener);
@@ -448,12 +445,8 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         viewPagerAdapter = new NavigationAdapter(getChildFragmentManager());
         viewPager.setAdapter(viewPagerAdapter);
         viewPager.setOffscreenPageLimit(NUM_PAGES - 1);
-        tabLayout.setupWithViewPager(viewPager);
-        tabLayout.setSelectedTabIndicator(0);
-        tabLayout.setTabIconTint(AppCompatResources.getColorStateList(mContext, R.color.tab_color));
-        tabStrip = ((LinearLayout) tabLayout.getChildAt(0));
-
-        tabLayout.getBackground().setColorFilter(ThemeUtils.fetchAttrColor(mContext, R.attr.colorTabBar), PorterDuff.Mode.SRC_IN);
+        tabLayout.setOnTabSelected(position -> viewPager.setCurrentItem(position, true));
+        tabLayout.select(viewPager.getCurrentItem(), false);
 
         // Handle spinner AFTER reading from savedInstanceState, so we can correctly
         // fill the category field in the spinner
@@ -467,6 +460,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
 
             @Override
             public void onPageSelected(int position) {
+                tabLayout.select(position, true);
                 setupPage(position);
                 currentPage = position;
             }
@@ -531,10 +525,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     }
 
     private void activateTabLayout(boolean b) {
-        tabStrip.setEnabled(b);
-        for (int i = 0; i < tabStrip.getChildCount(); i++) {
-            tabStrip.getChildAt(i).setClickable(b);
-        }
+        tabLayout.setEnabled(b);
     }
 
     @Override
@@ -584,6 +575,9 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     }
 
     private void updateHistorySwitchItem() {
+        CharSequence label = getText(history ? R.string.tooltip_show_current_solves : R.string.tooltip_show_history);
+        navButtonHistory.setContentDescription(label);
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(navButtonHistory, label);
         if (history) {
             navButtonHistory.setImageResource(R.drawable.ic_history_on);
             navButtonHistory.animate()
@@ -668,6 +662,11 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
 
 
         // Setup action bar click listener
+        if (currentTimerMode.equals(TIMER_MODE_TRAINER)) {
+            CharSequence label = getText(R.string.tooltip_trainer_categories);
+            puzzleSpinnerLayout.setContentDescription(label);
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(puzzleSpinnerLayout, label);
+        }
         puzzleSpinnerLayout.setOnClickListener(v -> {
             if (currentTimerMode.equals(TimerFragment.TIMER_MODE_TRAINER)) {
                 BottomSheetTrainerDialog bottomSheetTrainerDialog = BottomSheetTrainerDialog.newInstance(currentPuzzleSubset, currentPuzzleCategory);

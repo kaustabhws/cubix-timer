@@ -1,7 +1,6 @@
 package com.aricneto.twistytimer.fragment.dialog;
 
 import android.annotation.SuppressLint;
-import android.app.Dialog;
 import android.content.Context;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
@@ -10,15 +9,11 @@ import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
-import android.widget.FrameLayout;
 import android.widget.ListView;
 import android.widget.TextView;
 
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.adapter.BottomSheetSpinnerAdapter;
-import com.google.android.material.bottomsheet.BottomSheetBehavior;
-import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import androidx.annotation.DrawableRes;
 import androidx.annotation.NonNull;
@@ -32,7 +27,7 @@ import androidx.vectordrawable.graphics.drawable.VectorDrawableCompat;
  * the puzzle selection screen).
  */
 
-public class BottomSheetSpinnerDialog extends BottomSheetDialogFragment {
+public class BottomSheetSpinnerDialog extends SynchronizedRecessedSheet {
 
     AppCompatTextView titleTextView;
     ListView listView;
@@ -47,22 +42,6 @@ public class BottomSheetSpinnerDialog extends BottomSheetDialogFragment {
 
     public static BottomSheetSpinnerDialog newInstance() {
         return new BottomSheetSpinnerDialog();
-    }
-
-    @Override
-    public Dialog onCreateDialog(Bundle savedInstanceState) {
-        BottomSheetDialog dialog = (BottomSheetDialog) super.onCreateDialog(savedInstanceState);
-
-        // This makes the bottomSheet dialog start in the expanded state
-        dialog.setOnShowListener(dia -> {
-            BottomSheetDialog bottomDialog = (BottomSheetDialog) dia;
-            FrameLayout bottomSheet =  bottomDialog .findViewById(com.google.android.material.R.id.design_bottom_sheet);
-            BottomSheetBehavior.from(bottomSheet).setState(BottomSheetBehavior.STATE_EXPANDED);
-            BottomSheetBehavior.from(bottomSheet).setSkipCollapsed(true);
-            BottomSheetBehavior.from(bottomSheet).setHideable(true);
-        });
-
-        return dialog;
     }
 
     @Nullable

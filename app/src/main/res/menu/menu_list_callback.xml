@@ -6,6 +6,7 @@
         android:id="@+id/delete"
         android:icon="@drawable/ic_outline_delete_sweep_24px"
         android:title="@string/action_remove"
+        app:tooltipText="@string/action_remove"
         app:showAsAction="always" />
 
 </menu>

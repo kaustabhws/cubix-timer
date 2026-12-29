@@ -1,0 +1,5 @@
+<resources>
+    <style name="ModalWindowMotion" parent="@android:style/Animation.Dialog">
+        <item name="android:windowExitAnimation">@anim/modal_exit</item>
+    </style>
+</resources>

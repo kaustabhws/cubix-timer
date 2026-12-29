@@ -4,7 +4,7 @@
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:paddingTop="?actionBarPadding"
-    android:paddingBottom="?tabBarSize"
+    android:paddingBottom="48dp"
     tools:context="com.aricneto.twistytimer.fragment.TimerListFragment">
 
     <androidx.recyclerview.widget.RecyclerView
@@ -70,6 +70,8 @@
 
             <ImageView
                 android:id="@+id/add_time_button"
+            android:contentDescription="@string/tooltip_add_time"
+            android:tooltipText="@string/tooltip_add_time"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_alignParentLeft="true"
@@ -104,6 +106,8 @@
 
             <ImageView
                 android:id="@+id/clear_button"
+            android:contentDescription="@string/tooltip_clear_session"
+            android:tooltipText="@string/tooltip_clear_session"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_marginRight="4dp"
@@ -121,6 +125,8 @@
 
             <ImageView
                 android:id="@+id/archive_button"
+            android:contentDescription="@string/tooltip_archive_session"
+            android:tooltipText="@string/tooltip_archive_session"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_toLeftOf="@id/more_button"
@@ -136,6 +142,8 @@
 
             <ImageView
                 android:id="@+id/more_button"
+            android:contentDescription="@string/tooltip_session_actions"
+            android:tooltipText="@string/tooltip_session_actions"
                 android:layout_width="wrap_content"
                 android:layout_height="match_parent"
                 android:layout_alignParentRight="true"

@@ -27,7 +27,6 @@ import com.aricneto.twistytimer.puzzle.TrainerScrambler;
 import com.aricneto.twistytimer.utils.Prefs;
 import com.aricneto.twistytimer.utils.TTIntent;
 import com.aricneto.twistytimer.utils.ThemeUtils;
-import com.google.android.material.bottomsheet.BottomSheetDialogFragment;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatTextView;
@@ -54,7 +53,7 @@ import static com.aricneto.twistytimer.utils.TTIntent.registerReceiver;
  * This code is very similar to {@link AlgListFragment}. We could generalize it to simplify
  * future changes
  */
-public class BottomSheetTrainerDialog extends BottomSheetDialogFragment implements LoaderManager.LoaderCallbacks<Cursor> {
+public class BottomSheetTrainerDialog extends SynchronizedRecessedSheet implements LoaderManager.LoaderCallbacks<Cursor> {
 
     private static final String KEY_SUBSET = "subset";
     private static final String KEY_CATEGORY = "category";

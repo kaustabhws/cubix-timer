@@ -93,6 +93,8 @@
 
         <ImageView
             android:id="@+id/scramble_image"
+            android:contentDescription="@string/tooltip_scramble_diagram"
+            android:tooltipText="@string/tooltip_scramble_diagram"
             android:layout_below="@id/scrambleText"
             tools:background="@color/colorAccent"
             android:layerType="software"
@@ -115,6 +117,8 @@
 
         <ImageView
             android:id="@+id/editButton"
+            android:contentDescription="@string/tooltip_edit_penalty"
+            android:tooltipText="@string/tooltip_edit_penalty"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/divider02"
@@ -127,6 +131,8 @@
 
         <ImageView
             android:id="@+id/commentButton"
+            android:contentDescription="@string/tooltip_edit_comment"
+            android:tooltipText="@string/tooltip_edit_comment"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/divider02"
@@ -138,6 +144,8 @@
 
         <ImageView
             android:id="@+id/overflowButton"
+            android:contentDescription="@string/tooltip_solve_actions"
+            android:tooltipText="@string/tooltip_solve_actions"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/divider02"

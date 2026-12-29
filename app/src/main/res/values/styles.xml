@@ -605,8 +605,13 @@
         <item name="android:textSize">14sp</item>
     </style>
 
+    <style name="SynchronizedSheetWindowAnimation" parent="Animation.Design.BottomSheetDialog">
+        <item name="android:windowEnterAnimation">@null</item>
+    </style>
+
     <style name="AppBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
         <item name="bottomSheetStyle">@style/AppModalStyle</item>
+        <item name="android:windowAnimationStyle">@style/SynchronizedSheetWindowAnimation</item>
     </style>
 
     <style name="AppModalStyle" parent="Widget.Design.BottomSheet.Modal">
@@ -745,13 +750,17 @@
         <item name="android:gravity">center_vertical</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
-        <item name="android:drawablePadding">24dp</item>
+        <item name="android:drawablePadding">16dp</item>
         <item name="android:drawableTint">?android:attr/textColorSecondary</item>
-        <item name="android:background">?attr/selectableItemBackground</item>
-        <item name="android:textAppearance">@style/TextAppearance.AppCompat.Body2</item>
+        <item name="android:textSize">17sp</item>
+    </style>
+
+    <style name="DrawerRow.Primary">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">21sp</item>
     </style>
 
     <style name="DrawerRow.Child">
-        <item name="android:paddingStart">40dp</item>
+        <item name="android:paddingStart">32dp</item>
     </style>
 </resources>

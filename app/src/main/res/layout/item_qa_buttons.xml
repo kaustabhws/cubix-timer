@@ -12,6 +12,8 @@
 
     <ImageView
         android:id="@+id/qa_remove"
+            android:contentDescription="@string/tooltip_delete_solve"
+            android:tooltipText="@string/tooltip_delete_solve"
         android:layout_width="?qaButtonSize"
         android:layout_height="?qaButtonSize"
         android:layout_marginRight="18dp"
@@ -22,6 +24,8 @@
 
     <ImageView
         android:id="@+id/qa_dnf"
+            android:contentDescription="@string/tooltip_apply_dnf"
+            android:tooltipText="@string/tooltip_apply_dnf"
         android:layout_width="?qaButtonSize"
         android:layout_height="?qaButtonSize"
         android:background="?selectableItemBackgroundBorderless"
@@ -31,6 +35,8 @@
 
     <ImageView
         android:id="@+id/qa_plustwo"
+            android:contentDescription="@string/tooltip_apply_plus_two"
+            android:tooltipText="@string/tooltip_apply_plus_two"
         android:layout_width="?qaButtonSize"
         android:layout_height="?qaButtonSize"
         android:layout_marginLeft="18dp"
@@ -42,6 +48,8 @@
 
     <ImageView
         android:id="@+id/qa_comment"
+            android:contentDescription="@string/tooltip_edit_comment"
+            android:tooltipText="@string/tooltip_edit_comment"
         android:layout_width="?qaButtonSize"
         android:layout_height="?qaButtonSize"
         android:background="?selectableItemBackgroundBorderless"

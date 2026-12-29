@@ -228,6 +228,7 @@ public class TimeCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHo
             this.penaltyText = view.findViewById(R.id.penaltyText);
             this.dateText = view.findViewById(R.id.date);
             this.commentIcon = view.findViewById(R.id.commentIcon);
+            com.aricneto.twistytimer.utils.IconTooltips.install(commentIcon);
         }
     }
 }

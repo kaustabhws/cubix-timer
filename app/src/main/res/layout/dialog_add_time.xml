@@ -48,6 +48,8 @@
 
         <ImageView
             android:id="@+id/button_more"
+            android:contentDescription="@string/tooltip_solve_details"
+            android:tooltipText="@string/tooltip_solve_details"
             android:layout_width="wrap_content"
             android:layout_height="0dp"
             android:layout_alignTop="@id/edit_text_time"
@@ -70,6 +72,8 @@
 
         <ImageView
             android:id="@+id/button_save"
+            android:contentDescription="@string/tooltip_save"
+            android:tooltipText="@string/tooltip_save"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/divider02"

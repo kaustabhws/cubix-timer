@@ -18,6 +18,8 @@
 
         <TextView
             android:id="@+id/stats_tab_improvement"
+            android:contentDescription="@string/tooltip_stats_improvement"
+            android:tooltipText="@string/tooltip_stats_improvement"
             style="@style/StatTabTextStyle"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -30,6 +32,8 @@
         <TextView
             android:layout_margin="4dp"
             android:id="@+id/stats_tab_average"
+            android:contentDescription="@string/tooltip_stats_averages"
+            android:tooltipText="@string/tooltip_stats_averages"
             style="@style/StatTabTextStyle"
             android:layout_width="0dp"
             android:layout_height="match_parent"
@@ -41,6 +45,8 @@
         <TextView
             android:layout_margin="4dp"
             android:id="@+id/stats_tab_other"
+            android:contentDescription="@string/tooltip_stats_other"
+            android:tooltipText="@string/tooltip_stats_other"
             style="@style/StatTabTextStyle"
             android:layout_width="0dp"
             android:layout_height="match_parent"

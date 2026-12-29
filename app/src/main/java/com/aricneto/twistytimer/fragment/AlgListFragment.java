@@ -129,7 +129,6 @@ public class AlgListFragment extends BaseFragment implements LoaderManager.Loade
         this.buttonSettings = rootView.findViewById(R.id.nav_button_settings);
         this.recyclerView = rootView.findViewById(R.id.list);
 
-        rootLayout.setBackground(ThemeUtils.fetchBackgroundGradient(getContext(), ThemeUtils.getPreferredTheme()));
 
         titleView.setText(R.string.title_algorithms);
         subtitleView.setText(currentSubset);

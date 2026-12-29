@@ -2,6 +2,11 @@
 
 <notices>
     <notice>
+        <name>Hugeicons Free stroke icons</name>
+        <url>https://github.com/rikkahub/hugeicons-compose</url>
+        <copyright>Icons by Hugeicons (https://hugeicons.com), converted to Android vectors from the RikkaHub Compose port. TickyTimer adapts stroke weights, selected tabs and puzzle markings.</copyright>
+    </notice>
+    <notice>
         <name>TickyTimer — modified 2026-12-29</name>
         <copyright>Derived from TwistyTimer. GNU GPL version 3 or later, without warranty.</copyright>
     </notice>
@@ -117,5 +122,10 @@
         <name>AndroidX and Material Components for Android</name>
         <url>https://github.com/material-components/material-components-android</url>
         <copyright>Apache License 2.0</copyright>
+    </notice>
+    <notice>
+        <name>TiltingSheet Kotlin</name>
+        <url>https://github.com/kaustabhws/tilting-sheet-kotlin</url>
+        <copyright>Copyright (c) 2026 TiltingSheet Contributors — MIT License</copyright>
     </notice>
 </notices>

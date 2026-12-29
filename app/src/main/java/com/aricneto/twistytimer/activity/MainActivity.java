@@ -2,6 +2,10 @@ package com.aricneto.twistytimer.activity;
 
 import android.Manifest;
 import android.app.Activity;
+import com.aricneto.twistytimer.utils.NavigationColors;
+import com.tiltingsheet.TiltSheetPresets;
+import com.tiltingsheet.view.TiltSheetAnimator;
+import com.tiltingsheet.view.TiltableHost;
 import android.content.ClipData;
 import android.content.Context;
 import android.content.Intent;
@@ -83,7 +87,7 @@ import static com.aricneto.twistytimer.utils.TTIntent.CATEGORY_TIME_DATA_CHANGES
 import static com.aricneto.twistytimer.utils.TTIntent.broadcast;
 
 public class MainActivity extends TimerActivity
-        implements ExportImportDialog.ExportImportCallbacks,
+        implements TiltableHost, ExportImportDialog.ExportImportCallbacks,
         PuzzleChooserDialog.PuzzleCallback {
     /**
      * Flag to enable debug logging for this class.
@@ -212,6 +216,7 @@ public class MainActivity extends TimerActivity
         }
 
         handleDrawer(savedInstanceState);
+        sheetAnimator.attach(mDrawerLayout, savedInstanceState);
     }
 
     /* NOTE: Leaving this here (commented out) as it may be useful again (probably soon).
@@ -243,8 +248,35 @@ public class MainActivity extends TimerActivity
     }
    */
 
+    private final TiltSheetAnimator sheetAnimator =
+            new TiltSheetAnimator(TiltSheetPresets.INSTANCE.getRecessedSheet(), false);
+
+    @Override
+    public void onSheetScaleImmediate(float scale) {
+        sheetAnimator.onSheetScaleImmediate(scale);
+    }
+
+    @Override
+    public void animateSheetScale(float targetScale) {
+        sheetAnimator.animateSheetScale(targetScale);
+    }
+
+    private int drawerDestination = TIMER_ID;
+    private final java.util.Map<Integer, TextView> destinationRows = new java.util.HashMap<>();
+    private NavigationColors drawerColors;
+
     private void handleDrawer(Bundle savedInstanceState) {
         mDrawerLayout = findViewById(R.id.root);
+        mDrawerLayout.setBackground(ThemeUtils.fetchBackgroundGradient(this, ThemeUtils.getPreferredTheme()));
+        drawerColors = new NavigationColors(this);
+        View drawer = findViewById(R.id.navigation);
+        drawer.setBackgroundColor(androidx.core.graphics.ColorUtils.setAlphaComponent(drawerColors.surface, 193));
+        android.widget.ImageButton close = findViewById(R.id.drawer_close_button);
+        close.setImageTintList(android.content.res.ColorStateList.valueOf(drawerColors.foreground));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(close, close.getContentDescription());
+        close.setOnClickListener(view -> closeDrawer());
+        ((TextView) findViewById(R.id.drawer_tools_heading)).setTextColor(drawerColors.foreground);
+        if (savedInstanceState != null) drawerDestination = savedInstanceState.getInt("drawerDestination", TIMER_ID);
         bindDestination(R.id.drawer_timer_id, TIMER_ID);
         bindSection(R.id.drawer_trainer_group, R.id.trainer_items, "trainerExpanded", savedInstanceState);
         bindDestination(R.id.drawer_trainer_oll_id, TRAINER_OLL_ID);
@@ -267,14 +299,35 @@ public class MainActivity extends TimerActivity
     }
 
     private void bindDestination(int row, int destination) {
-        findViewById(row).setOnClickListener(view -> {
+        TextView entry = findViewById(row);
+        destinationRows.put(destination, entry);
+        styleDrawerRow(entry, drawerDestination == destination);
+        entry.setOnClickListener(view -> {
+            if (destination == TIMER_ID || destination == TRAINER_OLL_ID || destination == TRAINER_PLL_ID
+                    || destination == OLL_ID || destination == PLL_ID) {
+                styleDrawerRow(destinationRows.get(drawerDestination), false);
+                drawerDestination = destination;
+                styleDrawerRow(entry, true);
+            }
             selectDestination(destination);
             mDrawerLayout.closeDrawers();
         });
     }
 
+    private void styleDrawerRow(TextView row, boolean selected) {
+        int textColor = selected ? drawerColors.onAccent : drawerColors.foreground;
+        row.setTextColor(textColor);
+        row.setCompoundDrawableTintList(android.content.res.ColorStateList.valueOf(textColor));
+        row.setBackground(selected ? NavigationColors.rounded(drawerColors.accent, dp(16)) : null);
+    }
+
+    private int dp(int value) {
+        return Math.round(value * getResources().getDisplayMetrics().density);
+    }
+
     private void bindSection(int row, int group, String key, Bundle state) {
         TextView header = findViewById(row);
+        styleDrawerRow(header, false);
         View children = findViewById(group);
         boolean expanded = state != null && state.getBoolean(key);
         Drawable arrow = header.getCompoundDrawablesRelative()[2].mutate();
@@ -530,6 +583,7 @@ public class MainActivity extends TimerActivity
     @Override
     protected void onDestroy() {
         if (DEBUG_ME) Log.d(TAG, "onDestroy(): " + this);
+        sheetAnimator.detach();
         super.onDestroy();
     }
 
@@ -543,8 +597,10 @@ public class MainActivity extends TimerActivity
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (DEBUG_ME) Log.d(TAG, "onSaveInstanceState(): " + this);
+        outState.putInt("drawerDestination", drawerDestination);
         outState.putBoolean("trainerExpanded", findViewById(R.id.drawer_trainer_group).isSelected());
         outState.putBoolean("algorithmsExpanded", findViewById(R.id.drawer_algorithm_group).isSelected());
+        sheetAnimator.onSaveInstanceState(outState);
         super.onSaveInstanceState(outState);
     }
 

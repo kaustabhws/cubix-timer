@@ -1,28 +1,36 @@
 package com.aricneto.twistytimer.activity;
 
-import com.aricneto.twistify.R;
+import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertNotNull;
+import static org.junit.Assert.assertTrue;
 
+import android.graphics.drawable.RippleDrawable;
+import android.os.Build;
 import android.os.SystemClock;
 import android.view.Gravity;
-import android.view.ViewGroup;
 import android.view.View;
+import android.view.ViewGroup;
 
+import androidx.core.graphics.ColorUtils;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.DialogFragment;
 import androidx.preference.PreferenceFragmentCompat;
-import androidx.viewpager.widget.ViewPager;
-
-import java.util.concurrent.atomic.AtomicBoolean;
 import androidx.test.core.app.ActivityScenario;
 import androidx.test.ext.junit.runners.AndroidJUnit4;
 import androidx.test.platform.app.InstrumentationRegistry;
+import androidx.viewpager.widget.ViewPager;
+
+import com.aricneto.twistify.R;
+import com.aricneto.twistytimer.utils.NavigationColors;
+import com.aricneto.twistytimer.utils.ThemeUtils;
+import com.aricneto.twistytimer.utils.TimerDialog;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
 
-import static org.junit.Assert.assertEquals;
-import static org.junit.Assert.assertNotNull;
-import static org.junit.Assert.assertTrue;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 @RunWith(AndroidJUnit4.class)
 public class NavigationTest {
@@ -59,6 +67,236 @@ public class NavigationTest {
             InstrumentationRegistry.getInstrumentation().waitForIdleSync();
             screen.onActivity(activity -> assertTrue(activity.findViewById(R.id.linechart).isShown()));
         }
+    }
+
+    @Test
+    public void timerExtendsBehindSystemBarsAndSelectsIconTabs() {
+        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(activity -> {
+                View container = activity.findViewById(R.id.main_activity_container);
+                View background = activity.findViewById(R.id.root);
+                assertEquals(background.getHeight(), container.getHeight());
+                WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(container);
+                assertNotNull(insets);
+                assertEquals(insets.getInsets(WindowInsetsCompat.Type.systemBars()).bottom,
+                        container.getPaddingBottom());
+
+                ViewGroup tabs = activity.findViewById(R.id.main_tabs);
+                assertEquals(3, tabs.getChildCount());
+                for (int index = 0; index < tabs.getChildCount(); index++) {
+                    View tab = tabs.getChildAt(index);
+                    assertNotNull(tab.getContentDescription());
+                    assertTrue(!(tab.getBackground() instanceof RippleDrawable));
+                }
+                assertTrue(!(activity.findViewById(R.id.drawer_timer_id).getBackground() instanceof RippleDrawable));
+                assertTrue(!(activity.findViewById(R.id.drawer_settings_id).getBackground() instanceof RippleDrawable));
+                if (Build.VERSION.SDK_INT >= 26) {
+                    assertNotNull(activity.findViewById(R.id.nav_button_settings).getTooltipText());
+                    assertNotNull(activity.findViewById(R.id.scramble_button_reset).getTooltipText());
+                }
+                tabs.getChildAt(2).performClick();
+                assertTrue(tabs.getChildAt(2).isSelected());
+                tabs.getChildAt(0).performClick();
+                assertTrue(tabs.getChildAt(0).isSelected());
+                assertEquals(((View) tabs.getParent()).getWidth(), tabs.getWidth());
+                activity.findViewById(R.id.nav_button_settings).performClick();
+                assertEquals(0, ((ViewPager) activity.findViewById(R.id.pager)).getCurrentItem());
+                DrawerLayout drawer = activity.findViewById(R.id.root);
+                drawer.openDrawer(Gravity.START, false);
+                assertTrue(tabs.getChildAt(0).isSelected());
+                assertEquals(drawer.getWidth(), activity.findViewById(R.id.navigation).getWidth());
+                View links = (View) activity.findViewById(R.id.drawer_timer_id).getParent();
+                View linkViewport = (View) links.getParent();
+                assertEquals(linkViewport.getHeight() / 2f, links.getY() + links.getHeight() / 2f, 1f);
+                activity.findViewById(R.id.drawer_close_button).performClick();
+                drawer.closeDrawer(Gravity.START, false);
+                assertTrue(tabs.getChildAt(0).isSelected());
+            });
+        }
+    }
+
+    @Test
+    public void everyThemeProvidesReadableSurfaceAndSelectionColors() {
+        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(
+                    activity -> {
+                        for (var theme : ThemeUtils.getAllThemes()) {
+                            var themed =
+                                    new android.view.ContextThemeWrapper(
+                                            activity, theme.getResId());
+                            NavigationColors colors = new NavigationColors(themed);
+                            assertTrue(
+                                    theme.getName(),
+                                    ColorUtils.calculateContrast(colors.foreground, colors.surface)
+                                            >= 4.5);
+                            assertTrue(
+                                    theme.getName(),
+                                    ColorUtils.calculateContrast(colors.onAccent, colors.accent)
+                                            >= 4.5);
+                        }
+                    });
+        }
+    }
+
+    @Test
+    public void lightThemeWithTranslucentTextInflatesNavigation() {
+        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(
+                    activity -> {
+                        android.view.ContextThemeWrapper white =
+                                new android.view.ContextThemeWrapper(activity, R.style.WhiteTheme);
+                        com.aricneto.twistytimer.layout.TimerTabLayout tabs =
+                                new com.aricneto.twistytimer.layout.TimerTabLayout(white, null);
+                        assertEquals(3, tabs.getChildCount());
+                        assertTrue(tabs.getChildAt(0).isSelected());
+                        tabs.select(2, false);
+                        assertTrue(tabs.getChildAt(2).isSelected());
+                    });
+        }
+    }
+
+    @Test
+    public void blurSurvivesStackedDialogsUntilTheLastExit() {
+        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            TimerDialog[] dialogs = new TimerDialog[2];
+            screen.onActivity(
+                    activity -> {
+                        dialogs[0] = new TimerDialog(activity).content("First");
+                        dialogs[1] = new TimerDialog(activity).content("Second");
+                        dialogs[0].show();
+                        dialogs[1].show();
+                    });
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            screen.onActivity(
+                    activity -> {
+                        View scene = activity.findViewById(android.R.id.content);
+                        assertTrue(dialogs[0].getWindow().getDecorView().isAttachedToWindow());
+                        assertTrue(dialogs[1].getWindow().getDecorView().isAttachedToWindow());
+                        dialogs[1].dismiss();
+                        assertNotNull(scene.getTag(R.id.dialog_depth));
+                        dialogs[0].dismiss();
+                        assertNotNull(scene.getTag(R.id.dialog_depth));
+                    });
+            AtomicBoolean restored = new AtomicBoolean();
+            long timeout = SystemClock.uptimeMillis() + 3000;
+            do {
+                screen.onActivity(
+                        activity ->
+                                restored.set(
+                                        activity.findViewById(android.R.id.content)
+                                                        .getTag(R.id.dialog_depth)
+                                                == null));
+                if (restored.get()) return;
+                SystemClock.sleep(32);
+            } while (SystemClock.uptimeMillis() < timeout);
+            assertTrue("Blur stayed on after the final exit", restored.get());
+        }
+    }
+
+    @Test
+    public void puzzlePickerKeepsTheTimerStationary() {
+        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(activity -> activity.findViewById(R.id.puzzleSpinner).performClick());
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            screen.onActivity(activity -> {
+                for (androidx.fragment.app.Fragment fragment : activity.getSupportFragmentManager().getFragments()) {
+                    if (fragment instanceof DialogFragment picker) {
+                        View scene = activity.findViewById(android.R.id.content);
+                        assertEquals(1f, scene.getScaleX(), 0f);
+                        assertEquals(1f, scene.getScaleY(), 0f);
+                        assertEquals(0f, scene.getRotationX(), 0f);
+                        picker.dismissNow();
+                        return;
+                    }
+                }
+                throw new AssertionError("Puzzle picker did not open");
+            });
+            waitForScale(screen, android.R.id.content, 1f);
+        }
+    }
+
+    @Test
+    public void scrambleSheetRecedesAndRestoresTheTimer() {
+        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(activity -> {
+                com.aricneto.twistytimer.fragment.dialog.BottomSheetDetailDialog sheet =
+                        com.aricneto.twistytimer.fragment.dialog.BottomSheetDetailDialog.newInstance();
+                sheet.setDetailText("R U R' U'");
+                sheet.setDetailTextSize(1);
+                sheet.showNow(activity.getSupportFragmentManager(), "tilt_test");
+            });
+            verifySheetEntrance(screen);
+            screen.onActivity(
+                    activity -> {
+                        DialogFragment sheet =
+                                (DialogFragment)
+                                        activity.getSupportFragmentManager()
+                                                .findFragmentByTag("tilt_test");
+                        sheet.dismissNow();
+                    });
+            waitForScale(screen, R.id.root, 1f);
+        }
+    }
+
+    private void verifySheetEntrance(ActivityScenario<MainActivity> screen) {
+        AtomicBoolean settled = new AtomicBoolean();
+        long deadline = SystemClock.uptimeMillis() + 4500;
+        do {
+            screen.onActivity(
+                    activity -> {
+                        DialogFragment sheet =
+                                (DialogFragment)
+                                        activity.getSupportFragmentManager()
+                                                .findFragmentByTag("tilt_test");
+                        View panel =
+                                sheet.requireDialog()
+                                        .findViewById(
+                                                com.google.android.material.R.id
+                                                        .design_bottom_sheet);
+                        if (!panel.isLaidOut()) return;
+
+                        View decor = sheet.requireDialog().getWindow().getDecorView();
+                        int[] panelLocation = new int[2];
+                        int[] windowLocation = new int[2];
+                        panel.getLocationInWindow(panelLocation);
+                        decor.getLocationInWindow(windowLocation);
+                        float distance =
+                                decor.getHeight()
+                                        + windowLocation[1]
+                                        - panelLocation[1]
+                                        + panel.getTranslationY();
+                        float panelProgress = 1f - panel.getTranslationY() / distance;
+                        View background = activity.findViewById(R.id.root);
+                        float backgroundProgress = (1f - background.getScaleX()) / 0.08f;
+
+                        // Allow a frame of timing and position rounding across the two windows.
+                        if (backgroundProgress > 0.02f || panel.getTranslationY() > 0f) {
+                            assertEquals(
+                                    "Panel and background opening progress",
+                                    backgroundProgress,
+                                    panelProgress,
+                                    0.18f);
+                        }
+                        assertEquals(0f, background.getRotationX(), 0f);
+                        settled.set(backgroundProgress >= 0.99f && panel.getTranslationY() == 0f);
+                    });
+            if (settled.get()) return;
+            SystemClock.sleep(16);
+        } while (SystemClock.uptimeMillis() < deadline);
+        assertTrue("Sheet entrance did not settle", settled.get());
+    }
+
+    private void waitForScale(ActivityScenario<MainActivity> screen, int id, float target) {
+        AtomicBoolean settled = new AtomicBoolean();
+        long deadline = SystemClock.uptimeMillis() + 4500;
+        do {
+            screen.onActivity(activity ->
+                    settled.set(Math.abs(activity.findViewById(id).getScaleX() - target) < 0.002f
+                            && activity.findViewById(id).getRotationX() == 0f));
+            if (settled.get()) return;
+            SystemClock.sleep(32);
+        } while (SystemClock.uptimeMillis() < deadline);
+        assertTrue("Background scale did not settle at " + target, settled.get());
     }
 
     @Test

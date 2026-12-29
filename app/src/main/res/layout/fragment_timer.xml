@@ -101,6 +101,8 @@
 
     <ImageView
         android:id="@+id/qa_undo"
+            android:contentDescription="@string/tooltip_undo_solve_change"
+            android:tooltipText="@string/tooltip_undo_solve_change"
         app:srcCompat="@drawable/ic_outline_undo_24px"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
@@ -118,6 +120,8 @@
 
     <ImageView
         android:id="@+id/scramble_img"
+            android:contentDescription="@string/tooltip_expand_scramble"
+            android:tooltipText="@string/tooltip_expand_scramble"
         android:layout_width="84dp"
         android:layout_height="68dp"
         android:layout_alignParentBottom="true"
@@ -192,6 +196,8 @@
 
     <ImageView
         android:id="@+id/expanded_image"
+            android:contentDescription="@string/tooltip_close_scramble"
+            android:tooltipText="@string/tooltip_close_scramble"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/scramble_box"

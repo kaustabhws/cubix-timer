@@ -23,6 +23,8 @@
 
         <Spinner
             android:id="@+id/puzzleSpinner"
+            android:contentDescription="@string/tooltip_choose_puzzle"
+            android:tooltipText="@string/tooltip_choose_puzzle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginBottom="16dp" />

@@ -22,6 +22,8 @@
 
         <RelativeLayout
             android:id="@+id/puzzleSpinner"
+            android:contentDescription="@string/tooltip_choose_puzzle"
+            android:tooltipText="@string/tooltip_choose_puzzle"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
             android:layout_centerHorizontal="true"
@@ -75,6 +77,8 @@
 
         <ImageView
             android:id="@+id/nav_button_category"
+            android:contentDescription="@string/tooltip_choose_category"
+            android:tooltipText="@string/tooltip_choose_category"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentEnd="true"
@@ -92,6 +96,8 @@
 
         <ImageView
             android:id="@+id/nav_button_history"
+            android:contentDescription="@string/tooltip_show_history"
+            android:tooltipText="@string/tooltip_show_history"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
@@ -109,6 +115,8 @@
 
         <ImageView
             android:id="@+id/nav_button_settings"
+            android:contentDescription="@string/tooltip_open_navigation"
+            android:tooltipText="@string/tooltip_open_navigation"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentStart="true"

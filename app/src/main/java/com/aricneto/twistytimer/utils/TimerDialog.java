@@ -42,6 +42,12 @@ public final class TimerDialog extends AlertDialog {
         super(context);
     }
 
+    @Override
+    protected void onStart() {
+        super.onStart();
+        DialogDepth.attach(this);
+    }
+
     public TimerDialog title(int resource) {
         setTitle(resource);
         return this;

@@ -62,6 +62,8 @@
 
         <ImageView
             android:id="@+id/commentIcon"
+            android:contentDescription="@string/tooltip_solve_has_comment"
+            android:tooltipText="@string/tooltip_solve_has_comment"
             tools:visibility="visible"
             android:alpha="0.80"
             android:visibility="gone"

@@ -47,6 +47,8 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/scramble_button_reset"
+            android:contentDescription="@string/tooltip_new_scramble"
+            android:tooltipText="@string/tooltip_new_scramble"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_alignParentRight="true"
@@ -54,13 +56,15 @@
             android:clickable="true"
             android:focusable="true"
             android:background="?selectableItemBackgroundBorderless"
-            android:padding="6dp"
+            android:padding="8dp"
             android:layout_marginRight="4dp"
             app:tint="?colorItemListText"
             app:srcCompat="@drawable/ic_outline_cached_24px" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/scramble_button_edit"
+            android:contentDescription="@string/tooltip_edit_scramble"
+            android:tooltipText="@string/tooltip_edit_scramble"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_toLeftOf="@id/scramble_button_reset"
@@ -69,12 +73,14 @@
             android:focusable="true"
             android:layout_marginRight="4dp"
             android:background="?selectableItemBackgroundBorderless"
-            android:padding="6dp"
+            android:padding="8dp"
             app:tint="?colorItemListText"
             app:srcCompat="@drawable/ic_outline_edit_24px" />
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/scramble_button_hint"
+            android:contentDescription="@string/tooltip_scramble_hints"
+            android:tooltipText="@string/tooltip_scramble_hints"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_alignParentLeft="true"
@@ -91,6 +97,8 @@
 
         <androidx.appcompat.widget.AppCompatImageView
             android:id="@+id/scramble_button_manual_entry"
+            android:contentDescription="@string/tooltip_add_time"
+            android:tooltipText="@string/tooltip_add_time"
             android:layout_width="36dp"
             android:layout_height="36dp"
             android:layout_toRightOf="@id/scramble_button_hint"

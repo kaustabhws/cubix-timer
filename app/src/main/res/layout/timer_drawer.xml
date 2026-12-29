@@ -1,118 +1,148 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
     android:id="@+id/navigation"
-    android:layout_width="280dp"
+    android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:layout_gravity="start"
-    android:background="?android:attr/colorBackground">
+    android:clipToPadding="false">
 
-    <LinearLayout
+    <ScrollView
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical">
+        android:layout_height="match_parent"
+        android:fillViewport="true"
+        android:scrollbars="none">
 
-        <include layout="@layout/drawer_header" />
-
-        <TextView
-            android:id="@+id/drawer_timer_id"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_timer_24px"
-            android:text="@string/drawer_title_timer" />
-
-        <TextView
-            android:id="@+id/drawer_trainer_group"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_control_camera_24px"
-            android:drawableEnd="@drawable/drawer_chevron"
-            android:text="@string/drawer_title_trainer" />
-
-        <LinearLayout
-            android:id="@+id/trainer_items"
+        <FrameLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
+            android:paddingTop="58dp"
+            android:paddingBottom="58dp">
 
-            <TextView
-                android:id="@+id/drawer_trainer_oll_id"
-                style="@style/DrawerRow.Child"
-                android:drawableStart="@drawable/ic_oll_black_24dp"
-                android:text="@string/drawer_title_oll" />
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center_vertical"
+                android:orientation="vertical"
+                android:paddingStart="20dp"
+                android:paddingEnd="20dp">
 
-            <TextView
-                android:id="@+id/drawer_trainer_pll_id"
-                style="@style/DrawerRow.Child"
-                android:drawableStart="@drawable/ic_pll_black_24dp"
-                android:text="@string/drawer_title_pll" />
-        </LinearLayout>
+                <TextView
+                    android:id="@+id/drawer_timer_id"
+                    style="@style/DrawerRow.Primary"
+                    android:drawableStart="@drawable/ic_outline_timer_24px"
+                    android:text="@string/drawer_title_timer" />
 
-        <TextView
-            android:id="@+id/drawer_algorithm_group"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_library_books_24px"
-            android:drawableEnd="@drawable/drawer_chevron"
-            android:text="@string/title_algorithms" />
+                <TextView
+                    android:id="@+id/drawer_trainer_group"
+                    style="@style/DrawerRow.Primary"
+                    android:drawableStart="@drawable/ic_outline_control_camera_24px"
+                    android:drawableEnd="@drawable/drawer_chevron"
+                    android:text="@string/drawer_title_trainer" />
 
-        <LinearLayout
-            android:id="@+id/algorithms_items"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:visibility="gone">
+                <LinearLayout
+                    android:id="@+id/trainer_items"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
-            <TextView
-                android:id="@+id/drawer_oll_id"
-                style="@style/DrawerRow.Child"
-                android:drawableStart="@drawable/ic_oll_black_24dp"
-                android:text="@string/drawer_title_oll" />
+                    <TextView
+                        android:id="@+id/drawer_trainer_oll_id"
+                        style="@style/DrawerRow.Child"
+                        android:drawableStart="@drawable/ic_oll_black_24dp"
+                        android:text="@string/drawer_title_oll" />
 
-            <TextView
-                android:id="@+id/drawer_pll_id"
-                style="@style/DrawerRow.Child"
-                android:drawableStart="@drawable/ic_pll_black_24dp"
-                android:text="@string/drawer_title_pll" />
-        </LinearLayout>
+                    <TextView
+                        android:id="@+id/drawer_trainer_pll_id"
+                        style="@style/DrawerRow.Child"
+                        android:drawableStart="@drawable/ic_pll_black_24dp"
+                        android:text="@string/drawer_title_pll" />
+                </LinearLayout>
 
-        <TextView
-            style="@style/DrawerRow"
-            android:text="@string/drawer_title_other"
-            android:textColor="?android:attr/textColorSecondary" />
+                <TextView
+                    android:id="@+id/drawer_algorithm_group"
+                    style="@style/DrawerRow.Primary"
+                    android:drawableStart="@drawable/ic_outline_library_books_24px"
+                    android:drawableEnd="@drawable/drawer_chevron"
+                    android:text="@string/title_algorithms" />
 
-        <TextView
-            android:id="@+id/drawer_export_import_id"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_folder_24px"
-            android:text="@string/drawer_title_export_import" />
+                <LinearLayout
+                    android:id="@+id/algorithms_items"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:visibility="gone">
 
-        <TextView
-            android:id="@+id/drawer_theme_id"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_palette_24px"
-            android:text="@string/drawer_title_changeTheme" />
+                    <TextView
+                        android:id="@+id/drawer_oll_id"
+                        style="@style/DrawerRow.Child"
+                        android:drawableStart="@drawable/ic_oll_black_24dp"
+                        android:text="@string/drawer_title_oll" />
 
-        <TextView
-            android:id="@+id/drawer_scheme_id"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_format_paint_24px"
-            android:text="@string/drawer_title_changeColorScheme" />
+                    <TextView
+                        android:id="@+id/drawer_pll_id"
+                        style="@style/DrawerRow.Child"
+                        android:drawableStart="@drawable/ic_pll_black_24dp"
+                        android:text="@string/drawer_title_pll" />
+                </LinearLayout>
 
-        <TextView
-            android:id="@+id/drawer_settings_id"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_settings_24px"
-            android:text="@string/action_settings" />
+                <TextView
+                    android:id="@+id/drawer_tools_heading"
+                    style="@style/DrawerRow"
+                    android:layout_marginTop="8dp"
+                    android:minHeight="36dp"
+                    android:text="@string/drawer_tools"
+                    android:textSize="12sp" />
 
-        <TextView
-            android:id="@+id/drawer_about_id"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_help_outline_24px"
-            android:text="@string/drawer_about" />
+                <TextView
+                    android:id="@+id/drawer_export_import_id"
+                    style="@style/DrawerRow"
+                    android:drawableStart="@drawable/ic_outline_folder_24px"
+                    android:text="@string/drawer_title_export_import" />
 
-        <TextView
-            android:id="@+id/drawer_debug"
-            style="@style/DrawerRow"
-            android:drawableStart="@drawable/ic_outline_help_outline_24px"
-            android:text="DEBUG OPTION - ADD 10000 SOLVES"
-            android:visibility="gone" />
-    </LinearLayout>
-</ScrollView>
+                <TextView
+                    android:id="@+id/drawer_theme_id"
+                    style="@style/DrawerRow"
+                    android:drawableStart="@drawable/ic_outline_palette_24px"
+                    android:text="@string/drawer_title_changeTheme" />
+
+                <TextView
+                    android:id="@+id/drawer_scheme_id"
+                    style="@style/DrawerRow"
+                    android:drawableStart="@drawable/ic_outline_format_paint_24px"
+                    android:text="@string/drawer_title_changeColorScheme" />
+
+                <TextView
+                    android:id="@+id/drawer_settings_id"
+                    style="@style/DrawerRow"
+                    android:drawableStart="@drawable/ic_outline_settings_24px"
+                    android:text="@string/action_settings" />
+
+                <TextView
+                    android:id="@+id/drawer_about_id"
+                    style="@style/DrawerRow"
+                    android:drawableStart="@drawable/ic_outline_help_outline_24px"
+                    android:text="@string/drawer_about" />
+
+                <TextView
+                    android:id="@+id/drawer_debug"
+                    style="@style/DrawerRow"
+                    android:drawableStart="@drawable/ic_outline_help_outline_24px"
+                    android:text="DEBUG OPTION - ADD 10000 SOLVES"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </FrameLayout>
+    </ScrollView>
+
+    <androidx.appcompat.widget.AppCompatImageButton
+        android:id="@+id/drawer_close_button"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:layout_gravity="top|end"
+        android:layout_marginEnd="16dp"
+        android:background="@null"
+        android:contentDescription="@string/drawer_close_action"
+        android:tooltipText="@string/drawer_close_action"
+        app:srcCompat="@drawable/ic_navigation_close" />
+</FrameLayout>

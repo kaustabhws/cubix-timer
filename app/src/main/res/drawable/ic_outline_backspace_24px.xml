@@ -1,9 +1,12 @@
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
-    android:width="24dp"
-    android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24">
-  <path
-      android:fillColor="#FF000000"
-      android:pathData="M22,3L7,3c-0.69,0 -1.23,0.35 -1.59,0.88L0,12l5.41,8.11c0.36,0.53 0.9,0.89 1.59,0.89h15c1.1,0 2,-0.9 2,-2L24,5c0,-1.1 -0.9,-2 -2,-2zM22,19L7.07,19L2.4,12l4.66,-7L22,5v14zM10.41,17L14,13.41 17.59,17 19,15.59 15.41,12 19,8.41 17.59,7 14,10.59 10.41,7 9,8.41 12.59,12 9,15.59z"/>
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="24" android:viewportHeight="24">
+    <group android:pivotX="12" android:scaleX="-1">
+    <path android:strokeColor="#FF000000" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M2,12C2,8.22876,2,6.34315,3.17157,5.17157C4.34315,4,6.22876,4,10,4H13C14.9628,4,15.9443,4,16.7889,4.42229C17.6334,4.84458,18.2223,5.62972,19.4,7.2C21.1333,9.51111,22,10.6667,22,12C22,13.3333,21.1333,14.4889,19.4,16.8C18.2223,18.3703,17.6334,19.1554,16.7889,19.5777C15.9443,20,14.9628,20,13,20H10C6.22876,20,4.34315,20,3.17157,18.8284C2,17.6569,2,15.7712,2,12Z" />
+    <path android:strokeColor="#FF000000" android:strokeWidth="2"
+        android:strokeLineCap="round" android:strokeLineJoin="round"
+        android:pathData="M14,9L8,14.9996M14,15L8,9.00039" />
+    </group>
 </vector>

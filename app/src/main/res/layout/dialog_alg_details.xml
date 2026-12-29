@@ -85,6 +85,8 @@ R' U2 R2 U R' U R U2 y R' F' R" />
 
         <ImageView
             android:id="@+id/editButton"
+            android:contentDescription="@string/tooltip_edit_algorithm"
+            android:tooltipText="@string/tooltip_edit_algorithm"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentRight="true"
@@ -97,6 +99,8 @@ R' U2 R2 U R' U R U2 y R' F' R" />
 
         <ImageView
             android:id="@+id/progressButton"
+            android:contentDescription="@string/tooltip_set_progress"
+            android:tooltipText="@string/tooltip_set_progress"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_below="@id/divider02"
@@ -109,6 +113,8 @@ R' U2 R2 U R' U R U2 y R' F' R" />
 
         <ImageView
             android:id="@+id/revertButton"
+            android:contentDescription="@string/tooltip_reset_algorithm"
+            android:tooltipText="@string/tooltip_reset_algorithm"
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_alignParentLeft="true"
