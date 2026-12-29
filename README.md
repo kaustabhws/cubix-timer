@@ -1,22 +1,30 @@
-<p align="center">
-  <img src="https://i.imgur.com/OLlZRiO.png?1"/>
-</p>
+# TickyTimer
 
-<a href="https://play.google.com/store/apps/details?id=com.aricneto.twistytimer" target="_blank">
-  <img alt="Get it on Google Play"
-       src="https://play.google.com/intl/en_us/badges/images/generic/en-play-badge.png" height="60"/>
-</a>
+TickyTimer is an Android speedcubing timer derived from [TwistyTimer 4.7.0](https://github.com/aricneto/TwistyTimer/tree/2fcd6f7d2697a0810f37245ac033f1da12448382) by Ariovaldo Neto and the TwistyTimer community. This repository contains the modified app. The original project remains at [aricneto/TwistyTimer](https://github.com/aricneto/TwistyTimer).
 
-Twisty Timer is a Material Design twisty puzzle timer for Android. It uses the TNoodle library to generate scramble sequences for all current official speedsolving puzzles.  
+## Changes on 2026-12-29
 
-If you would like to add a new feature or fix something, just send a pull request.  
+- Restored the upstream debug build using AndroidX Preference, AppCompat and a repository mirror scoped to Vintage Chroma. The local tag `twistytimer-working-debug` marks that baseline.
+- Changed the application ID to `com.tickytimer.android` and version to 0.1.0-dev. Debug builds append `.debug`. Each installation has its own solves, preferences and file provider.
+- Revised About and license notices, archived the original contributor credits, and removed the original feedback, rating, translation recruitment and donation actions.
 
-Special thanks to Prisma Puzzle Timer, TNoodle and PlusTimer for being my inspirations to create this project :).
+## Build a debug APK
 
-# I want to translate this app! [![Crowdin](https://d322cqt584bo4o.cloudfront.net/twisty-timer/localized.svg)](https://crowdin.com/project/twisty-timer)
-If you're interested in translating Twisty Timer, just go to <a href="https://crowdin.com/project/twisty-timer">this page</a> and select your language. If it's not on the list, just contact me and I'll add it.
+Use JDK 11 and set ANDROID_HOME to an Android SDK with Platform 33 and Build Tools 28.0.3. From this checkout in PowerShell, run:
 
-If you spot a problem in any of the translations, please correct it on the Crowdin page and send me a message, don't open a request here! This makes it easier to manage the localizations.
+    .\gradlew.bat :app:assembleDebug
+
+The APK is written to app/build/outputs/apk/debug/app-debug.apk.
+
+## Source and credits
+
+When distributing an APK, make its matching source, build scripts and modifications available under the GPL. The upstream link covers the original version only. This checkout contains the TickyTimer changes.
+
+- [TwistyTimer contributors](contributors.txt) and [original translators](app/src/main/res/raw/translators)
+- [Prisma Puzzle Timer solver license](app/src/main/java/com/aricneto/twistytimer/solver/LICENSE) and [data structure credits](app/src/main/java/com/aricneto/twistytimer/structures/README)
+- [Third-party notices](app/src/main/res/raw/notices_app) and [app dependencies](app/build.gradle)
+
+TwistyTimer credits Prisma Puzzle Timer, TNoodle and PlusTimer as inspirations. The inherited code uses TNoodle for scrambles.
 
 # License (GNU GPL v3)
 

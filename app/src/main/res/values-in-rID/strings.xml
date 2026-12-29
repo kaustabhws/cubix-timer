@@ -36,8 +36,6 @@
     <string name="clearEnabledSummary">Tombol \"Hapus\" ditampilkan pada daftar waktu, memungkinkan Anda untuk menghapus semua penyelesaian dari sesi sekarang</string>
     <string name="clearEnabledTitle">Tampilkan tombol \"Hapus\"</string>
     <string name="contact">Kontak</string>
-    <string name="contributors">Kontributor</string>
-    <string name="contributors_content">Terima kasih banyak kepada orang-orang ini untuk berkontribusi dalam pengembangan aplikasi ini:%1$s</string>
     <string name="cube_222">Kubus 2x2</string>
     <string name="cube_333">Kubus 3x3</string>
     <string name="cube_444">Kubus 4x4</string>
@@ -120,7 +118,7 @@
     <string name="pagerEnabledSummary">Jika pengaturan ini dimatikan, Anda harus mengetuk label untuk berpindah di antara mereka.</string>
     <string name="pagerEnabledTitle">Perbolehkan menggeser antara label</string>
     <string name="panel_swipe_down_to_hide">Geser ke bawah untuk menyembunyikan</string>
-    <string name="permission_denied_explanation">Agar fitur ekspor/impor bekerja, Anda perlu memberi izin Twisty Timer untuk mengakses penyimpanan eksternal Anda.</string>
+    <string name="permission_denied_explanation">Agar fitur ekspor/impor bekerja, Anda perlu memberi izin TickyTimer untuk mengakses penyimpanan eksternal Anda.</string>
     <string name="personal_best_message">Selamat!\nAnda telah mengalahkan waktu terbaik Anda sebelumnya untuk %1$s</string>
     <string name="personal_worst_message">Selamat!\nTadi adalah penyelesaian terburuk Anda sejauh ini, mengalahkan rekor Anda sebelumnya untuk %1$s</string>
     <string name="pref_category_title_inspection">Inspeksi</string>
@@ -160,8 +158,6 @@
     <string name="startCueSummary">Ubah warna teks saat penghitung waktu siap dimulai</string>
     <string name="startCueTitle">Isyarat mulai</string>
     <string name="task_remove">Hapus</string>
-    <string name="testers">Penguji</string>
-    <string name="testers_content">Terima kasih banyak kepada orang-orang ini untuk memberikan masukan berharga selama masa alpha aplikasi:\n•dogelition_man\n•greengorilla60\n•Richiebay</string>
     <string name="timer_text_offset">Ofset teks penghitung waktu</string>
     <string name="timer_text_offset_summary">Kontrol posisi teks penghitung waktu</string>
     <string name="timer_text_size">Ukuran teks penghitung waktu</string>

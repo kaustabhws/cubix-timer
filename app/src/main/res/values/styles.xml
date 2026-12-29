@@ -738,4 +738,13 @@
 
     <style name="DefaultTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
 
+    <style name="AboutLink">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_margin">8dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:background">@drawable/outline_background_card</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/black_light_100</item>
+    </style>
 </resources>

@@ -37,8 +37,6 @@
     <string name="clearEnabledSummary">समय सूचि में दिया हुआ \"हटाएँ\" बटन, वर्तमानकालिक सत्र से सारे सॉल्व को हटाने में मदद करेगा।</string>
     <string name="clearEnabledTitle">मिटाने वाला बटन दिखाए</string>
     <string name="contact">संपर्क करें</string>
-    <string name="contributors">सहयोगी</string>
-    <string name="contributors_content">ऐप के विकास में योगदान करने के लिए इन लोगों को बहुत धन्यवाद:%1$s</string>
     <string name="cube_222">2x2 क्यूब</string>
     <string name="cube_333">3x3 क्यूब</string>
     <string name="cube_444">4x4 क्यूब</string>
@@ -186,8 +184,6 @@
     <string name="startCueSummary">जब टाइमर शुरु करने के लिए तैयार हो तो टेक्स्ट का रंग बदलें</string>
     <string name="startCueTitle">संकेत चालू करें</string>
     <string name="task_remove">हटाएं</string>
-    <string name="testers">परीक्षक</string>
-    <string name="testers_content">ऐप की अल्फा स्थिति के दौरान मूल्यवान प्रतिक्रिया प्रदान करने के लिए इन लोगों को बहुत धन्यवाद:\n\n•dogelition_man\n•greengorilla60\n•Richiebay</string>
     <string name="timer_text_offset">टाइमर टेक्स्ट ऑफ़सेट</string>
     <string name="timer_text_offset_summary">टाइमर टेक्स्ट की स्थिति को नियंत्रित करता है</string>
     <string name="timer_text_size">टाइमर के टेक्स्ट का आकार</string>
@@ -239,7 +235,6 @@
     <string name="trainer_help_message">ट्रेनिंग शुरू करने के लिए, उन केस को चुनें जिनसे आप ट्रेन होना चाहते हैं\nअलग-अलग केस सेटों की श्रेणी भी बना सकते हैं।</string>
     <string name="trainer_spinner_title">ट्रेन के लिए मामलों का चयन करें</string>
     <string name="trainer_select_all">सभी चुनें</string>
-    <string name="about_translate_title">ट्विस्टी टाइमर को अनुवाद करने में मदद करें</string>
     <string name="dialog_add_time_use_scramble">वर्तमान स्क्रैम्बल को सेव करें</string>
     <string name="pref_summary_new">हाल ही में जोड़े गए पसंद</string>
     <string name="pref_summary_tint_navigation">प्रयोगात्मक. थीम के रंगों के साथ नेविगेशन पट्टी टिंट करता है.\nकेवल एंड्रॉइड लॉलीपॉप और उसके ऊपर के संस्करण पर काम करता है!</string>
@@ -250,7 +245,6 @@
     <string name="pref_screen_title_general">सामान्य</string>
     <string name="pref_screen_title_list">सूची</string>
     <string name="unarchive_dialog_summary">आपके पास वर्तमान में %1$d हल संग्रहित हैं.\n\nआप कितने हल संगृहीत करना चाहते हैं? यह सबसे पहले हाल ही में के हल अप्रकाशित करेगा</string>
-    <string name="donation_message">आपका दान मुझे हर किसी के लिए ट्विस्टी टाइमर को बेहतर बनाने में मदद करता है :)</string>
     <string name="pref_animation_duration_title">एनिमेशन अवधि</string>
     <string name="pref_animation_duration_summary">सभी टाइमर एनिमेशन हेतु मिलीसेकंड में अवधि को नियंत्रित करता है</string>
     <string name="pref_screen_title_statistics">आंकड़े</string>

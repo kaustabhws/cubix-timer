@@ -37,8 +37,6 @@
     <string name="clearEnabledSummary">\"Išvalyti\" mygtukas yra rodomas laikų sąraše ir leis jums pašalinti sprendimus iš dabartinės sesijos</string>
     <string name="clearEnabledTitle">Rodyti \"Išvalyti\" mygtuką</string>
     <string name="contact">Kontaktai</string>
-    <string name="contributors">Pagalbininkai</string>
-    <string name="contributors_content">Didelis ačiū šitiems žmonėms padedant su programėle:%1$s</string>
     <string name="cube_222">2x2 Kubas</string>
     <string name="cube_333">3x3 Kubas</string>
     <string name="cube_444">4x4 Kubas</string>
@@ -123,7 +121,7 @@
     <string name="pagerEnabledSummary">Jei šis nustatymas išjungtas, jūs turėsite paliesti kortėlę, kad ją perjungtūte.</string>
     <string name="pagerEnabledTitle">Leisti braukti tarp kortų</string>
     <string name="panel_swipe_down_to_hide">Braukite žemyn, kad paslėptumėte</string>
-    <string name="permission_denied_explanation">Kad eksportavimas/importavimas veiktų, jums reikia suteikti Twisty Timer leidimą pasiekti išorinę saugyklą (SD kortą).</string>
+    <string name="permission_denied_explanation">Kad eksportavimas/importavimas veiktų, jums reikia suteikti TickyTimer leidimą pasiekti išorinę saugyklą (SD kortą).</string>
     <string name="personal_best_message">Sveikinimai!\nJūs įveikėte savo asmeninį rekordą %1$s</string>
     <string name="personal_worst_message">Sveikinimai!\nTai prasčiausis jūsų sprendimas kol kas, įveikiant jūsų rekordą %1$s</string>
     <string name="pref_category_title_advanced">Plačiau</string>
@@ -180,8 +178,6 @@
     <string name="startCueSummary">Pakeisti laikmačio spalvą, kai galima pradėti</string>
     <string name="startCueTitle">Pradėti cue</string>
     <string name="task_remove">Pašalinti</string>
-    <string name="testers">Testuotojai</string>
-    <string name="testers_content">Didelis ačiū šitiems žmonėms, kurie davė vertingų atsiliepimų programėlės alfa statijoje:\n\n•dogelition_man\n•greengorilla60\n•Richiebay</string>
     <string name="timer_text_offset">Laikmačio teksto ofsetas</string>
     <string name="timer_text_offset_summary">Kontroliuoja laikmačio teksto vietą</string>
     <string name="timer_text_size">Laikmačio teksto dydis</string>
@@ -233,7 +229,6 @@
     <string name="trainer_help_message">Kad pradėti treniruotis, pasirinkite atvejus kuriuos norite treniruotis paspaudus užrašą viršuje\nTaip pat galite sukurti kategorijas su skirtingais atvejais</string>
     <string name="trainer_spinner_title">Pasirinkite kuriuos atvejus treniruotis</string>
     <string name="trainer_select_all">Pasirinkti viską</string>
-    <string name="about_translate_title">Padėkite išversti Twisty Timer!</string>
     <string name="dialog_add_time_use_scramble">Išsaugoti mišinį</string>
     <string name="pref_summary_new">Ne seniai pridėti nustatymai</string>
     <string name="pref_summary_tint_navigation">Eksperimentinis. Atspindi naršymo juostą su temos spalva.\nVeikia tik su \"Android Lollipop\" ir aukštesnėmis versijomis!</string>

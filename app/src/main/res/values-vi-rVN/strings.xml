@@ -37,8 +37,6 @@
     <string name="clearEnabledSummary">Nút \"Xóa\" được hiển thị trong danh sách thời gian và cho phép bạn xóa tất cả lượt giải khỏi phiên hiện tại</string>
     <string name="clearEnabledTitle">Hiển thị nút \"Xóa\"</string>
     <string name="contact">Liên lạc</string>
-    <string name="contributors">Người đóng góp</string>
-    <string name="contributors_content">Rất cảm ơn những người này đã đóng góp cho sự phát triển của ứng dụng: %1$s</string>
     <string name="cube_222">Khối 2×2</string>
     <string name="cube_333">Khối 3×3</string>
     <string name="cube_444">Khối 4×4</string>
@@ -131,7 +129,7 @@
     <string name="pagerEnabledSummary">Nếu vô hiệu hoá cài đặt này, bạn sẽ phải nhấn vào các tab để chuyển đổi giữa chúng.</string>
     <string name="pagerEnabledTitle">Cho phép vuốt giữa các tab</string>
     <string name="panel_swipe_down_to_hide">Vuốt xuống để ẩn</string>
-    <string name="permission_denied_explanation">Đối với các tính năng xuất/nhập để làm việc, bạn cần cấp Twisty Timer quyền truy cập vào bộ nhớ ngoài của bạn.</string>
+    <string name="permission_denied_explanation">Đối với các tính năng xuất/nhập để làm việc, bạn cần cấp TickyTimer quyền truy cập vào bộ nhớ ngoài của bạn.</string>
     <string name="personal_best_message">Xin chúc mừng!\nBạn vừa đánh bại lượt chơi giỏi nhất trước đây của mình bằng%1$s</string>
     <string name="personal_worst_message">Xin lỗi!\nĐó là lượt giải tệ nhất mà bạn đã thực hiện cho đến nay, đánh bại kỷ lục của bạn bằng cách%1$s</string>
     <string name="pref_category_title_advanced">Nâng cao</string>
@@ -185,8 +183,6 @@
     <string name="startCueSummary">Thay đổi màu văn bản khi bộ đếm thời gian đã sẵn sàng để bắt đầu</string>
     <string name="startCueTitle">Bắt đầu bấm giờ</string>
     <string name="task_remove">Xóa</string>
-    <string name="testers">Người kiểm tra</string>
-    <string name="testers_content">Cảm ơn rất nhiều nhờ những người này cung cấp phản hồi có giá trị trong trạng thái Alpha của ứng dụng:\n\n•Dogelition_man\n• GreenGorilla60\n• RichieBay</string>
     <string name="timer_text_offset">Tóm tắt văn bản bộ đếm thời gian</string>
     <string name="timer_text_offset_summary">Kiểm soát vị trí văn bản của bộ đếm thời gian</string>
     <string name="timer_text_size">Kích cỡ văn bản timer</string>
@@ -238,7 +234,6 @@
     <string name="trainer_help_message">Để bắt đầu đào tạo, chọn những trường hợp bạn muốn để đào tạo bằng cách khai thác các tiêu đề trên\nbạn cũng có thể tạo thể loại với các trường hợp khác nhau</string>
     <string name="trainer_spinner_title">Chọn các trường hợp để đào tạo</string>
     <string name="trainer_select_all">Chọn tất cả</string>
-    <string name="about_translate_title">Trợ giúp dịch Twisty Timer!</string>
     <string name="dialog_add_time_use_scramble">Lưu scramble hiện tại</string>
     <string name="pref_summary_new">Mới được thêm vào tùy chọn</string>
     <string name="pref_summary_tint_navigation">Thử nghiệm. Gợi ý thanh điều hướng với màu chủ đề.\nChỉ hoạt động trên Android Lollipop trở lên!</string>
@@ -249,7 +244,6 @@
     <string name="pref_screen_title_general">Chung</string>
     <string name="pref_screen_title_list">Danh sách</string>
     <string name="unarchive_dialog_summary">Bạn hiện đang có %1$d lượt giải lưu trữ.\n\n bạn muốn hủy bao nhiêu lượt giải? Điều này sẽ hủy lưu trữ các lượt giải gần đây nhất đầu tiên.</string>
-    <string name="donation_message">Đóng góp của bạn sẽ giúp tôi thực hiện Twisty timer thậm chí tốt hơn cho tất cả mọi người :)</string>
     <string name="pref_animation_duration_title">Thời gian hiệu ứng</string>
     <string name="pref_animation_duration_summary">Kiểm soát thời lượng tính bằng mili giây cho tất cả hiệu ứng bấm giờ</string>
     <string name="pref_screen_title_statistics">Số Liệu Thống Kê</string>

@@ -30,8 +30,6 @@ import android.widget.Toast;
 
 import com.afollestad.materialdialogs.DialogAction;
 import com.afollestad.materialdialogs.MaterialDialog;
-import com.anjlab.android.iab.v3.BillingProcessor;
-import com.anjlab.android.iab.v3.PurchaseInfo;
 import com.aricneto.twistify.BuildConfig;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
@@ -39,7 +37,6 @@ import com.aricneto.twistytimer.database.DatabaseHandler;
 import com.aricneto.twistytimer.fragment.AlgListFragment;
 import com.aricneto.twistytimer.fragment.TimerFragment;
 import com.aricneto.twistytimer.fragment.TimerFragmentMain;
-import com.aricneto.twistytimer.fragment.dialog.DonateDialog;
 import com.aricneto.twistytimer.fragment.dialog.ExportImportDialog;
 import com.aricneto.twistytimer.fragment.dialog.PuzzleChooserDialog;
 import com.aricneto.twistytimer.fragment.dialog.SchemeSelectDialogMain;
@@ -92,7 +89,7 @@ import static com.aricneto.twistytimer.utils.TTIntent.CATEGORY_TIME_DATA_CHANGES
 import static com.aricneto.twistytimer.utils.TTIntent.broadcast;
 
 public class MainActivity extends AppCompatActivity
-        implements BillingProcessor.IBillingHandler, ExportImportDialog.ExportImportCallbacks,
+        implements ExportImportDialog.ExportImportCallbacks,
         PuzzleChooserDialog.PuzzleCallback {
     /**
      * Flag to enable debug logging for this class.
@@ -110,7 +107,6 @@ public class MainActivity extends AppCompatActivity
     private static final int SCHEME_ID        = 9;
     private static final int OLL_ID           = 6;
     private static final int PLL_ID           = 7;
-    private static final int DONATE_ID        = 8;
     private static final int EXPORT_IMPORT_ID = 10;
     private static final int ABOUT_ID         = 4;
     private static final int SETTINGS_ID      = 5;
@@ -157,7 +153,6 @@ public class MainActivity extends AppCompatActivity
      */
     public static final int ALG_LIST_LOADER_ID = 104;
 
-    BillingProcessor bp;
 
     SmoothActionBarDrawerToggle mDrawerToggle;
     FragmentManager             fragmentManager;
@@ -165,8 +160,6 @@ public class MainActivity extends AppCompatActivity
 
     private Drawer          mDrawer;
 
-    // True if billing is initialized
-    private boolean readyToPurchase = false;
 
     private String mExportPuzzleType = "";
     private String mExportPuzzleCategory = "";
@@ -186,14 +179,6 @@ public class MainActivity extends AppCompatActivity
 
     public void closeDrawer() {
         mDrawer.closeDrawer();
-    }
-
-    public BillingProcessor getBp () {
-        return bp;
-    }
-
-    public void purchase(String productId) {
-        bp.purchase(MainActivity.this, productId);;
     }
 
     @Override
@@ -224,7 +209,6 @@ public class MainActivity extends AppCompatActivity
         setContentView(R.layout.activity_main);
         ButterKnife.bind(this);
 
-        bp = new BillingProcessor(this, null, this);
 
         fragmentManager = getSupportFragmentManager();
 
@@ -357,13 +341,6 @@ public class MainActivity extends AppCompatActivity
                                 .withIdentifier(SETTINGS_ID),
 
                         new PrimaryDrawerItem()
-                                .withName(R.string.action_donate)
-                                .withIcon(R.drawable.ic_outline_favorite_border_24px)
-                                .withIconTintingEnabled(true)
-                                .withSelectable(false)
-                                .withIdentifier(DONATE_ID),
-
-                        new PrimaryDrawerItem()
                                 .withName(R.string.drawer_about)
                                 .withIcon(R.drawable.ic_outline_help_outline_24px)
                                 .withIconTintingEnabled(true)
@@ -471,15 +448,6 @@ public class MainActivity extends AppCompatActivity
                                 });
                                 break;
 
-                            case DONATE_ID:
-                                if (readyToPurchase && BillingProcessor.isIabServiceAvailable(MainActivity.this))
-                                    DonateDialog.newInstance()
-                                            .show(fragmentManager, "donate_dialog");
-                                else
-                                    Toast.makeText(MainActivity.this, "Google Play not available",
-                                                   Toast.LENGTH_LONG).show();
-                                break;
-
                             case ABOUT_ID:
                                 mDrawerToggle.runWhenIdle(new Runnable() {
                                     @Override
@@ -529,47 +497,6 @@ public class MainActivity extends AppCompatActivity
                 this, mDrawerLayout, null, R.string.drawer_open, R.string.drawer_close);
         mDrawerLayout.setDrawerListener(mDrawerToggle);
 
-    }
-
-    @Override
-    public void onBillingInitialized() {
-        /*
-         * Called when BillingProcessor was initialized and it's ready to purchase
-         */
-        readyToPurchase = true;
-    }
-
-    @Override
-    public void onProductPurchased(String productId, PurchaseInfo purchaseInfo) {
-        /*
-         * Called when requested PRODUCT ID was successfully purchased
-         */
-        bp.consumePurchaseAsync(productId, new BillingProcessor.IPurchasesResponseListener() {
-            @Override
-            public void onPurchasesSuccess() {
-                Log.d(TAG, "onPurchasesSuccess: ");
-            }
-
-            @Override
-            public void onPurchasesError() {
-                Log.d(TAG, "onPurchasesError: ");
-            }
-        });
-    }
-
-    @Override
-    public void onBillingError(int errorCode, Throwable error) {
-        /*
-         * Called when some error occurred. See Constants class for more details
-         */
-    }
-
-    @Override
-    public void onPurchaseHistoryRestored() {
-        /*
-         * Called when purchase history was restored and the list of all owned PRODUCT ID's
-         * was loaded from Google Play
-         */
     }
 
     @Override
@@ -673,8 +600,6 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onDestroy() {
         if (DEBUG_ME) Log.d(TAG, "onDestroy(): " + this);
-        if (bp != null)
-            bp.release();
         super.onDestroy();
     }
 

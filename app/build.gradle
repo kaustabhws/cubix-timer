@@ -8,11 +8,11 @@ android {
     compileSdkVersion 33
     buildToolsVersion '28.0.3'
     defaultConfig {
-        applicationId "com.aricneto.twistytimer"
+        applicationId "com.tickytimer.android"
         minSdkVersion 16
         targetSdkVersion 33
-        versionCode 60
-        versionName "4.7.0"
+        versionCode 1
+        versionName "0.1.0-dev"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled true
     }
@@ -21,13 +21,13 @@ android {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android.txt'),
                     'proguard-rules.pro'
-            resValue "string", "app_name", "Twisty Timer"
-            resValue "string", "file_provider_authority", "com.aricneto.twistytimer.fileprovider"
+            resValue "string", "app_name", "TickyTimer"
+            resValue "string", "file_provider_authority", "com.tickytimer.android.fileprovider"
         }
         debug {
             applicationIdSuffix ".debug"
-            resValue "string", "app_name", "Twisty Timer (Debug)"
-            resValue "string", "file_provider_authority", "com.aricneto.twistytimer.debug.fileprovider"
+            resValue "string", "app_name", "TickyTimer (Debug)"
+            resValue "string", "file_provider_authority", "com.tickytimer.android.debug.fileprovider"
         }
     }
     productFlavors {
@@ -85,7 +85,6 @@ dependencies {
     // LicensesDialog
     implementation 'de.psdev.licensesdialog:licensesdialog:1.8.0'
     // Inapp Billing
-    implementation 'com.anjlab.android.iab.v3:library:2.0.3'
     // Material color picker
     implementation 'com.pavelsikun:vintage-chroma:1.5'
 

@@ -34,8 +34,6 @@
     <string name="clearEnabledSummary">Rensa-knappen visas i tidlistan, ock låter dig ta bort alla tider från den aktuella sessionen</string>
     <string name="clearEnabledTitle">Visa rensa-knappen</string>
     <string name="contact">Kontakt</string>
-    <string name="contributors">Bidragsgivare</string>
-    <string name="contributors_content">Stort tack till dessa personer för deras bidrag till utvecklandet av appen:%1$s</string>
     <string name="cube_222">2x2x2 Kub</string>
     <string name="cube_333">3x3x3 Kub</string>
     <string name="cube_444">4x4x4 Kub</string>
@@ -118,7 +116,7 @@
     <string name="pagerEnabledSummary">Om denna inställning är inaktiverad, måste du trycka på flikarna för att växla mellan dem.</string>
     <string name="pagerEnabledTitle">Tillåt svepning mellan flikar</string>
     <string name="panel_swipe_down_to_hide">Svep ner för att dölja</string>
-    <string name="permission_denied_explanation">För att export/import funktion ska fungera måste du ge Twisty Timer åtkomstbehörighet till din externa lagring.</string>
+    <string name="permission_denied_explanation">För att export/import funktion ska fungera måste du ge TickyTimer åtkomstbehörighet till din externa lagring.</string>
     <string name="personal_best_message">Grattis!\nDu har just slagit ditt personbästa med %1$s</string>
     <string name="personal_worst_message">Grattis!\nDet där var den sämsta tiden du har fått hittills, som slår ditt rekord med %1$s</string>
     <string name="pref_category_title_inspection">Inspektion</string>
@@ -158,8 +156,6 @@
     <string name="startCueSummary">Ändra textfärgen när timern är redo för att starta</string>
     <string name="startCueTitle">Start antydning</string>
     <string name="task_remove">Ta bort</string>
-    <string name="testers">Testare</string>
-    <string name="testers_content">Stort tack till dessa människor för att de gav värdefull feedback under det Alfa-tillståndet av appen:\n\n•dogelition_man\n•greengorilla60\n•Richiebay</string>
     <string name="timer_text_offset">Timerns textposition</string>
     <string name="timer_text_offset_summary">Justerar positionen för timer texten</string>
     <string name="timer_text_size">Timerns textstorlek</string>

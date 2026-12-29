@@ -37,8 +37,6 @@
     <string name="clearEnabledSummary">Süre listesinde gösterilen \"Sil\" düğmesi geçerli oturumdaki bütün çözümleri kaldırır</string>
     <string name="clearEnabledTitle">\"Sil\" tuşunu göster</string>
     <string name="contact">İletişim</string>
-    <string name="contributors">Katkıda Bulunanlar</string>
-    <string name="contributors_content">Uygulamanın geliştirmesine katkıda bulanan herkese teşekkürler:%1$s</string>
     <string name="cube_222">2x2 Küp</string>
     <string name="cube_333">3x3 Küp</string>
     <string name="cube_444">4x4 Küp</string>
@@ -131,7 +129,7 @@
     <string name="pagerEnabledSummary">Eğer bu ayar devre dışı bırakılırsa, sekmeler arasında dokunarak geçiş yapmak zorunda kalırsın.</string>
     <string name="pagerEnabledTitle">Sekmeler arasında kaydırarak geçişe izin ver</string>
     <string name="panel_swipe_down_to_hide">Gizlemek için aşağı kaydır</string>
-    <string name="permission_denied_explanation">İçe aktarma/dışa aktarma işleminin çalışması için Twisty Timer uygulamasının depolama alanınıza ulaşabilmesine izin vermeniz gerekir.</string>
+    <string name="permission_denied_explanation">İçe aktarma/dışa aktarma işleminin çalışması için TickyTimer uygulamasının depolama alanınıza ulaşabilmesine izin vermeniz gerekir.</string>
     <string name="personal_best_message">Tebrikler!\nBir önceki rekorunuzu %1$s ile kırdınız</string>
     <string name="personal_worst_message">Tebrikler!\nBu şuana kadar yaptığın en kötü çözüm, eski en kötü çözümünden %1$s fazla</string>
     <string name="pref_category_title_advanced">İleri düzey</string>
@@ -186,8 +184,6 @@
     <string name="startCueSummary">Zamanlayıcı başlamaya hazır olduğunda metnin rengini değiştir</string>
     <string name="startCueTitle">Başlama ipucu</string>
     <string name="task_remove">Kaldır</string>
-    <string name="testers">Test edenler</string>
-    <string name="testers_content">Uygulamanın alpha aşamasında değerli geri bildirimler sağlayanlara teşekkürler:\n\n•dogelition_man\n•greengorilla60\n•Richiebay</string>
     <string name="timer_text_offset">Zamanlayıcı metninin konumu</string>
     <string name="timer_text_offset_summary">Zamanlayıcı metninin konumunu değiştirir</string>
     <string name="timer_text_size">Zamanlayıcı metni boyutu</string>
@@ -239,7 +235,6 @@
     <string name="trainer_help_message">Çalışmaya başlamak için çalışmak istediğiniz  durumları  üstlerine basarak seçin\nAynı zamanda farklı durumlar ile kategoriler de yaratabilirsin</string>
     <string name="trainer_spinner_title">Çalışmak istedğiniz durumları seçin</string>
     <string name="trainer_select_all">Tümünü seç</string>
-    <string name="about_translate_title">Twisty Timer\'ın çevrilmesine yardımcı ol!</string>
     <string name="dialog_add_time_use_scramble">Geçerli karıştırmayı kaydet</string>
     <string name="pref_summary_new">Yeni eklenmiş tercihler</string>
     <string name="pref_summary_tint_navigation">Deneysel. Navigasyon çubuğunun rengini tema rengiyle tonlar.\nSadece Android Lollipop ve üstü sürümlerde çalışır!</string>
@@ -250,7 +245,6 @@
     <string name="pref_screen_title_general">Genel</string>
     <string name="pref_screen_title_list">Liste</string>
     <string name="unarchive_dialog_summary">Şuan %1$d çözümünüz arşivde.\n\nArşivden kaç çözümünüzü çıkarmak istiyorsunuz? Bu en son çözümleri arşivden çıkarır.</string>
-    <string name="donation_message">Bağışın Twisty Timer\'ı herkes için daha iyi yapmama yardım ediyor :)</string>
     <string name="pref_animation_duration_title">Animasyon süresi</string>
     <string name="pref_animation_duration_summary">Bütün zamanlayıcı animasyonları için süreyi milisaniyelerle kontrol eder</string>
     <string name="pref_screen_title_statistics">İstatistikler</string>

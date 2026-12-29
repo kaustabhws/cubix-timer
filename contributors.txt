@@ -7,3 +7,11 @@ Sorashi
 druidalek
 freundTech
 aswna
+
+Additional credits as displayed in TwistyTimer 4.7.0 (aliases may overlap):
+•AriNeto
+•damo
+•Combinacijusx
+•druidalek
+•freundTech
+•aswna

@@ -2,6 +2,24 @@
 
 <notices>
     <notice>
+        <name>TickyTimer — modified 2026-12-29</name>
+        <copyright>Derived from TwistyTimer. GNU GPL version 3 or later, without warranty.</copyright>
+    </notice>
+    <notice>
+        <name>TwistyTimer 4.7.0</name>
+        <url>https://github.com/aricneto/TwistyTimer</url>
+        <copyright>Copyright (C) 2016 Ariovaldo Neto — GNU GPL version 3 or later</copyright>
+    </notice>
+    <notice>
+        <name>AndroidX Preference</name>
+        <url>https://android.googlesource.com/platform/frameworks/support/+/androidx-main/preference/</url>
+        <copyright>Android Open Source Project — Apache License 2.0</copyright>
+    </notice>
+    <notice>
+        <name>Vintage Chroma 1.5</name>
+        <url>https://github.com/Pavelsikun/vintage-chroma</url>
+    </notice>
+    <notice>
         <name>All relevant licenses can be found on the bottom of this list</name>
     </notice>
     <notice>
