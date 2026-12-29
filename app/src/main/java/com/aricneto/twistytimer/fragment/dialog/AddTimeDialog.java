@@ -28,7 +28,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.widget.EditText;
 import android.widget.Toast;
 
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
 import com.aricneto.twistytimer.items.Solve;
@@ -40,9 +40,6 @@ import com.aricneto.twistytimer.watcher.SolveTimeNumberTextWatcher;
 
 import org.joda.time.DateTime;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 import static com.aricneto.twistytimer.utils.TTIntent.ACTION_GENERATE_SCRAMBLE;
 import static com.aricneto.twistytimer.utils.TTIntent.ACTION_TIME_ADDED;
@@ -56,18 +53,13 @@ import static com.aricneto.twistytimer.utils.TTIntent.broadcast;
  */
 public class AddTimeDialog extends DialogFragment {
 
-    private Unbinder mUnbinder;
 
-    @BindView(R.id.edit_text_time)
     AppCompatEditText timeEditText;
 
-    @BindView(R.id.button_more)
     View moreButton;
 
-    @BindView(R.id.check_scramble)
     AppCompatCheckBox useCurrentScramble;
 
-    @BindView(R.id.button_save)
     View saveButton;
 
     private DialogListener  dialogListener;
@@ -121,10 +113,9 @@ public class AddTimeDialog extends DialogFragment {
                     popupMenu.setOnMenuItemClickListener(item -> {
                         switch (item.getItemId()) {
                             case R.id.penalty:
-                                ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                                ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                         .title(R.string.select_penalty)
-                                        .items(R.array.array_penalties)
-                                        .itemsCallbackSingleChoice(mCurrentPenalty, (dialog, itemView, which, text) -> {
+                                        .singleChoice(R.array.array_penalties, mCurrentPenalty, which -> {
                                             switch (which) {
                                                 case 0: // No penalty
                                                     mCurrentPenalty = PuzzleUtils.NO_PENALTY;
@@ -136,21 +127,18 @@ public class AddTimeDialog extends DialogFragment {
                                                     mCurrentPenalty = PuzzleUtils.PENALTY_DNF;
                                                     break;
                                             }
-                                            return true;
                                         })
-                                        .negativeText(R.string.action_cancel)
-                                        .build());
+                                        .negativeText(R.string.action_cancel));
                                 break;
                             case R.id.comment:
-                                MaterialDialog dialog = ThemeUtils.roundDialog(mContext, new MaterialDialog.Builder(mContext)
+                                TimerDialog dialog = ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
                                         .title(R.string.edit_comment)
                                         .input("", mCurrentComment, (dialog1, input) -> {
                                             mCurrentComment = input.toString();
                                         })
                                         .inputType(InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                                         .positiveText(R.string.action_done)
-                                        .negativeText(R.string.action_cancel)
-                                        .build());
+                                        .negativeText(R.string.action_cancel));
                                 EditText editText = dialog.getInputEditText();
                                 if (editText != null) {
                                     editText.setSingleLine(false);
@@ -193,11 +181,14 @@ public class AddTimeDialog extends DialogFragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_add_time, container);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.timeEditText = dialogView.findViewById(R.id.edit_text_time);
+        this.moreButton = dialogView.findViewById(R.id.button_more);
+        this.useCurrentScramble = dialogView.findViewById(R.id.check_scramble);
+        this.saveButton = dialogView.findViewById(R.id.button_save);
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 
         saveButton.setOnClickListener(clickListener);
         moreButton.setOnClickListener(clickListener);
@@ -240,6 +231,9 @@ public class AddTimeDialog extends DialogFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        timeEditText = null;
+        moreButton = null;
+        useCurrentScramble = null;
+        saveButton = null;
     }
 }

@@ -1,14 +1,13 @@
 package com.aricneto.twistytimer.layout;
 
-import android.annotation.TargetApi;
 import android.content.Context;
 import android.util.AttributeSet;
-import android.widget.Spinner;
+import androidx.appcompat.widget.AppCompatSpinner;
 
 /**
  * Spinner extension that calls onItemSelected even when the selection is the same as its previous value
  */
-public class RepeaterSpinner extends Spinner {
+public class RepeaterSpinner extends AppCompatSpinner {
 
     public RepeaterSpinner(Context context) {
         super(context);
@@ -30,17 +29,12 @@ public class RepeaterSpinner extends Spinner {
         super(context, attrs, defStyleAttr, mode);
     }
 
-    @TargetApi(21)
-    public RepeaterSpinner(Context context, AttributeSet attrs, int defStyleAttr, int defStyleRes, int mode) {
-        super(context, attrs, defStyleAttr, defStyleRes, mode);
-    }
-
     @Override
     public void
     setSelection(int position, boolean animate) {
         boolean sameSelected = position == getSelectedItemPosition();
         super.setSelection(position, animate);
-        if (sameSelected) {
+        if (sameSelected && getOnItemSelectedListener() != null) {
             // Spinner does not call the OnItemSelectedListener if the same item is selected, so do it manually now
             getOnItemSelectedListener().onItemSelected(this, getSelectedView(), position, getSelectedItemId());
         }
@@ -51,7 +45,7 @@ public class RepeaterSpinner extends Spinner {
     setSelection(int position) {
         boolean sameSelected = position == getSelectedItemPosition();
         super.setSelection(position);
-        if (sameSelected) {
+        if (sameSelected && getOnItemSelectedListener() != null) {
             // Spinner does not call the OnItemSelectedListener if the same item is selected, so do it manually now
             getOnItemSelectedListener().onItemSelected(this, getSelectedView(), position, getSelectedItemId());
         }

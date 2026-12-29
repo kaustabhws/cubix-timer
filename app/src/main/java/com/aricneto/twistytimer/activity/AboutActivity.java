@@ -5,27 +5,24 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Bundle;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.AppCompatTextView;
 import android.view.View;
 
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.utils.LocaleUtils;
 import com.aricneto.twistytimer.utils.StoreUtils;
 import com.aricneto.twistytimer.utils.ThemeUtils;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 import de.psdev.licensesdialog.LicensesDialog;
 
-public class AboutActivity extends AppCompatActivity {
+public class AboutActivity extends TimerActivity {
 
-    @BindView(R.id.licenseButton)     AppCompatTextView licenseButton;
-    @BindView(R.id.sourceButton)      AppCompatTextView sourceButton;
-    @BindView(R.id.appVersion)        AppCompatTextView appVersion;
-    @BindView(R.id.translatorsButton) AppCompatTextView translatorsButton;
-    @BindView(R.id.back)               View     backButton;
+    AppCompatTextView licenseButton;
+    AppCompatTextView sourceButton;
+    android.widget.TextView appVersion;
+    AppCompatTextView translatorsButton;
+    View backButton;
 
     View.OnClickListener clickListener = new View.OnClickListener() {
         @Override
@@ -38,11 +35,10 @@ public class AboutActivity extends AppCompatActivity {
                         .show();
                     break;
                 case R.id.translatorsButton:
-                    ThemeUtils.roundAndShowDialog(AboutActivity.this, new MaterialDialog.Builder(AboutActivity.this)
+                    ThemeUtils.roundAndShowDialog(AboutActivity.this, new TimerDialog(AboutActivity.this)
                         .title(R.string.upstream_translations)
                         .content(StoreUtils.getStringFromRaw(getResources(), R.raw.translators))
-                        .positiveText(R.string.action_ok)
-                        .build());
+                        .positiveText(R.string.action_ok));
                     break;
                 case R.id.sourceButton:
                     Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/aricneto/TwistyTimer"));
@@ -63,7 +59,11 @@ public class AboutActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about);
-        ButterKnife.bind(this);
+        this.licenseButton = findViewById(R.id.licenseButton);
+        this.sourceButton = findViewById(R.id.sourceButton);
+        this.appVersion = findViewById(R.id.appVersion);
+        this.translatorsButton = findViewById(R.id.translatorsButton);
+        this.backButton = findViewById(R.id.back);
 
         backButton.setOnClickListener(v -> onBackPressed());
 

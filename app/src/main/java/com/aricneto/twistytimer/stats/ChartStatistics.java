@@ -11,7 +11,8 @@ import com.github.mikephil.charting.components.LegendEntry;
 import com.github.mikephil.charting.data.Entry;
 import com.github.mikephil.charting.data.LineData;
 import com.github.mikephil.charting.data.LineDataSet;
-import com.github.mikephil.charting.formatter.IValueFormatter;
+import com.github.mikephil.charting.formatter.DefaultValueFormatter;
+import com.github.mikephil.charting.utils.ViewPortHandler;
 import com.github.mikephil.charting.utils.ViewPortHandler;
 
 import org.joda.time.LocalDate;
@@ -295,7 +296,7 @@ public class ChartStatistics {
         // Main data set for all solve times.
         final LineDataSet mainDataSet = createDataSet(allLabel, allColor);
 
-        mainDataSet.setDrawCircles(getDrawCircle());
+        mainDataSet.setDrawCirclesEnabled(getDrawCircle());
         mainDataSet.setCircleRadius(getCircleRadius());
         mainDataSet.setCircleColor(allColor);
         mainDataSet.setColor(getLineColor(allColor));
@@ -307,11 +308,11 @@ public class ChartStatistics {
 
         bestDataSet.enableDashedLine(3f, 6f, 0f);
 
-        bestDataSet.setDrawCircles(true);
+        bestDataSet.setDrawCirclesEnabled(true);
         bestDataSet.setCircleRadius(BEST_TIME_CIRCLE_RADIUS_DP);
         bestDataSet.setCircleColor(bestColor);
 
-        bestDataSet.setDrawValues(false);
+        bestDataSet.setDrawValuesEnabled(false);
         bestDataSet.setValueTextColor(bestColor);
         bestDataSet.setValueTextSize(BEST_TIME_VALUES_TEXT_SIZE_DP);
         bestDataSet.setValueFormatter(new TimeChartValueFormatter());
@@ -336,7 +337,7 @@ public class ChartStatistics {
         // Data set for the single best AoN time for this "N".
         final LineDataSet bestAoNDataSet = createDataSet(label, color);
 
-        bestAoNDataSet.setDrawCircles(true);
+        bestAoNDataSet.setDrawCirclesEnabled(true);
         bestAoNDataSet.setCircleRadius(BEST_TIME_CIRCLE_RADIUS_DP);
         bestAoNDataSet.setCircleColor(color);
 
@@ -345,7 +346,7 @@ public class ChartStatistics {
         // over the values drawn for the best time progression. Disabling them is no great loss,
         // as the statistics table shows the same values, anyway. Just showing a circle to mark
         // the best AoN time looks well enough on its own.
-        bestAoNDataSet.setDrawValues(false);
+        bestAoNDataSet.setDrawValuesEnabled(false);
 //        bestAoNDataSet.setValueTextColor(color);
 //        bestAoNDataSet.setValueTextSize(BEST_TIME_VALUES_TEXT_SIZE_DP);
 //        bestAoNDataSet.setValueFormatter(new TimeChartValueFormatter());
@@ -363,7 +364,7 @@ public class ChartStatistics {
     private LineDataSet createDataSet(String label, int color) {
         // A legend is enabled on the chart view in the graph fragment. The legend is created
         // automatically, but requires a unique labels and colors on each data set.
-        final LineDataSet dataSet = new LineDataSet(null, label);
+        final LineDataSet dataSet = new LineDataSet(new java.util.ArrayList<>(), label);
 
         // A dashed line can make peaks inaccurate. It also makes the graph look too "busy". It
         // is OK for some uses, such as progressions of best times, but that is left to the caller
@@ -379,8 +380,8 @@ public class ChartStatistics {
         dataSet.setColor(color);
         dataSet.setHighlightEnabled(false);
 
-        dataSet.setDrawCircles(false);
-        dataSet.setDrawValues(false);
+        dataSet.setDrawCirclesEnabled(false);
+        dataSet.setDrawValuesEnabled(false);
 
         return dataSet;
     }
@@ -480,7 +481,7 @@ public class ChartStatistics {
         // their values. Therefore, the maximum count needs to be about 3 times higher than the
         // number of solve times that would give rise to the number of "best" times that could have
         // their values shown without much visual overlap.
-        chart.setMaxVisibleValueCount(2_000);
+        chart.setMaxVisibleCount(2_000);
         // Use a custom renderer to draw the values of the best times *below* their data points.
         //chart.setRenderer(new OffsetValuesLineChartRenderer(chart, BEST_TIME_VALUES_Y_OFFSET_DP));
 
@@ -503,27 +504,27 @@ public class ChartStatistics {
         ds = (LineDataSet) mChartData.getDataSetByIndex(DS_ALL);
         if (ds == null) return; // FIXME: This is just a workaround to stop crashes
         legendEntries[DS_ALL] = new LegendEntry();
-        legendEntries[DS_ALL].form = Legend.LegendForm.CIRCLE;
-        legendEntries[DS_ALL].label = ds.getLabel();
-        legendEntries[DS_ALL].formColor = mChartStyle.getAllTimesColor();
+        legendEntries[DS_ALL].setForm(Legend.LegendForm.CIRCLE);
+        legendEntries[DS_ALL].setLabel(ds.getLabel());
+        legendEntries[DS_ALL].setFormColor(mChartStyle.getAllTimesColor());
 
         ds = (LineDataSet) mChartData.getDataSetByIndex(DS_BEST);
         if (ds == null) return; // FIXME: This is just a workaround to stop crashes
         legendEntries[DS_BEST] = new LegendEntry();
-        legendEntries[DS_BEST].form = Legend.LegendForm.CIRCLE;
-        legendEntries[DS_BEST].label = ds.getLabel();
-        legendEntries[DS_BEST].formColor = ds.getColor();
+        legendEntries[DS_BEST].setForm(Legend.LegendForm.CIRCLE);
+        legendEntries[DS_BEST].setLabel(ds.getLabel());
+        legendEntries[DS_BEST].setFormColor(ds.getColor());
 
         for (int nIndex = 0; nIndex < numNs; nIndex++) {
             // A main AoN data set. The "best AoN" data sets are not represented in the legend.
             ds = (LineDataSet) mChartData.getDataSetByIndex(DS_AVG_0 + 2 * nIndex);
             legendEntries[DS_AVG_0 + nIndex] = new LegendEntry();
-            legendEntries[DS_AVG_0 + nIndex].form = Legend.LegendForm.CIRCLE;
-            legendEntries[DS_AVG_0 + nIndex].label = ds.getLabel();
-            legendEntries[DS_AVG_0 + nIndex].formColor = ds.getColor();
+            legendEntries[DS_AVG_0 + nIndex].setForm(Legend.LegendForm.CIRCLE);
+            legendEntries[DS_AVG_0 + nIndex].setLabel(ds.getLabel());
+            legendEntries[DS_AVG_0 + nIndex].setFormColor(ds.getColor());
         }
 
-        legend.setCustom(legendEntries);
+        legend.setEntries(java.util.Arrays.asList(legendEntries));
     }
 
     /**
@@ -547,14 +548,14 @@ public class ChartStatistics {
         mStatistics.addTime(time, true); // May throw IAE.
 
         if (time != DNF) {
-            mChartData.addEntry(new Entry(mXIndex, time / 1_000f), DS_ALL);
+            mChartData.addEntry(new Entry<>(mXIndex, time / 1_000f, null, null), DS_ALL);
             isEntryAdded = true;
 
             // Only update the recorded best time if it changes. The result should be a line that
             // traces (if lucky) a staircase descending from left to right (never rising).
             if (time < mBestTime) {
                 mBestTime = time;
-                mChartData.addEntry(new Entry(mXIndex, mBestTime / 1_000f), DS_BEST);
+                mChartData.addEntry(new Entry<>(mXIndex, mBestTime / 1_000f, null, null), DS_BEST);
             }
         }
 
@@ -569,7 +570,7 @@ public class ChartStatistics {
                 final int aonDSIndex = DS_AVG_0 + 2 * nIndex;
                 final float aonYValue = averageTime / 1_000f;
 
-                mChartData.addEntry(new Entry(mXIndex, aonYValue), aonDSIndex);
+                mChartData.addEntry(new Entry<>(mXIndex, aonYValue, null, null), aonDSIndex);
                 isEntryAdded = true;
 
                 // Just keep a single entry in each data set for each best AoN; it will be rendered
@@ -584,11 +585,11 @@ public class ChartStatistics {
                     if (aonYValue < oldEntry.getY()) {
                         // A new best AoN time! Replace the old one with this new one.
                         bestAoNDS.removeEntry(oldEntry);
-                        bestAoNDS.addEntry(new Entry(mXIndex, aonYValue));
+                        bestAoNDS.addEntry(new Entry<>(mXIndex, aonYValue, null, null));
                     }
                 } else {
                     // This is the first AoN time, so just add it as the best (and only) AoN time.
-                    bestAoNDS.addEntry(new Entry(mXIndex, aonYValue));
+                    bestAoNDS.addEntry(new Entry<>(mXIndex, aonYValue, null, null));
                 }
             }
         }
@@ -695,10 +696,13 @@ public class ChartStatistics {
      * A formatter for time values displayed beside points in the chart. This converts the stored
      * values (in seconds) to the normal representation.
      */
-    private static class TimeChartValueFormatter implements IValueFormatter {
+    private static class TimeChartValueFormatter extends DefaultValueFormatter {
+        TimeChartValueFormatter() {
+            super(2);
+        }
+
         @Override
-        public String getFormattedValue(float value, Entry entry, int dataSetIndex,
-                                        ViewPortHandler viewPortHandler) {
+        public String getFormattedValue(float value, Entry<?> entry, int dataSetIndex, ViewPortHandler viewPortHandler) {
             // "value" is in fractional seconds. Convert to whole milliseconds and format it.
             return PuzzleUtils.convertTimeToString(Math.round(value * 1_000), PuzzleUtils.FORMAT_DEFAULT);
         }

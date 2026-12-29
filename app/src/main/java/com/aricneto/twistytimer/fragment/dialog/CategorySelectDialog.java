@@ -16,8 +16,7 @@ import android.view.Window;
 import android.widget.AdapterView;
 import android.widget.ListView;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
 import com.aricneto.twistytimer.adapter.BottomSheetSpinnerAdapter;
@@ -36,17 +35,12 @@ import androidx.annotation.Nullable;
 import androidx.appcompat.view.menu.MenuBuilder;
 import androidx.appcompat.view.menu.MenuPopupHelper;
 import androidx.fragment.app.DialogFragment;
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 public class CategorySelectDialog extends DialogFragment {
 
     private static final String KEY_SAVEDSUBTYPE = "savedSubtype";
 
-    @BindView(R.id.add_category)
     View addCategoryButton;
-    @BindView(R.id.list)
     ListView listView;
 
     // Puzzle and subtypes that are currently selected
@@ -59,7 +53,6 @@ public class CategorySelectDialog extends DialogFragment {
     // Subtype that's currently being edited
     private String currentEditSubtype = "";
 
-    private Unbinder mUnbinder;
 
     private DialogListenerMessage dialogListenerMessage;
 
@@ -83,8 +76,10 @@ public class CategorySelectDialog extends DialogFragment {
     @Nullable
     @Override
     public View onCreateView(@NonNull LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View view = inflater.inflate(R.layout.dialog_category_select, container, false);
-        mUnbinder = ButterKnife.bind(this, view);
+        this.addCategoryButton = view.findViewById(R.id.add_category);
+        this.listView = view.findViewById(R.id.list);
         mContext = getContext();
 
         return view;
@@ -96,7 +91,6 @@ public class CategorySelectDialog extends DialogFragment {
         super.onViewCreated(view, savedInstanceState);
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 
         // retrieve arguments
         currentPuzzle = getArguments().getString("puzzle");
@@ -121,10 +115,10 @@ public class CategorySelectDialog extends DialogFragment {
         updateList(dbHandler);
 
         // Create subtype
-        MaterialDialog createSubtypeDialog = ThemeUtils.roundDialog(mContext, new MaterialDialog.Builder(mContext)
+        TimerDialog createSubtypeDialog = ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
                 .title(R.string.enter_type_name)
                 .inputRange(2, 32)
-                .input(R.string.enter_type_name, 0, false, (materialDialog, input) -> {
+                .input(mContext.getString(R.string.enter_type_name), "", false, (materialDialog, input) -> {
                     // add a single hidden solve with that category name to save it
                     dbHandler.addSolve(new Solve(1, currentPuzzle, input.toString(), 0L, "", PuzzleUtils.PENALTY_HIDETIME, "", true));
                     currentSubtype = input.toString();
@@ -134,8 +128,7 @@ public class CategorySelectDialog extends DialogFragment {
                     editor.apply();
                     if (dialogListenerMessage != null)
                         dialogListenerMessage.onUpdateDialog(currentSubtype);
-                })
-                .build());
+                }));
 
         Context context = getContext();
 
@@ -167,7 +160,7 @@ public class CategorySelectDialog extends DialogFragment {
                         case R.id.rename:
                             currentEditSubtype = subtypeList.get(position);
                             //Rename subtype
-                            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                     .title(R.string.enter_new_name_dialog)
                                     .input("", "", false, (dialog, input) -> {
                                         dbHandler.renameSubtype(currentPuzzle, currentEditSubtype, input.toString());
@@ -182,13 +175,12 @@ public class CategorySelectDialog extends DialogFragment {
                                     })
                                     .inputRange(2, 32)
                                     .positiveText(R.string.action_done)
-                                    .negativeText(R.string.action_cancel)
-                                    .build());
+                                    .negativeText(R.string.action_cancel));
                             break;
                         case R.id.remove:
                             currentEditSubtype = subtypeList.get(position);
                             // Remove Subtype dialog
-                            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                     .title(R.string.remove_subtype_confirmation)
                                     .content(getString(R.string.remove_subtype_confirmation_content) + " \"" + currentEditSubtype + "\"?\n" + getString(R.string.remove_subtype_confirmation_content_continuation))
                                     .positiveText(R.string.action_remove)
@@ -206,8 +198,7 @@ public class CategorySelectDialog extends DialogFragment {
                                         editor.putString(KEY_SAVEDSUBTYPE + currentPuzzle, currentSubtype);
                                         editor.apply();
                                         dialogListenerMessage.onUpdateDialog(currentSubtype);
-                                    })
-                                    .build());
+                                    }));
                             break;
                     }
                     return false;
@@ -239,6 +230,7 @@ public class CategorySelectDialog extends DialogFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        addCategoryButton = null;
+        listView = null;
     }
 }

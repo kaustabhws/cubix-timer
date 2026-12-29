@@ -104,7 +104,7 @@
         android:layout_centerHorizontal="true"
         android:layout_alignBaseline="@id/chronometer"
         android:background="?selectableItemBackgroundBorderless"
-        android:tint="?colorTimerText"
+        app:tint="?colorTimerText"
         android:alpha=".8"
         android:paddingTop="24dp"
         android:paddingBottom="8dp"

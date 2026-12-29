@@ -39,8 +39,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.BuildConfig;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
@@ -62,9 +61,6 @@ import org.joda.time.DateTime;
 
 import java.util.Random;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 import static com.aricneto.twistytimer.utils.TTIntent.*;
 
@@ -92,16 +88,15 @@ public class TimerListFragment extends BaseFragment
     // True if you want to search history, false if you only want to search session
     boolean         history;
 
-    private                        Unbinder          mUnbinder;
-    @BindView(R.id.list)           RecyclerView      recyclerView;
-    @BindView(R.id.warn_empty_list)ImageView         nothingHere;
-    @BindView(R.id.nothing_text)   TextView          nothingText;
-    @BindView(R.id.buttons_layout) View              buttonsLayout;
-    @BindView(R.id.clear_button)   View              clearButton;
-    @BindView(R.id.archive_button) View              archiveButton;
-    @BindView(R.id.add_time_button)View              addTimeButton;
-    @BindView(R.id.search_box)     AppCompatEditText searchEditText;
-    @BindView(R.id.more_button)    View              moreButton;
+    RecyclerView recyclerView;
+    ImageView nothingHere;
+    TextView nothingText;
+    View buttonsLayout;
+    View clearButton;
+    View archiveButton;
+    View addTimeButton;
+    AppCompatEditText searchEditText;
+    View moreButton;
 
     private String currentPuzzle;
     private String currentPuzzleCategory;
@@ -136,38 +131,36 @@ public class TimerListFragment extends BaseFragment
                     final Spannable text = new SpannableString(getString(R.string.move_solves_to_history_content) + "  ");
                     text.setSpan(ThemeUtils.getIconSpan(mContext, 0.6f), text.length() - 1, text.length(), 0);
 
-                    ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                    ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.move_solves_to_history)
                             .content(text)
                             .positiveText(R.string.action_move)
                             .negativeText(R.string.action_cancel)
                             .neutralColor(ContextCompat.getColor(mContext, R.color.black_secondary))
                             .negativeColor(ContextCompat.getColor(mContext, R.color.black_secondary))
-                            .onPositive(new MaterialDialog.SingleButtonCallback() {
+                            .onPositive(new TimerDialog.SingleButtonCallback() {
                                 @Override
-                                public void onClick(MaterialDialog dialog, DialogAction which) {
+                                public void onClick(TimerDialog dialog, int which) {
                                     TwistyTimer.getDBHandler().moveAllSolvesToHistory(
                                             currentPuzzle, currentPuzzleCategory);
                                     broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MOVED_TO_HISTORY);
                                 }
-                            })
-                            .build());
+                            }));
                     break;
                 case R.id.clear_button:
-                    ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                    ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.remove_session_title)
                             .content(R.string.remove_session_confirmation_content)
                             .positiveText(R.string.action_remove)
                             .negativeText(R.string.action_cancel)
-                            .onPositive(new MaterialDialog.SingleButtonCallback() {
+                            .onPositive(new TimerDialog.SingleButtonCallback() {
                                 @Override
-                                public void onClick(MaterialDialog dialog, DialogAction which) {
+                                public void onClick(TimerDialog dialog, int which) {
                                     TwistyTimer.getDBHandler().deleteAllFromSession(
                                             currentPuzzle, currentPuzzleCategory);
                                     broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED);
                                 }
-                            })
-                            .build());
+                            }));
                     break;
                 case R.id.more_button:
 
@@ -178,7 +171,7 @@ public class TimerListFragment extends BaseFragment
                     popupMenu.setOnMenuItemClickListener(item -> {
                         switch (item.getItemId()) {
                             case R.id.unarchive:
-                                ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                                ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                         .title(R.string.list_options_item_from_history)
                                         .content(getString(R.string.unarchive_dialog_summary,
                                                            TwistyTimer.getDBHandler()
@@ -190,8 +183,7 @@ public class TimerListFragment extends BaseFragment
                                             broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIME_ADDED);
                                         })
                                         .positiveText(R.string.list_options_item_from_history)
-                                        .negativeText(R.string.action_cancel)
-                                        .build());
+                                        .negativeText(R.string.action_cancel));
                                 break;
                             case R.id.share_ao5:
                                 PuzzleUtils.shareAverageOf(5, currentPuzzle, mRecentStatistics, getActivity());
@@ -341,7 +333,15 @@ public class TimerListFragment extends BaseFragment
                              Bundle savedInstanceState) {
         if (DEBUG_ME) Log.d(TAG, "onCreateView(savedInstanceState=" + savedInstanceState + ")");
         View rootView = inflater.inflate(R.layout.fragment_time_list, container, false);
-        mUnbinder = ButterKnife.bind(this, rootView);
+        this.recyclerView = rootView.findViewById(R.id.list);
+        this.nothingHere = rootView.findViewById(R.id.warn_empty_list);
+        this.nothingText = rootView.findViewById(R.id.nothing_text);
+        this.buttonsLayout = rootView.findViewById(R.id.buttons_layout);
+        this.clearButton = rootView.findViewById(R.id.clear_button);
+        this.archiveButton = rootView.findViewById(R.id.archive_button);
+        this.addTimeButton = rootView.findViewById(R.id.add_time_button);
+        this.searchEditText = rootView.findViewById(R.id.search_box);
+        this.moreButton = rootView.findViewById(R.id.more_button);
 
         if (Prefs.getBoolean(R.string.pk_show_clear_button, false)) {
             clearButton.setVisibility(View.VISIBLE);
@@ -399,7 +399,15 @@ public class TimerListFragment extends BaseFragment
     public void onDestroyView() {
         if (DEBUG_ME) Log.d(TAG, "onDestroyView()");
         super.onDestroyView();
-        mUnbinder.unbind();
+        recyclerView = null;
+        nothingHere = null;
+        nothingText = null;
+        buttonsLayout = null;
+        clearButton = null;
+        archiveButton = null;
+        addTimeButton = null;
+        searchEditText = null;
+        moreButton = null;
         StatisticsCache.getInstance().unregisterObserver(this);
         mRecentStatistics = null;
     }

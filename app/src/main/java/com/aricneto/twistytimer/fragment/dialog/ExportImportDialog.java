@@ -12,16 +12,13 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.view.Window;
 
-import com.afollestad.materialdialogs.MaterialDialog;
-import com.afollestad.materialdialogs.folderselector.FileChooserDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
+
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.utils.AnimUtils;
 import com.aricneto.twistytimer.utils.ExportImportUtils;
 import com.aricneto.twistytimer.utils.ThemeUtils;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 /**
  * <p>
@@ -96,14 +93,13 @@ public class ExportImportDialog extends DialogFragment
         void onExportSolveTimes(int fileFormat, String puzzleType, String puzzleCategory);
     }
 
-    private Unbinder mUnbinder;
     //@BindView(R.id.help_button)     View helpButton;
-    @BindView(R.id.export_backup)   View exportBackup;
-    @BindView(R.id.export_external) View exportExternal;
-    @BindView(R.id.import_backup)   View importBackup;
-    @BindView(R.id.import_external) View importExternal;
-    @BindView(R.id.import_button)   View importButton;
-    @BindView(R.id.export_button)   View exportButton;
+    View exportBackup;
+    View exportExternal;
+    View importBackup;
+    View importExternal;
+    View importButton;
+    View exportButton;
 
     private boolean mIsExport;
 
@@ -168,8 +164,14 @@ public class ExportImportDialog extends DialogFragment
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_export_import, container);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.exportBackup = dialogView.findViewById(R.id.export_backup);
+        this.exportExternal = dialogView.findViewById(R.id.export_external);
+        this.importBackup = dialogView.findViewById(R.id.import_backup);
+        this.importExternal = dialogView.findViewById(R.id.import_external);
+        this.importButton = dialogView.findViewById(R.id.import_button);
+        this.exportButton = dialogView.findViewById(R.id.export_button);
         mContext = getContext();
 
         exportBackup.setOnClickListener(clickListener);
@@ -181,14 +183,18 @@ public class ExportImportDialog extends DialogFragment
         exportButton.setOnClickListener(clickListener);
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
         return dialogView;
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        exportBackup = null;
+        exportExternal = null;
+        importBackup = null;
+        importExternal = null;
+        importButton = null;
+        exportButton = null;
     }
 
     /**
@@ -219,14 +225,13 @@ public class ExportImportDialog extends DialogFragment
             // from that puzzle chooser is received ("onPuzzleTypeSelected"), this dialog
             // will exit and hand control back to the activity to perform the import.
             ExportImportCallbacks activityMain = getExImActivity();
-            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                     .title(R.string.import_external_title)
                     .content(R.string.import_external_content_first)
                     .positiveText(R.string.action_ok)
                     .onPositive((dialog, which) ->
                             activityMain.onImportSolveTimes(EXIM_FORMAT_EXTERNAL, puzzleType,
-                                    puzzleCategory))
-                    .build());
+                                    puzzleCategory)));
         }
         dismiss();
     }

@@ -19,8 +19,7 @@ import android.widget.EditText;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
 import com.aricneto.twistytimer.database.DatabaseHandler;
@@ -33,10 +32,6 @@ import com.aricneto.twistytimer.utils.ThemeUtils;
 
 import java.util.HashMap;
 
-import butterknife.BindView;
-import butterknife.BindViews;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
 
 /**
@@ -44,17 +39,16 @@ import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
  */
 public class AlgDialog extends DialogFragment {
 
-    private Unbinder mUnbinder;
     private Context mContext;
 
-    @BindView(R.id.editButton)     ImageView           editButton;
-    @BindView(R.id.progressButton) ImageView           progressButton;
-    @BindView(R.id.progressBar)    MaterialProgressBar progressBar;
-    @BindView(R.id.algText)        TextView            algText;
-    @BindView(R.id.nameText)       TextView            nameText;
-    @BindView(R.id.revertButton)   ImageView           revertButton;
-    @BindView(R.id.pll_arrows)     ImageView           pllArrows;
-    @BindView(R.id.cube)           Cube                cube;
+    ImageView editButton;
+    ImageView progressButton;
+    MaterialProgressBar progressBar;
+    TextView algText;
+    TextView nameText;
+    ImageView revertButton;
+    ImageView pllArrows;
+    Cube cube;
 
     private long            mId;
     private Algorithm       algorithm;
@@ -67,7 +61,7 @@ public class AlgDialog extends DialogFragment {
 
             switch (view.getId()) {
                 case R.id.editButton:
-                    MaterialDialog dialog = ThemeUtils.roundDialog(mContext, new MaterialDialog.Builder(mContext)
+                    TimerDialog dialog = ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.edit_algorithm)
                             .input("", algorithm.getAlgs(), (dialog1, input) -> {
                                 algorithm.setAlgs(input.toString());
@@ -77,8 +71,7 @@ public class AlgDialog extends DialogFragment {
                             })
                             .inputType(InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                             .positiveText(R.string.action_done)
-                            .negativeText(R.string.action_cancel)
-                            .build());
+                            .negativeText(R.string.action_cancel));
                     EditText editText = dialog.getInputEditText();
                     if (editText != null) {
                         editText.setSingleLine(false);
@@ -92,9 +85,9 @@ public class AlgDialog extends DialogFragment {
                 case R.id.progressButton:
                     final AppCompatSeekBar seekBar = (AppCompatSeekBar) LayoutInflater.from(mContext).inflate(R.layout.dialog_progress, null);
                     seekBar.setProgress(algorithm.getProgress());
-                    ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                    ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.dialog_set_progress)
-                            .customView(seekBar, false)
+                            .customView(seekBar)
                             .positiveText(R.string.action_update)
                             .negativeText(R.string.action_cancel)
                             .onPositive((dialog12, which) -> {
@@ -103,12 +96,11 @@ public class AlgDialog extends DialogFragment {
                                 dbHandler.updateAlgorithmProgress(mId, seekProgress);
                                 progressBar.setProgress(seekProgress);
                                 updateList();
-                            })
-                            .build());
+                            }));
                     break;
 
                 case R.id.revertButton:
-                    ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                    ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.dialog_revert_title_confirmation)
                             .content(R.string.dialog_revert_content_confirmation)
                             .positiveText(R.string.action_reset)
@@ -117,8 +109,7 @@ public class AlgDialog extends DialogFragment {
                                 algorithm.setAlgs(AlgUtils.getDefaultAlgs(algorithm.getSubset(), algorithm.getName()));
                                 dbHandler.updateAlgorithmAlg(mId, algorithm.getAlgs());
                                 algText.setText(algorithm.getAlgs());
-                            })
-                            .build());
+                            }));
                     break;
             }
         }
@@ -134,14 +125,21 @@ public class AlgDialog extends DialogFragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_alg_details, container);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.editButton = dialogView.findViewById(R.id.editButton);
+        this.progressButton = dialogView.findViewById(R.id.progressButton);
+        this.progressBar = dialogView.findViewById(R.id.progressBar);
+        this.algText = dialogView.findViewById(R.id.algText);
+        this.nameText = dialogView.findViewById(R.id.nameText);
+        this.revertButton = dialogView.findViewById(R.id.revertButton);
+        this.pllArrows = dialogView.findViewById(R.id.pll_arrows);
+        this.cube = dialogView.findViewById(R.id.cube);
 
         mContext = getContext();
         mId = getArguments().getLong("id");
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 
         final Algorithm matchedAlgorithm = TwistyTimer.getDBHandler().getAlgorithm(mId);
 
@@ -181,7 +179,14 @@ public class AlgDialog extends DialogFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        editButton = null;
+        progressButton = null;
+        progressBar = null;
+        algText = null;
+        nameText = null;
+        revertButton = null;
+        pllArrows = null;
+        cube = null;
         if (dialogListener != null)
             dialogListener.onDismissDialog();
     }

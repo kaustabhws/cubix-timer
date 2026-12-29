@@ -77,7 +77,7 @@
                 android:paddingTop="6dp"
                 android:paddingRight="14dp"
                 android:paddingBottom="6dp"
-                android:tint="?colorItemListText"
+                app:tint="?colorItemListText"
                 app:srcCompat="@drawable/ic_outline_alarm_add_18px" />
 
             <View
@@ -114,7 +114,7 @@
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
                 android:text="@string/action_add"
-                android:tint="?colorItemListText"
+                app:tint="?colorItemListText"
                 android:visibility="gone"
                 app:srcCompat="@drawable/ic_outline_delete_sweep_18px"
                 tools:visibility="visible" />
@@ -131,7 +131,7 @@
                 android:paddingTop="6dp"
                 android:paddingBottom="6dp"
                 android:text="@string/action_add"
-                android:tint="?colorItemListText"
+                app:tint="?colorItemListText"
                 app:srcCompat="@drawable/ic_outline_archive_18px" />
 
             <ImageView
@@ -145,7 +145,7 @@
                 android:paddingLeft="8dp"
                 android:paddingRight="12dp"
                 android:text="@string/action_add"
-                android:tint="?colorItemListText"
+                app:tint="?colorItemListText"
                 android:textColor="?graph_stats_card_text_color"
                 app:srcCompat="@drawable/ic_outline_more_vert_18px" />
 

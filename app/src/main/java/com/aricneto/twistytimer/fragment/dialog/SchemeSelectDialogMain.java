@@ -8,7 +8,6 @@ import android.graphics.drawable.ColorDrawable;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.preference.PreferenceManager;
-import androidx.annotation.ColorInt;
 import androidx.fragment.app.DialogFragment;
 import androidx.core.content.ContextCompat;
 import androidx.core.graphics.drawable.DrawableCompat;
@@ -18,37 +17,28 @@ import android.view.ViewGroup;
 import android.view.Window;
 import android.widget.TextView;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
 import com.aricneto.twistytimer.activity.MainActivity;
-import com.aricneto.twistytimer.spans.ChromaDialogFixed;
 import com.aricneto.twistytimer.utils.ThemeUtils;
-import com.pavelsikun.vintagechroma.IndicatorMode;
-import com.pavelsikun.vintagechroma.OnColorSelectedListener;
-import com.pavelsikun.vintagechroma.colormode.ColorMode;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 /**
  * Created by Ari on 09/02/2016.
  */
 public class SchemeSelectDialogMain extends DialogFragment {
 
-    private Unbinder mUnbinder;
     private Context mContext;
 
-    @BindView(R.id.top)   View top;
-    @BindView(R.id.left)  View left;
-    @BindView(R.id.front) View front;
-    @BindView(R.id.right) View right;
-    @BindView(R.id.back)  View back;
-    @BindView(R.id.down)  View down;
-    @BindView(R.id.reset) TextView reset;
-    @BindView(R.id.done)  TextView done;
+    View top;
+    View left;
+    View front;
+    View right;
+    View back;
+    View down;
+    TextView reset;
+    TextView done;
 
     public static SchemeSelectDialogMain newInstance() {
         return new SchemeSelectDialogMain();
@@ -81,58 +71,38 @@ public class SchemeSelectDialogMain extends DialogFragment {
                     break;
             }
 
-            new ChromaDialogFixed.Builder()
-                    .initialColor(Color.parseColor("#" + currentHex))
-                    .colorMode(ColorMode.RGB)
-                    .indicatorMode(IndicatorMode.HEX)
-                    .onColorSelected(new OnColorSelectedListener() {
-                        @Override
-                        public void onColorSelected(@ColorInt int color) {
-                            String hexColor = Integer.toHexString(color).toUpperCase().substring(2);
-                            switch (view.getId()) {
-                                case R.id.top:
-                                    setColor(top, Color.parseColor("#" + hexColor));
-                                    editor.putString("cubeTop", hexColor);
-                                    break;
-                                case R.id.left:
-                                    setColor(left, Color.parseColor("#" + hexColor));
-                                    editor.putString("cubeLeft", hexColor);
-                                    break;
-                                case R.id.front:
-                                    setColor(front, Color.parseColor("#" + hexColor));
-                                    editor.putString("cubeFront", hexColor);
-                                    break;
-                                case R.id.right:
-                                    setColor(right, Color.parseColor("#" + hexColor));
-                                    editor.putString("cubeRight", hexColor);
-                                    break;
-                                case R.id.back:
-                                    setColor(back, Color.parseColor("#" + hexColor));
-                                    editor.putString("cubeBack", hexColor);
-                                    break;
-                                case R.id.down:
-                                    setColor(down, Color.parseColor("#" + hexColor));
-                                    editor.putString("cubeDown", hexColor);
-                                    break;
-                            }
-                            editor.apply();
-                        }
-                    })
-                    .create()
-                    .show(getFragmentManager(), "ChromaDialog");
-
+            ColorPickerDialog.show(requireContext(), Color.parseColor("#" + currentHex), color -> {
+                String hexColor = String.format(java.util.Locale.ROOT, "%06X", color & 0xFFFFFF);
+                setColor(view, color);
+                switch (view.getId()) {
+                    case R.id.top: editor.putString("cubeTop", hexColor); break;
+                    case R.id.left: editor.putString("cubeLeft", hexColor); break;
+                    case R.id.front: editor.putString("cubeFront", hexColor); break;
+                    case R.id.right: editor.putString("cubeRight", hexColor); break;
+                    case R.id.back: editor.putString("cubeBack", hexColor); break;
+                    case R.id.down: editor.putString("cubeDown", hexColor); break;
+                }
+                editor.apply();
+            });
         }
     };
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_scheme_select_main, container);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.top = dialogView.findViewById(R.id.top);
+        this.left = dialogView.findViewById(R.id.left);
+        this.front = dialogView.findViewById(R.id.front);
+        this.right = dialogView.findViewById(R.id.right);
+        this.back = dialogView.findViewById(R.id.back);
+        this.down = dialogView.findViewById(R.id.down);
+        this.reset = dialogView.findViewById(R.id.reset);
+        this.done = dialogView.findViewById(R.id.done);
 
         mContext = getContext();
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 
         final SharedPreferences sp = PreferenceManager.getDefaultSharedPreferences(TwistyTimer.getAppContext());
 
@@ -150,7 +120,7 @@ public class SchemeSelectDialogMain extends DialogFragment {
         back.setOnClickListener(clickListener);
         down.setOnClickListener(clickListener);
 
-        reset.setOnClickListener(view -> ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+        reset.setOnClickListener(view -> ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                 .content(R.string.reset_colorscheme)
                 .positiveText(R.string.action_reset_colorscheme)
                 .negativeText(R.string.action_cancel)
@@ -169,8 +139,7 @@ public class SchemeSelectDialogMain extends DialogFragment {
                     setColor(right, Color.parseColor("#EC0000"));
                     setColor(back, Color.parseColor("#304FFE"));
                     setColor(down, Color.parseColor("#FDD835"));
-                })
-                .build()));
+                })));
 
         done.setOnClickListener(view -> {
             if (getActivity() instanceof MainActivity) {
@@ -194,6 +163,13 @@ public class SchemeSelectDialogMain extends DialogFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        top = null;
+        left = null;
+        front = null;
+        right = null;
+        back = null;
+        down = null;
+        reset = null;
+        done = null;
     }
 }

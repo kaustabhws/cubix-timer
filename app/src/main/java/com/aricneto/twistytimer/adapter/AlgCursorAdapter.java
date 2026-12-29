@@ -26,9 +26,6 @@ import com.aricneto.twistytimer.utils.AlgUtils;
 
 import java.util.HashMap;
 
-import butterknife.BindView;
-import butterknife.BindViews;
-import butterknife.ButterKnife;
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
 
 /**
@@ -126,16 +123,21 @@ public class AlgCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHol
     }
 
     static class AlgHolder extends RecyclerView.ViewHolder {
-        @BindView(R.id.name)        TextView            name;
-        @BindView(R.id.pll_arrows)  ImageView           pllArrows;
-        @BindView(R.id.progressBar) MaterialProgressBar progressBar;
-        @BindView(R.id.root)        RelativeLayout      root;
-        @BindView(R.id.card)        CardView            card;
-        @BindView(R.id.cube)        Cube                cube;
+        TextView name;
+        ImageView pllArrows;
+        MaterialProgressBar progressBar;
+        RelativeLayout root;
+        CardView card;
+        Cube cube;
 
         public AlgHolder(View view) {
             super(view);
-            ButterKnife.bind(this, view);
+            this.name = view.findViewById(R.id.name);
+            this.pllArrows = view.findViewById(R.id.pll_arrows);
+            this.progressBar = view.findViewById(R.id.progressBar);
+            this.root = view.findViewById(R.id.root);
+            this.card = view.findViewById(R.id.card);
+            this.cube = view.findViewById(R.id.cube);
         }
     }
 }

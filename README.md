@@ -8,11 +8,18 @@ TickyTimer is an Android speedcubing timer derived from [TwistyTimer 4.7.0](http
 - Changed the application ID to `com.tickytimer.android` and version to 0.1.0-dev. Debug builds append `.debug`. Each installation has its own solves, preferences and file provider.
 - Revised About and license notices, archived the original contributor credits, and removed the original feedback, rating, translation recruitment and donation actions.
 
-## Build a debug APK
+## Android dependency migration
 
-Use JDK 11 and set ANDROID_HOME to an Android SDK with Platform 33 and Build Tools 28.0.3. From this checkout in PowerShell, run:
+- Gradle 9.9.4, Android Gradle Plugin 9.5.3, Java 17 language level and Android API 37. The minimum SDK increased from 16 to 24 for current AndroidX libraries.
+- Scrambles use the [WCA TNoodle library](https://github.com/thewca/tnoodle-lib) 0.20.2. Unit tests generate scrambles and SVG diagrams for all eleven existing puzzle types.
+- MPAndroidChart 4 uses the MPChartLib module. The app now uses AndroidX for navigation, dialogs and fragment paging. View lookups replace Butter Knife. RGB controls replace the archived color picker.
+- The Gradle 9 build still relies on Jetifier and final resource IDs for legacy views and Java switches. Migrate these before adopting Gradle 10.
 
-    .\gradlew.bat :app:assembleDebug
+## Build and test
+
+Use JDK 21 and set ANDROID_HOME to an Android SDK containing Platform 37 and Build Tools 37.0.0. Android 7.0 (API 24) or newer is required on the device. Run the Gradle wrapper from this checkout in PowerShell:
+
+    .\gradlew.bat :app:assembleDebug :app:testDebugUnitTest :app:assembleRelease
 
 The APK is written to app/build/outputs/apk/debug/app-debug.apk.
 

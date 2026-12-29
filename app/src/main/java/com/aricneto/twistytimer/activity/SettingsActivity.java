@@ -4,6 +4,7 @@ import android.annotation.SuppressLint;
 import android.content.Context;
 import android.graphics.Typeface;
 import android.os.Bundle;
+import androidx.appcompat.app.AppCompatActivity;
 import android.os.Handler;
 
 import androidx.annotation.IntegerRes;
@@ -11,7 +12,6 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.app.AppCompatDelegate;
 import androidx.preference.Preference;
 import androidx.preference.PreferenceScreen;
@@ -27,8 +27,7 @@ import android.widget.SeekBar;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.fragment.dialog.CrossHintFaceSelectDialog;
 import com.aricneto.twistytimer.fragment.dialog.LocaleSelectDialog;
@@ -41,10 +40,8 @@ import androidx.preference.PreferenceFragmentCompat;
 import java.lang.ref.PhantomReference;
 import java.util.function.Function;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 
-public class SettingsActivity extends AppCompatActivity {
+public class SettingsActivity extends TimerActivity {
     /**
      * Flag to enable debug logging for this class.
      */
@@ -56,7 +53,7 @@ public class SettingsActivity extends AppCompatActivity {
     private static final String TAG = SettingsActivity.class.getSimpleName();
 
 
-    @BindView(R.id.back) View backButton;
+    View backButton;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -68,7 +65,7 @@ public class SettingsActivity extends AppCompatActivity {
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_settings);
-        ButterKnife.bind(this);
+        this.backButton = findViewById(R.id.back);
 
         backButton.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -100,7 +97,7 @@ public class SettingsActivity extends AppCompatActivity {
     }
 
     @Override
-    public void onBackPressed() {
+    protected boolean handleBack() {
         final Fragment settingsFragment = getSupportFragmentManager().findFragmentByTag("fragment_settings");
 
         if (settingsFragment instanceof OnBackPressedInFragmentListener) { // => not null
@@ -108,10 +105,10 @@ public class SettingsActivity extends AppCompatActivity {
             // button press if necessary.
             if (((OnBackPressedInFragmentListener) settingsFragment).onBackPressedInFragment()) {
                 // Button press was consumed. Stop here.
-                return;
+                return true;
             }
         }
-        super.onBackPressed();
+        return false;
     }
 
     @Override
@@ -158,11 +155,10 @@ public class SettingsActivity extends AppCompatActivity {
 
                     case R.string.pk_show_scramble_x_cross_hints:
                         if (Prefs.getBoolean(R.string.pk_show_scramble_x_cross_hints, false)) {
-                            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                     .title(R.string.warning)
                                     .content(R.string.showHintsXCrossSummary)
-                                    .positiveText(R.string.action_ok)
-                                    .build());
+                                    .positiveText(R.string.action_ok));
                         }
                         break;
 
@@ -196,11 +192,10 @@ public class SettingsActivity extends AppCompatActivity {
 
                     case R.string.pk_advanced_timer_settings_enabled:
                         if (Prefs.getBoolean(R.string.pk_advanced_timer_settings_enabled, false)) {
-                            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                     .title(R.string.warning)
                                     .content(R.string.advanced_pref_summary)
-                                    .positiveText(R.string.action_ok)
-                                    .build());
+                                    .positiveText(R.string.action_ok));
                         }
                         break;
                     case R.string.pk_timer_animation_duration:
@@ -211,14 +206,14 @@ public class SettingsActivity extends AppCompatActivity {
                         break;
                     case R.string.pk_stat_trim_size:
                         // This would be a lot cleaner with high-order functions, but I couldn't find a way to get it working for API < 24
-                        MaterialDialog trimDialogView = createAverageSeekDialog(R.string.pk_stat_trim_size,
+                        TimerDialog trimDialogView = createAverageSeekDialog(R.string.pk_stat_trim_size,
                                                 0, 30,
                                                 R.integer.defaultTrimSize);
 
-                        TextView trimText = trimDialogView.getView().findViewById(R.id.text);
-                        AppCompatSeekBar trimSeekBar = trimDialogView.getView().findViewById(R.id.seekbar);
+                        TextView trimText = trimDialogView.getCustomView().findViewById(R.id.text);
+                        AppCompatSeekBar trimSeekBar = trimDialogView.getCustomView().findViewById(R.id.seekbar);
 
-                        trimDialogView.getBuilder().onPositive((dialog, which) -> {
+                        trimDialogView.onPositive((dialog, which) -> {
                             Prefs.edit()
                                     .putInt(R.string.pk_stat_trim_size, trimSeekBar.getProgress() > 0 ? trimSeekBar.getProgress() : 0)
                                     .apply();
@@ -270,14 +265,14 @@ public class SettingsActivity extends AppCompatActivity {
                         trimDialogView.show();
                         break;
                     case R.string.pk_stat_acceptable_dnf_size:
-                        MaterialDialog dnfDialogView = createAverageSeekDialog(R.string.pk_stat_acceptable_dnf_size,
+                        TimerDialog dnfDialogView = createAverageSeekDialog(R.string.pk_stat_acceptable_dnf_size,
                                                                      0,
                                                                      Prefs.getInt(R.string.pk_stat_trim_size,
                                                                                   getResources().getInteger(R.integer.defaultTrimSize)),
                                                                      R.integer.defaultAcceptableDNFSize);
 
-                        TextView dnfText = dnfDialogView.getView().findViewById(R.id.text);
-                        AppCompatSeekBar dnfSeekBar = dnfDialogView.getView().findViewById(R.id.seekbar);
+                        TextView dnfText = dnfDialogView.getCustomView().findViewById(R.id.text);
+                        AppCompatSeekBar dnfSeekBar = dnfDialogView.getCustomView().findViewById(R.id.seekbar);
 
                         SeekBar.OnSeekBarChangeListener dnfChangeListener = new SeekBar.OnSeekBarChangeListener() {
                             int ao50, ao100, ao1000;
@@ -344,7 +339,6 @@ public class SettingsActivity extends AppCompatActivity {
                     R.string.pk_scramble_image_size,
                     R.string.pk_advanced_timer_settings_enabled,
                     R.string.pk_stat_trim_size,
-                    R.string.pk_stat_acceptable_dnf_size,
                     R.string.pk_timer_animation_duration};
 
             for (int prefId : listenerPrefIds) {
@@ -398,7 +392,7 @@ public class SettingsActivity extends AppCompatActivity {
         }
 
         private void createNumberDialog(@StringRes int title, final int prefKeyResID) {
-            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                     .title(title)
                     .input("", String.valueOf(Prefs.getInt(prefKeyResID, 15)),
                            (dialog, input) -> {
@@ -418,8 +412,7 @@ public class SettingsActivity extends AppCompatActivity {
                     .negativeText(R.string.action_cancel)
                     .neutralText(R.string.action_default)
                     .onNeutral((dialog, which) -> Prefs.edit().putInt(prefKeyResID, 15).apply())
-                    .onAny((dialog, which) -> updateInspectionAlertText())
-                    .build());
+                    .onAny((dialog, which) -> updateInspectionAlertText()));
         }
 
         private void createSeekDialog(@StringRes int prefKeyResID,
@@ -455,8 +448,8 @@ public class SettingsActivity extends AppCompatActivity {
                 }
             });
 
-            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
-                    .customView(dialogView, true)
+            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
+                    .customView(dialogView)
                     .positiveText(R.string.action_done)
                     .negativeText(R.string.action_cancel)
                     .onPositive((dialog, which) -> {
@@ -467,11 +460,10 @@ public class SettingsActivity extends AppCompatActivity {
                                 .apply();
                     })
                     .neutralText(R.string.action_default)
-                    .onNeutral((dialog, which) -> Prefs.edit().putInt(prefKeyResID, defaultValue).apply())
-                    .build());
+                    .onNeutral((dialog, which) -> Prefs.edit().putInt(prefKeyResID, defaultValue).apply()));
         }
 
-        private MaterialDialog createAverageSeekDialog(@StringRes int prefKeyResID,
+        private TimerDialog createAverageSeekDialog(@StringRes int prefKeyResID,
                                              int minValue, int maxValue, @IntegerRes int defaultValueRes) {
 
             final View dialogView = LayoutInflater.from(
@@ -483,8 +475,8 @@ public class SettingsActivity extends AppCompatActivity {
             seekBar.setMax(maxValue);
             seekBar.setProgress(Prefs.getInt(prefKeyResID, defaultValue));
 
-            return ThemeUtils.roundDialog(mContext, new MaterialDialog.Builder(mContext)
-                    .customView(dialogView, true)
+            return ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
+                    .customView(dialogView)
                     .positiveText(R.string.action_done)
                     .negativeText(R.string.action_cancel)
                     .onPositive((dialog, which) -> {
@@ -495,8 +487,7 @@ public class SettingsActivity extends AppCompatActivity {
                                 .apply();
                     })
                     .neutralText(R.string.action_default)
-                    .onNeutral((dialog, which) -> Prefs.edit().putInt(prefKeyResID, defaultValue).apply())
-                    .build());
+                    .onNeutral((dialog, which) -> Prefs.edit().putInt(prefKeyResID, defaultValue).apply()));
         }
 
         private int getTrim(int avg, int trim) {
@@ -540,14 +531,14 @@ public class SettingsActivity extends AppCompatActivity {
                 }
             });
 
-            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
-                    .customView(dialogView, true)
+            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
+                    .customView(dialogView)
                     .positiveText(R.string.action_done)
                     .negativeText(R.string.action_cancel)
-                    .onPositive(new MaterialDialog.SingleButtonCallback() {
+                    .onPositive(new TimerDialog.SingleButtonCallback() {
                         @Override
                         public void onClick(
-                                @NonNull MaterialDialog dialog, @NonNull DialogAction which) {
+                                @NonNull TimerDialog dialog, int which) {
                             final int seekProgress = seekBar.getProgress();
 
                             Prefs.edit()
@@ -556,14 +547,13 @@ public class SettingsActivity extends AppCompatActivity {
                         }
                     })
                     .neutralText(R.string.action_default)
-                    .onNeutral(new MaterialDialog.SingleButtonCallback() {
+                    .onNeutral(new TimerDialog.SingleButtonCallback() {
                         @Override
                         public void onClick(
-                                @NonNull MaterialDialog dialog, @NonNull DialogAction which) {
+                                @NonNull TimerDialog dialog, int which) {
                             Prefs.edit().putInt(prefKeyResID, 100).apply();
                         }
-                    })
-                    .build());
+                    }));
         }
 
         private void createImageSeekDialog(final int prefKeyResID, @StringRes int title) {
@@ -601,14 +591,14 @@ public class SettingsActivity extends AppCompatActivity {
                 }
             });
 
-            ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
-                    .customView(dialogView, true)
+            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
+                    .customView(dialogView)
                     .positiveText(R.string.action_done)
                     .negativeText(R.string.action_cancel)
-                    .onPositive(new MaterialDialog.SingleButtonCallback() {
+                    .onPositive(new TimerDialog.SingleButtonCallback() {
                         @Override
                         public void onClick(
-                                @NonNull MaterialDialog dialog, @NonNull DialogAction which) {
+                                @NonNull TimerDialog dialog, int which) {
                             final int seekProgress = seekBar.getProgress();
 
                             Prefs.edit()
@@ -617,14 +607,13 @@ public class SettingsActivity extends AppCompatActivity {
                         }
                     })
                     .neutralText(R.string.action_default)
-                    .onNeutral(new MaterialDialog.SingleButtonCallback() {
+                    .onNeutral(new TimerDialog.SingleButtonCallback() {
                         @Override
                         public void onClick(
-                                @NonNull MaterialDialog dialog, @NonNull DialogAction which) {
+                                @NonNull TimerDialog dialog, int which) {
                             Prefs.edit().putInt(prefKeyResID, 100).apply();
                         }
-                    })
-                    .build());
+                    }));
         }
     }
 }

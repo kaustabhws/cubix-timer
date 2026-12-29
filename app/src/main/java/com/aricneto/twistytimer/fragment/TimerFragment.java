@@ -51,7 +51,7 @@ import android.widget.RelativeLayout;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
 import com.aricneto.twistytimer.database.DatabaseHandler;
@@ -78,9 +78,6 @@ import java.util.Locale;
 import java.util.Objects;
 
 import androidx.fragment.app.FragmentManager;
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 import me.zhanghai.android.materialprogressbar.MaterialProgressBar;
 
 import static com.aricneto.twistytimer.stats.AverageCalculator.tr;
@@ -205,45 +202,43 @@ public class                                                                    
 
     private Animator mCurrentAnimator;
 
-    private Unbinder mUnbinder;
 
     // Holds the localized strings related to each detail statistic, in order:
     // Ao5, Ao12, Ao50, Ao100, Deviation, Mean, Best, Count
     private String detailTextNamesArray[] = new String[8];
 
-    @BindView(R.id.sessionDetailTextAverage) TextView detailTextAvg;
+    TextView detailTextAvg;
 
-    @BindView(R.id.sessionDetailTextOther) TextView detailTextOther;
+    TextView detailTextOther;
 
-    @BindView(R.id.detail_average_record_message) View detailAverageRecordMesssage;
+    View detailAverageRecordMesssage;
 
-    @BindView(R.id.chronometer)      ChronometerMilli    chronometer;
-    @BindView(R.id.scramble_box)     CardView                scrambleBox;
-    @BindView(R.id.scramble_text)
-                                     AppCompatTextView   scrambleText;
-    @BindView(R.id.scramble_img)     ImageView           scrambleImg;
-    @BindView(R.id.expanded_image)   ImageView           expandedImageView;
-    @BindView(R.id.inspection_text)  TextView            inspectionText;
-    @BindView(R.id.progressSpinner)  MaterialProgressBar progressSpinner;
-    @BindView(R.id.scramble_progress)MaterialProgressBar scrambleProgress;
+    ChronometerMilli chronometer;
+    CardView scrambleBox;
+    AppCompatTextView scrambleText;
+    ImageView scrambleImg;
+    ImageView expandedImageView;
+    TextView inspectionText;
+    MaterialProgressBar progressSpinner;
+    MaterialProgressBar scrambleProgress;
 
-    @BindView(R.id.scramble_button_hint)  AppCompatImageView        scrambleButtonHint;
-    @BindView(R.id.scramble_button_reset) AppCompatImageView        scrambleButtonReset;
-    @BindView(R.id.scramble_button_edit)  AppCompatImageView        scrambleButtonEdit;
-    @BindView(R.id.scramble_button_manual_entry) AppCompatImageView scrambleButtonManualEntry;
+    AppCompatImageView scrambleButtonHint;
+    AppCompatImageView scrambleButtonReset;
+    AppCompatImageView scrambleButtonEdit;
+    AppCompatImageView scrambleButtonManualEntry;
 
-    @BindView(R.id.qa_remove)        ImageView        deleteButton;
-    @BindView(R.id.qa_dnf)           ImageView        dnfButton;
-    @BindView(R.id.qa_plustwo)       ImageView        plusTwoButton;
-    @BindView(R.id.qa_comment)       ImageView        commentButton;
-    @BindView(R.id.qa_undo)          View        undoButton;
-    @BindView(R.id.qa_layout) LinearLayout     quickActionButtons;
-    @BindView(R.id.rippleBackground)     RippleBackground rippleBackground;
+    ImageView deleteButton;
+    ImageView dnfButton;
+    ImageView plusTwoButton;
+    ImageView commentButton;
+    View undoButton;
+    LinearLayout quickActionButtons;
+    RippleBackground rippleBackground;
 
-    @BindView(R.id.root)                  RelativeLayout       rootLayout;
-    @BindView(R.id.startTimerLayout)      FrameLayout          startTimerLayout;
+    RelativeLayout rootLayout;
+    FrameLayout startTimerLayout;
 
-    @BindView(R.id.congratsText) TextView congratsText;
+    TextView congratsText;
 
     private boolean buttonsEnabled;
     private boolean scrambleImgEnabled;
@@ -360,7 +355,7 @@ public class                                                                    
 
             switch (view.getId()) {
                 case R.id.qa_remove:
-                    ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                    ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                             .content(R.string.delete_dialog_confirmation_title)
                             .positiveText(R.string.delete_dialog_confirmation_button)
                             .negativeText(R.string.delete_dialog_cancel_button)
@@ -373,8 +368,7 @@ public class                                                                    
                                     broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED);
                                 }
                                 hideButtons(true, true);
-                            })
-                            .build());
+                            }));
                     break;
                 case R.id.qa_dnf:
                     currentSolve = PuzzleUtils.applyPenalty(currentSolve, PENALTY_DNF);
@@ -393,7 +387,7 @@ public class                                                                    
                     hideButtons(true, false);
                     break;
                 case R.id.qa_comment:
-                    MaterialDialog dialog = ThemeUtils.roundDialog(mContext, new MaterialDialog.Builder(mContext)
+                    TimerDialog dialog = ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.add_comment)
                             .input("", "", (dialog12, input) -> {
                                 currentSolve.setComment(input.toString());
@@ -405,8 +399,7 @@ public class                                                                    
                             })
                             .inputType(InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                             .positiveText(R.string.action_done)
-                            .negativeText(R.string.action_cancel)
-                            .build());
+                            .negativeText(R.string.action_cancel));
                     EditText editText = dialog.getInputEditText();
                     if (editText != null) {
                         editText.setSingleLine(false);
@@ -428,7 +421,7 @@ public class                                                                    
                     broadcast(CATEGORY_UI_INTERACTIONS, ACTION_GENERATE_SCRAMBLE);
                     break;
                 case R.id.scramble_button_edit:
-                    MaterialDialog editScrambleDialog = ThemeUtils.roundDialog(mContext, new MaterialDialog.Builder(getContext())
+                    TimerDialog editScrambleDialog = ThemeUtils.roundDialog(mContext, new TimerDialog(getContext())
                             .title(R.string.edit_scramble)
                             .input("", "", (dialog1, input) -> {
 
@@ -442,8 +435,7 @@ public class                                                                    
                             })
                             .inputType(InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                             .positiveText(R.string.action_done)
-                            .negativeText(R.string.action_cancel)
-                            .build());
+                            .negativeText(R.string.action_cancel));
                     EditText scrambleEditText = editScrambleDialog.getInputEditText();
                     if (scrambleEditText != null) {
                         scrambleEditText.setLines(3);
@@ -525,7 +517,31 @@ public class                                                                    
 
         // Inflate the layout for this fragment
         View root = inflater.inflate(R.layout.fragment_timer, container, false);
-        mUnbinder = ButterKnife.bind(this, root);
+        this.detailTextAvg = root.findViewById(R.id.sessionDetailTextAverage);
+        this.detailTextOther = root.findViewById(R.id.sessionDetailTextOther);
+        this.detailAverageRecordMesssage = root.findViewById(R.id.detail_average_record_message);
+        this.chronometer = root.findViewById(R.id.chronometer);
+        this.scrambleBox = root.findViewById(R.id.scramble_box);
+        this.scrambleText = root.findViewById(R.id.scramble_text);
+        this.scrambleImg = root.findViewById(R.id.scramble_img);
+        this.expandedImageView = root.findViewById(R.id.expanded_image);
+        this.inspectionText = root.findViewById(R.id.inspection_text);
+        this.progressSpinner = root.findViewById(R.id.progressSpinner);
+        this.scrambleProgress = root.findViewById(R.id.scramble_progress);
+        this.scrambleButtonHint = root.findViewById(R.id.scramble_button_hint);
+        this.scrambleButtonReset = root.findViewById(R.id.scramble_button_reset);
+        this.scrambleButtonEdit = root.findViewById(R.id.scramble_button_edit);
+        this.scrambleButtonManualEntry = root.findViewById(R.id.scramble_button_manual_entry);
+        this.deleteButton = root.findViewById(R.id.qa_remove);
+        this.dnfButton = root.findViewById(R.id.qa_dnf);
+        this.plusTwoButton = root.findViewById(R.id.qa_plustwo);
+        this.commentButton = root.findViewById(R.id.qa_comment);
+        this.undoButton = root.findViewById(R.id.qa_undo);
+        this.quickActionButtons = root.findViewById(R.id.qa_layout);
+        this.rippleBackground = root.findViewById(R.id.rippleBackground);
+        this.rootLayout = root.findViewById(R.id.root);
+        this.startTimerLayout = root.findViewById(R.id.startTimerLayout);
+        this.congratsText = root.findViewById(R.id.congratsText);
 
         return root;
     }
@@ -1401,7 +1417,31 @@ public class                                                                    
     public void onDestroyView() {
         if (DEBUG_ME) Log.d(TAG, "onDestroyView()");
         super.onDestroyView();
-        mUnbinder.unbind();
+        detailTextAvg = null;
+        detailTextOther = null;
+        detailAverageRecordMesssage = null;
+        chronometer = null;
+        scrambleBox = null;
+        scrambleText = null;
+        scrambleImg = null;
+        expandedImageView = null;
+        inspectionText = null;
+        progressSpinner = null;
+        scrambleProgress = null;
+        scrambleButtonHint = null;
+        scrambleButtonReset = null;
+        scrambleButtonEdit = null;
+        scrambleButtonManualEntry = null;
+        deleteButton = null;
+        dnfButton = null;
+        plusTwoButton = null;
+        commentButton = null;
+        undoButton = null;
+        quickActionButtons = null;
+        rippleBackground = null;
+        rootLayout = null;
+        startTimerLayout = null;
+        congratsText = null;
         StatisticsCache.getInstance().unregisterObserver(this);
         mRecentStatistics = null;
     }

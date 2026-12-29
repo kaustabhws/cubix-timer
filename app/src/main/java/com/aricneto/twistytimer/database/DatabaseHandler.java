@@ -458,7 +458,7 @@ public class DatabaseHandler extends SQLiteOpenHelper {
 
         if (cursor.moveToFirst()) {
             do {
-                subtypesList.add(cursor.getString(cursor.getColumnIndex(KEY_SUBTYPE)));
+                subtypesList.add(cursor.getString(cursor.getColumnIndexOrThrow(KEY_SUBTYPE)));
             } while (cursor.moveToNext());
         }
 

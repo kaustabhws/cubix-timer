@@ -4,8 +4,6 @@ import android.app.Application;
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
 
-import androidx.multidex.MultiDexApplication;
-
 import com.aricneto.twistytimer.database.DatabaseHandler;
 import com.aricneto.twistytimer.utils.LocaleUtils;
 
@@ -14,7 +12,7 @@ import net.danlew.android.joda.JodaTimeAndroid;
 /**
  * Created by Ari on 28/07/2015.
  */
-public class TwistyTimer extends MultiDexApplication {
+public class TwistyTimer extends Application {
     /**
      * The singleton instance of the database access handler.
      */

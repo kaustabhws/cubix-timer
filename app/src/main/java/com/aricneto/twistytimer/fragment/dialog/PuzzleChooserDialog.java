@@ -23,9 +23,6 @@ import com.aricneto.twistytimer.utils.PuzzleUtils;
 
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 /**
  * <p>
@@ -63,11 +60,10 @@ public class PuzzleChooserDialog extends DialogFragment {
                 @NonNull String tag, @NonNull String puzzleType, @NonNull String puzzleCategory);
     }
 
-    private Unbinder mUnbinder;
 
-    @BindView(R.id.puzzleSpinner)   Spinner  puzzleSpinner;
-    @BindView(R.id.categorySpinner) Spinner  categorySpinner;
-    @BindView(R.id.selectButton)    TextView selectButton;
+    Spinner puzzleSpinner;
+    Spinner categorySpinner;
+    TextView selectButton;
 
     private static final String CURRENT_CATEGORY = "Normal";
 
@@ -124,8 +120,11 @@ public class PuzzleChooserDialog extends DialogFragment {
     @Override
     public View onCreateView(
             LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         final View dialogView = inflater.inflate(R.layout.dialog_puzzle_chooser_dialog, container);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.puzzleSpinner = dialogView.findViewById(R.id.puzzleSpinner);
+        this.categorySpinner = dialogView.findViewById(R.id.categorySpinner);
+        this.selectButton = dialogView.findViewById(R.id.selectButton);
 
         final @StringRes int buttonTextResID
                 = getArguments() != null ? getArguments().getInt(ARG_BUTTON_TEXT_RES_ID, 0) : 0;
@@ -181,7 +180,6 @@ public class PuzzleChooserDialog extends DialogFragment {
         });
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
         return dialogView;
     }
 
@@ -202,7 +200,9 @@ public class PuzzleChooserDialog extends DialogFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        puzzleSpinner = null;
+        categorySpinner = null;
+        selectButton = null;
     }
 
     /**

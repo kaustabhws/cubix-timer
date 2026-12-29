@@ -46,9 +46,6 @@ import androidx.cardview.widget.CardView;
 import androidx.fragment.app.Fragment;
 import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 import static com.aricneto.twistytimer.stats.AverageCalculator.tr;
 import static com.aricneto.twistytimer.utils.PuzzleUtils.convertTimeToString;
@@ -81,26 +78,18 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
     private String  currentPuzzleSubtype;
     private boolean history;
 
-    private Unbinder mUnbinder;
 
-    @BindView(R.id.linechart)
-        LineChart lineChartView;
+    LineChart lineChartView;
 
 
-    @BindView(R.id.stats_tab_improvement)
-        TextView statsTabFavorite;
-    @BindView(R.id.stats_tab_average)
-        TextView statsTabAverage;
-    @BindView(R.id.stats_tab_other)
-        TextView statsTabOther;
+    TextView statsTabFavorite;
+    TextView statsTabAverage;
+    TextView statsTabOther;
 
 
-    @BindView(R.id.stats_table_improvement)
-        View statsImprovementLayout;
-    @BindView(R.id.stats_table_average)
-        View statsAverageLayout;
-    @BindView(R.id.stats_table_other)
-        View statsOtherlayout;
+    View statsImprovementLayout;
+    View statsAverageLayout;
+    View statsOtherlayout;
 
     private GridView statsImprovementGridView;
     private GridView statsAverageGridView;
@@ -113,14 +102,11 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
     private Drawable buttonDrawableFaded;
 
 
-    @BindView(R.id.stats_table_viewflipper)
-        ViewFlipper statsTableViewFlipper;
+    ViewFlipper statsTableViewFlipper;
 
-    @BindView(R.id.stats_container_pager)
-        View statsContainerPager;
+    View statsContainerPager;
 
-    @BindView(R.id.stats_card)
-        CardView statsCard;
+    CardView statsCard;
 
 
 
@@ -192,7 +178,16 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
                              Bundle savedInstanceState) {
         if (DEBUG_ME) Log.d(TAG, "onCreateView(savedInstanceState=" + savedInstanceState + ")");
         final View root = inflater.inflate(R.layout.fragment_timer_graph, container, false);
-        mUnbinder = ButterKnife.bind(this, root);
+        this.lineChartView = root.findViewById(R.id.linechart);
+        this.statsTabFavorite = root.findViewById(R.id.stats_tab_improvement);
+        this.statsTabAverage = root.findViewById(R.id.stats_tab_average);
+        this.statsTabOther = root.findViewById(R.id.stats_tab_other);
+        this.statsImprovementLayout = root.findViewById(R.id.stats_table_improvement);
+        this.statsAverageLayout = root.findViewById(R.id.stats_table_average);
+        this.statsOtherlayout = root.findViewById(R.id.stats_table_other);
+        this.statsTableViewFlipper = root.findViewById(R.id.stats_table_viewflipper);
+        this.statsContainerPager = root.findViewById(R.id.stats_container_pager);
+        this.statsCard = root.findViewById(R.id.stats_card);
 
         return root;
     }
@@ -264,36 +259,36 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         // General chart settings
         //lineChartView.setPinchZoom(true);
         lineChartView.setBackgroundColor(Color.TRANSPARENT);
-        lineChartView.setDrawGridBackground(false);
+        lineChartView.setDrawGridBackgroundEnabled(false);
         lineChartView.getAxisLeft().setEnabled(false);
         lineChartView.getLegend().setTextColor(chartTextColor);
         lineChartView.setExtraBottomOffset(ThemeUtils.dpToPix(mContext, 4));
-        lineChartView.setDescription(null);
+        lineChartView.getDescription().setEnabled(false);
 
         // Set axis colors
         final YAxis axisLeft = lineChartView.getAxisRight();
         final XAxis xAxis = lineChartView.getXAxis();
 
         // X-axis settings
-        xAxis.setDrawGridLines(false);
+        xAxis.setDrawGridLinesEnabled(false);
         // Draw X line markings on the bottom
         xAxis.setPosition(XAxis.XAxisPosition.BOTTOM);
         xAxis.setAxisLineColor(axisColor);
-        xAxis.setDrawAxisLine(false);
+        xAxis.setDrawAxisLineEnabled(false);
         xAxis.setTextColor(chartTextColor);
-        xAxis.setAvoidFirstLastClipping(true);
-        xAxis.setValueFormatter(new RoundedAxisValueFormatter(xAxis.mDecimals));
+        xAxis.setAvoidFirstLastClippingEnabled(true);
+        xAxis.setValueFormatter(new RoundedAxisValueFormatter(xAxis.getDecimals()));
 
-        axisLeft.setDrawGridLines(true);
+        axisLeft.setDrawGridLinesEnabled(true);
         //axisLeft.setSpaceTop(30f);
         axisLeft.setTextColor(axisColor);
-        axisLeft.setPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
+        axisLeft.setLabelPosition(YAxis.YAxisLabelPosition.OUTSIDE_CHART);
         axisLeft.setAxisLineColor(axisColor);
-        axisLeft.setDrawAxisLine(false);
+        axisLeft.setDrawAxisLineEnabled(false);
         axisLeft.setGridColor(gridColor);
         axisLeft.enableGridDashedLine(10, 8f, 0);
         axisLeft.setValueFormatter(new TimeFormatter());
-        axisLeft.setDrawLimitLinesBehindData(true);
+        axisLeft.setDrawLimitLinesBehindDataEnabled(true);
 
 
         // Find the gridView inside each included layout
@@ -393,7 +388,16 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
     public void onDestroyView() {
         if (DEBUG_ME) Log.d(TAG, "onDestroyView()");
         super.onDestroyView();
-        mUnbinder.unbind();
+        lineChartView = null;
+        statsTabFavorite = null;
+        statsTabAverage = null;
+        statsTabOther = null;
+        statsImprovementLayout = null;
+        statsAverageLayout = null;
+        statsOtherlayout = null;
+        statsTableViewFlipper = null;
+        statsContainerPager = null;
+        statsCard = null;
         StatisticsCache.getInstance().unregisterObserver(this);
     }
 
@@ -522,7 +526,7 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         chartStats.applyTo(lineChartView);
 
         // Animate and refresh the chart.
-        lineChartView.animateY(700, Easing.EasingOption.EaseInOutSine);
+        lineChartView.animateY(700, Easing.INSTANCE.getEaseInOutSine());
     }
 
     /**

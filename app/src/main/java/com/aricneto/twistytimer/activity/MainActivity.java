@@ -19,17 +19,20 @@ import androidx.fragment.app.FragmentManager;
 import androidx.core.content.ContextCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.appcompat.app.ActionBarDrawerToggle;
-import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.Toolbar;
 import android.text.Html;
 import android.util.Log;
 import android.view.Menu;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+import android.animation.ValueAnimator;
+import android.graphics.drawable.Drawable;
+import android.view.animation.AccelerateDecelerateInterpolator;
 import android.widget.ImageView;
 import android.widget.Toast;
 
-import com.afollestad.materialdialogs.DialogAction;
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.BuildConfig;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
@@ -50,14 +53,6 @@ import com.aricneto.twistytimer.utils.Prefs;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
 import com.aricneto.twistytimer.utils.StoreUtils;
 import com.aricneto.twistytimer.utils.ThemeUtils;
-import com.mikepenz.materialdrawer.Drawer;
-import com.mikepenz.materialdrawer.DrawerBuilder;
-import com.mikepenz.materialdrawer.model.DividerDrawerItem;
-import com.mikepenz.materialdrawer.model.ExpandableDrawerItem;
-import com.mikepenz.materialdrawer.model.PrimaryDrawerItem;
-import com.mikepenz.materialdrawer.model.SecondaryDrawerItem;
-import com.mikepenz.materialdrawer.model.SectionDrawerItem;
-import com.mikepenz.materialdrawer.model.interfaces.IDrawerItem;
 import com.opencsv.CSVReader;
 
 import org.joda.time.DateTime;
@@ -74,7 +69,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Random;
 
-import butterknife.ButterKnife;
 
 import static com.aricneto.twistytimer.database.DatabaseHandler.IDX_COMMENT;
 import static com.aricneto.twistytimer.database.DatabaseHandler.IDX_DATE;
@@ -88,7 +82,7 @@ import static com.aricneto.twistytimer.utils.TTIntent.ACTION_TIMES_MODIFIED;
 import static com.aricneto.twistytimer.utils.TTIntent.CATEGORY_TIME_DATA_CHANGES;
 import static com.aricneto.twistytimer.utils.TTIntent.broadcast;
 
-public class MainActivity extends AppCompatActivity
+public class MainActivity extends TimerActivity
         implements ExportImportDialog.ExportImportCallbacks,
         PuzzleChooserDialog.PuzzleCallback {
     /**
@@ -158,7 +152,6 @@ public class MainActivity extends AppCompatActivity
     FragmentManager             fragmentManager;
     DrawerLayout                mDrawerLayout;
 
-    private Drawer          mDrawer;
 
 
     private String mExportPuzzleType = "";
@@ -170,15 +163,15 @@ public class MainActivity extends AppCompatActivity
      * {@code DrawerLayout.LOCK_MODE_LOCKED_UNDEFINED} for default behaviour
      */
     public void setDrawerLock(int lockMode) {
-        mDrawer.getDrawerLayout().setDrawerLockMode(lockMode);
+        mDrawerLayout.setDrawerLockMode(lockMode);
     }
 
     public void openDrawer() {
-        mDrawer.openDrawer();
+        mDrawerLayout.openDrawer(androidx.core.view.GravityCompat.START);
     }
 
     public void closeDrawer() {
-        mDrawer.closeDrawer();
+        mDrawerLayout.closeDrawers();
     }
 
     @Override
@@ -207,7 +200,6 @@ public class MainActivity extends AppCompatActivity
         super.onCreate(savedInstanceState);
 
         setContentView(R.layout.activity_main);
-        ButterKnife.bind(this);
 
 
         fragmentManager = getSupportFragmentManager();
@@ -252,250 +244,188 @@ public class MainActivity extends AppCompatActivity
    */
 
     private void handleDrawer(Bundle savedInstanceState) {
-        ImageView headerView = (ImageView) View.inflate(this, R.layout.drawer_header, null);
-
-        //headerView.setImageDrawable(
-        //       ThemeUtils.fetchTintedDrawable(this, R.drawable.menu_header, R.attr.colorPrimary));
-
-        // Setup drawer
-        DrawerBuilder drawerBuilder = new DrawerBuilder()
-                .withActivity(this)
-                .withDelayOnDrawerClose(-1)
-                .withHeader(headerView)
-                .addDrawerItems(
-                        new PrimaryDrawerItem()
-                                .withName(R.string.drawer_title_timer)
-                                .withIcon(R.drawable.ic_outline_timer_24px)
-                                .withIconTintingEnabled(true)
-                                .withIdentifier(TIMER_ID),
-
-                        new ExpandableDrawerItem()
-                                .withName(R.string.drawer_title_trainer)
-                                .withIcon(R.drawable.ic_outline_control_camera_24px)
-                                .withSelectable(false)
-                                .withIconTintingEnabled(true)
-                                .withSubItems(
-                                        new SecondaryDrawerItem()
-                                                .withName(R.string.drawer_title_oll)
-                                                .withLevel(2)
-                                                .withIcon(R.drawable.ic_oll_black_24dp)
-                                                .withIconTintingEnabled(true)
-                                                .withIdentifier(TRAINER_OLL_ID),
-                                        new SecondaryDrawerItem()
-                                                .withName(R.string.drawer_title_pll)
-                                                .withLevel(2)
-                                                .withIcon(R.drawable.ic_pll_black_24dp)
-                                                .withIconTintingEnabled(true)
-                                                .withIdentifier(TRAINER_PLL_ID)),
-
-                        new ExpandableDrawerItem()
-                                .withName(R.string.title_algorithms)
-                                .withIcon(R.drawable.ic_outline_library_books_24px)
-                                .withSelectable(false)
-                                .withIconTintingEnabled(true)
-                                .withSubItems(
-                                        new SecondaryDrawerItem()
-                                                .withName(R.string.drawer_title_oll)
-                                                .withLevel(2)
-                                                .withIcon(R.drawable.ic_oll_black_24dp)
-                                                .withIconTintingEnabled(true)
-                                                .withIdentifier(OLL_ID),
-                                        new SecondaryDrawerItem()
-                                                .withName(R.string.drawer_title_pll)
-                                                .withLevel(2)
-                                                .withIcon(R.drawable.ic_pll_black_24dp)
-                                                .withIconTintingEnabled(true)
-                                                .withIdentifier(PLL_ID)),
-
-                        new SectionDrawerItem()
-                                .withName(R.string.drawer_title_other),
-
-                        new PrimaryDrawerItem()
-                                .withName(R.string.drawer_title_export_import)
-                                .withIcon(R.drawable.ic_outline_folder_24px)
-                                .withIconTintingEnabled(true)
-                                .withSelectable(false)
-                                .withIdentifier(EXPORT_IMPORT_ID),
-
-                        new PrimaryDrawerItem()
-                                .withName(R.string.drawer_title_changeTheme)
-                                .withIcon(R.drawable.ic_outline_palette_24px)
-                                .withIconTintingEnabled(true)
-                                .withSelectable(false)
-                                .withIdentifier(THEME_ID),
-
-                        new PrimaryDrawerItem()
-                                .withName(R.string.drawer_title_changeColorScheme)
-                                .withIcon(R.drawable.ic_outline_format_paint_24px)
-                                .withIconTintingEnabled(true)
-                                .withSelectable(false)
-                                .withIdentifier(SCHEME_ID),
-
-                        new DividerDrawerItem(),
-
-                        new PrimaryDrawerItem()
-                                .withName(R.string.action_settings)
-                                .withIcon(R.drawable.ic_outline_settings_24px)
-                                .withIconTintingEnabled(true)
-                                .withSelectable(false)
-                                .withIdentifier(SETTINGS_ID),
-
-                        new PrimaryDrawerItem()
-                                .withName(R.string.drawer_about)
-                                .withIcon(R.drawable.ic_outline_help_outline_24px)
-                                .withIconTintingEnabled(true)
-                                .withSelectable(false)
-                                .withIdentifier(ABOUT_ID)
-                )
-                .withOnDrawerItemClickListener(new Drawer.OnDrawerItemClickListener() {
-                    @Override
-                    public boolean onItemClick(View view, int position, IDrawerItem drawerItem) {
-
-                        boolean closeDrawer = true;
-
-                        switch ((int) drawerItem.getIdentifier()) {
-                            default:
-                                closeDrawer = false;
-                            case TIMER_ID:
-                                mDrawerToggle.runWhenIdle(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        fragmentManager
-                                                .beginTransaction()
-                                                .replace(R.id.main_activity_container,
-                                                         TimerFragmentMain.newInstance(PuzzleUtils.TYPE_333, "Normal", TimerFragment.TIMER_MODE_TIMER, TrainerScrambler.TrainerSubset.PLL), "fragment_main")
-                                                .commit();
-                                    }
-                                });
-                                break;
-
-                            case TRAINER_OLL_ID:
-                                mDrawerToggle.runWhenIdle(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        fragmentManager
-                                                .beginTransaction()
-                                                .replace(R.id.main_activity_container,
-                                                         TimerFragmentMain.newInstance(TrainerScrambler.TrainerSubset.OLL.name(), "Normal", TimerFragment.TIMER_MODE_TRAINER, TrainerScrambler.TrainerSubset.OLL), "fragment_main")
-                                                .commit();
-                                    }
-                                });
-                                break;
-
-                            case TRAINER_PLL_ID:
-                                mDrawerToggle.runWhenIdle(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        fragmentManager
-                                                .beginTransaction()
-                                                .replace(R.id.main_activity_container,
-                                                         TimerFragmentMain.newInstance(TrainerScrambler.TrainerSubset.PLL.name(), "Normal", TimerFragment.TIMER_MODE_TRAINER, TrainerScrambler.TrainerSubset.PLL), "fragment_main")
-                                                .commit();
-                                    }
-                                });
-                                break;
-
-                            case OLL_ID:
-                                mDrawerToggle.runWhenIdle(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        fragmentManager
-                                                .beginTransaction()
-                                                .replace(R.id.main_activity_container,
-                                                         AlgListFragment.newInstance(DatabaseHandler.SUBSET_OLL),
-                                                         "fragment_algs_oll")
-                                                .commit();
-                                    }
-                                });
-                                break;
-
-                            case PLL_ID:
-                                mDrawerToggle.runWhenIdle(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        fragmentManager
-                                                .beginTransaction()
-                                                .replace(R.id.main_activity_container,
-                                                         AlgListFragment.newInstance(DatabaseHandler.SUBSET_PLL),
-                                                         "fragment_algs_pll")
-                                                .commit();
-                                    }
-                                });
-                                break;
-
-                            case EXPORT_IMPORT_ID:
-                                ExportImportDialog.newInstance()
-                                        .show(fragmentManager, FRAG_TAG_EXIM_DIALOG);
-                                break;
-
-                            case THEME_ID:
-                                ThemeSelectDialog.newInstance().show(fragmentManager, "theme_dialog");
-                                break;
-
-                            case SCHEME_ID:
-                                SchemeSelectDialogMain.newInstance()
-                                        .show(fragmentManager, "scheme_dialog");
-                                break;
-
-                            case SETTINGS_ID:
-                                mDrawerToggle.runWhenIdle(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        startActivityForResult(new Intent(
-                                                                       getApplicationContext(), SettingsActivity.class),
-                                                               REQUEST_SETTING);
-                                    }
-                                });
-                                break;
-
-                            case ABOUT_ID:
-                                mDrawerToggle.runWhenIdle(new Runnable() {
-                                    @Override
-                                    public void run() {
-                                        startActivityForResult(new Intent(getApplicationContext(),
-                                                                          AboutActivity.class), REQUEST_ABOUT);
-                                    }
-                                });
-                                break;
-
-                            case DEBUG_ID:
-                                if (BuildConfig.DEBUG) {
-                                    Random rand = new Random();
-                                    DatabaseHandler dbHandler = TwistyTimer.getDBHandler();
-                                    for (int i = 0; i < 10000; i++) {
-                                        dbHandler.addSolve(new Solve(30000 + rand.nextInt(6000), "333",
-                                                                     "|<<# DEBUG #>>|", 165165l+(i*10), "", 0, "", rand.nextBoolean()));
-                                    }
-                                }
-                                break;
-                        }
-                        if (closeDrawer)
-                            mDrawerLayout.closeDrawers();
-                        return false;
-                    }
-                })
-                .withSavedInstance(savedInstanceState);
-
+        mDrawerLayout = findViewById(R.id.root);
+        bindDestination(R.id.drawer_timer_id, TIMER_ID);
+        bindSection(R.id.drawer_trainer_group, R.id.trainer_items, "trainerExpanded", savedInstanceState);
+        bindDestination(R.id.drawer_trainer_oll_id, TRAINER_OLL_ID);
+        bindDestination(R.id.drawer_trainer_pll_id, TRAINER_PLL_ID);
+        bindSection(R.id.drawer_algorithm_group, R.id.algorithms_items, "algorithmsExpanded", savedInstanceState);
+        bindDestination(R.id.drawer_oll_id, OLL_ID);
+        bindDestination(R.id.drawer_pll_id, PLL_ID);
+        bindDestination(R.id.drawer_export_import_id, EXPORT_IMPORT_ID);
+        bindDestination(R.id.drawer_theme_id, THEME_ID);
+        bindDestination(R.id.drawer_scheme_id, SCHEME_ID);
+        bindDestination(R.id.drawer_settings_id, SETTINGS_ID);
+        bindDestination(R.id.drawer_about_id, ABOUT_ID);
         if (BuildConfig.DEBUG) {
-            drawerBuilder.addDrawerItems(
-                    new SectionDrawerItem()
-                            .withName("DEBUG"),
-
-                    new PrimaryDrawerItem()
-                            .withName("DEBUG OPTION - ADD 10000 SOLVES")
-                            .withIcon(R.drawable.ic_outline_help_outline_24px)
-                            .withIconTintingEnabled(true)
-                            .withSelectable(false)
-                            .withIdentifier(DEBUG_ID)
-            );
+            findViewById(R.id.drawer_debug).setVisibility(View.VISIBLE);
+            bindDestination(R.id.drawer_debug, DEBUG_ID);
         }
-
-        mDrawer = drawerBuilder.build();
-
-        mDrawerLayout = mDrawer.getDrawerLayout();
         mDrawerToggle = new SmoothActionBarDrawerToggle(
                 this, mDrawerLayout, null, R.string.drawer_open, R.string.drawer_close);
-        mDrawerLayout.setDrawerListener(mDrawerToggle);
+        mDrawerLayout.addDrawerListener(mDrawerToggle);
+    }
+
+    private void bindDestination(int row, int destination) {
+        findViewById(row).setOnClickListener(view -> {
+            selectDestination(destination);
+            mDrawerLayout.closeDrawers();
+        });
+    }
+
+    private void bindSection(int row, int group, String key, Bundle state) {
+        TextView header = findViewById(row);
+        View children = findViewById(group);
+        boolean expanded = state != null && state.getBoolean(key);
+        Drawable arrow = header.getCompoundDrawablesRelative()[2].mutate();
+        arrow.setLevel(expanded ? 10000 : 0);
+        header.setSelected(expanded);
+        children.setVisibility(expanded ? View.VISIBLE : View.GONE);
+        ValueAnimator animation = new ValueAnimator();
+        animation.setInterpolator(new AccelerateDecelerateInterpolator());
+        header.setOnClickListener(view -> {
+            boolean expand = !header.isSelected();
+            header.setSelected(expand);
+            animation.cancel();
+            animation.removeAllUpdateListeners();
+
+            // Measure both children together, even when reversing a partial expansion.
+            children.setVisibility(View.VISIBLE);
+            int width = View.MeasureSpec.makeMeasureSpec(header.getWidth(), View.MeasureSpec.EXACTLY);
+            children.measure(width, View.MeasureSpec.UNSPECIFIED);
+            int height = children.getMeasuredHeight();
+            float start = arrow.getLevel() / 10000f;
+            float end = expand ? 1f : 0f;
+            animation.setFloatValues(start, end);
+            animation.setDuration(Math.round(200 * Math.abs(end - start)));
+            animation.addUpdateListener(frame -> {
+                float fraction = (float) frame.getAnimatedValue();
+                arrow.setLevel(Math.round(10000 * fraction));
+                ViewGroup.LayoutParams params = children.getLayoutParams();
+                params.height = fraction == 1f ? ViewGroup.LayoutParams.WRAP_CONTENT
+                        : Math.round(height * fraction);
+                children.setLayoutParams(params);
+                if (!expand && fraction == 0f) children.setVisibility(View.GONE);
+            });
+            animation.start();
+        });
+    }
+
+    private void selectDestination(int id) {
+        switch (id) {
+            case TIMER_ID:
+                mDrawerToggle.runWhenIdle(new Runnable() {
+                    @Override
+                    public void run() {
+                        fragmentManager
+                                .beginTransaction()
+                                .replace(R.id.main_activity_container,
+                                         TimerFragmentMain.newInstance(PuzzleUtils.TYPE_333, "Normal", TimerFragment.TIMER_MODE_TIMER, TrainerScrambler.TrainerSubset.PLL), "fragment_main")
+                                .commit();
+                    }
+                });
+                break;
+
+            case TRAINER_OLL_ID:
+                mDrawerToggle.runWhenIdle(new Runnable() {
+                    @Override
+                    public void run() {
+                        fragmentManager
+                                .beginTransaction()
+                                .replace(R.id.main_activity_container,
+                                         TimerFragmentMain.newInstance(TrainerScrambler.TrainerSubset.OLL.name(), "Normal", TimerFragment.TIMER_MODE_TRAINER, TrainerScrambler.TrainerSubset.OLL), "fragment_main")
+                                .commit();
+                    }
+                });
+                break;
+
+            case TRAINER_PLL_ID:
+                mDrawerToggle.runWhenIdle(new Runnable() {
+                    @Override
+                    public void run() {
+                        fragmentManager
+                                .beginTransaction()
+                                .replace(R.id.main_activity_container,
+                                         TimerFragmentMain.newInstance(TrainerScrambler.TrainerSubset.PLL.name(), "Normal", TimerFragment.TIMER_MODE_TRAINER, TrainerScrambler.TrainerSubset.PLL), "fragment_main")
+                                .commit();
+                    }
+                });
+                break;
+
+            case OLL_ID:
+                mDrawerToggle.runWhenIdle(new Runnable() {
+                    @Override
+                    public void run() {
+                        fragmentManager
+                                .beginTransaction()
+                                .replace(R.id.main_activity_container,
+                                         AlgListFragment.newInstance(DatabaseHandler.SUBSET_OLL),
+                                         "fragment_algs_oll")
+                                .commit();
+                    }
+                });
+                break;
+
+            case PLL_ID:
+                mDrawerToggle.runWhenIdle(new Runnable() {
+                    @Override
+                    public void run() {
+                        fragmentManager
+                                .beginTransaction()
+                                .replace(R.id.main_activity_container,
+                                         AlgListFragment.newInstance(DatabaseHandler.SUBSET_PLL),
+                                         "fragment_algs_pll")
+                                .commit();
+                    }
+                });
+                break;
+
+            case EXPORT_IMPORT_ID:
+                ExportImportDialog.newInstance()
+                        .show(fragmentManager, FRAG_TAG_EXIM_DIALOG);
+                break;
+
+            case THEME_ID:
+                ThemeSelectDialog.newInstance().show(fragmentManager, "theme_dialog");
+                break;
+
+            case SCHEME_ID:
+                SchemeSelectDialogMain.newInstance()
+                        .show(fragmentManager, "scheme_dialog");
+                break;
+
+            case SETTINGS_ID:
+                mDrawerToggle.runWhenIdle(new Runnable() {
+                    @Override
+                    public void run() {
+                        startActivityForResult(new Intent(
+                                                       getApplicationContext(), SettingsActivity.class),
+                                               REQUEST_SETTING);
+                    }
+                });
+                break;
+
+            case ABOUT_ID:
+                mDrawerToggle.runWhenIdle(new Runnable() {
+                    @Override
+                    public void run() {
+                        startActivityForResult(new Intent(getApplicationContext(),
+                                                          AboutActivity.class), REQUEST_ABOUT);
+                    }
+                });
+                break;
+
+            case DEBUG_ID:
+                if (BuildConfig.DEBUG) {
+                    Random rand = new Random();
+                    DatabaseHandler dbHandler = TwistyTimer.getDBHandler();
+                    for (int i = 0; i < 10000; i++) {
+                        dbHandler.addSolve(new Solve(30000 + rand.nextInt(6000), "333",
+                                                     "|<<# DEBUG #>>|", 165165l+(i*10), "", 0, "", rand.nextBoolean()));
+                    }
+                }
+                break;
+        }
 
     }
 
@@ -570,12 +500,12 @@ public class MainActivity extends AppCompatActivity
     }
 
     @Override
-    public void onBackPressed() {
+    protected boolean handleBack() {
         if (DEBUG_ME) Log.d(TAG, "onBackPressed()");
 
-        if (mDrawer.isDrawerOpen()) {
-            mDrawer.closeDrawer();
-            return;
+        if (mDrawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.START)) {
+            mDrawerLayout.closeDrawers();
+            return true;
         }
 
         final Fragment mainFragment = fragmentManager.findFragmentByTag("fragment_main");
@@ -585,11 +515,11 @@ public class MainActivity extends AppCompatActivity
             // button press if necessary.
             if (((OnBackPressedInFragmentListener) mainFragment).onBackPressedInFragment()) {
                 // Button press was consumed. Stop here.
-                return;
+                return true;
             }
         }
 
-        super.onBackPressed();
+        return false;
     }
 
     @Override
@@ -613,8 +543,8 @@ public class MainActivity extends AppCompatActivity
     @Override
     protected void onSaveInstanceState(Bundle outState) {
         if (DEBUG_ME) Log.d(TAG, "onSaveInstanceState(): " + this);
-        outState = mDrawer.saveInstanceState(outState);
-        //outState.putBoolean(OPEN_EXPORT_IMPORT_DIALOG, openExportImportDialog);
+        outState.putBoolean("trainerExpanded", findViewById(R.id.drawer_trainer_group).isSelected());
+        outState.putBoolean("algorithmsExpanded", findViewById(R.id.drawer_algorithm_group).isSelected());
         super.onSaveInstanceState(outState);
     }
 
@@ -708,7 +638,7 @@ public class MainActivity extends AppCompatActivity
         private final String   mPuzzleType;
         private final String   mPuzzleCategory;
 
-        private MaterialDialog mProgressDialog;
+        private TimerDialog mProgressDialog;
 
         /**
          * Creates a new task for exporting solve times to a file.
@@ -740,11 +670,10 @@ public class MainActivity extends AppCompatActivity
 
         @Override
         protected void onPreExecute() {
-            mProgressDialog = ThemeUtils.roundDialog(mContext, new  MaterialDialog.Builder(mContext)
+            mProgressDialog = ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
                 .content(R.string.export_progress_title)
-                .progress(false, 0, true)
-                .cancelable(false)
-                .build());
+                .progress()
+                .cancelable(false));
             mProgressDialog.show();
             super.onPreExecute();
         }
@@ -841,14 +770,14 @@ public class MainActivity extends AppCompatActivity
         @Override
         protected void onPostExecute(Boolean isExported) {
             if (mProgressDialog.isShowing()) {
-                mProgressDialog.setActionButton(DialogAction.POSITIVE, R.string.action_done);
+                mProgressDialog.setActionButton(android.content.DialogInterface.BUTTON_POSITIVE, R.string.action_done);
 
                 if (isExported) {
                     mProgressDialog.setContent(
                             Html.fromHtml(mContext.getString(R.string.export_progress_complete_wo_to)));
                     // Optional share action
-                    mProgressDialog.setActionButton(DialogAction.NEUTRAL, R.string.list_options_item_share);
-                    mProgressDialog.getBuilder().onNeutral((dialog, which) -> {
+                    mProgressDialog.setActionButton(android.content.DialogInterface.BUTTON_NEUTRAL, R.string.list_options_item_share);
+                    mProgressDialog.onNeutral((dialog, which) -> {
                         Intent shareIntent = new Intent(Intent.ACTION_SEND);
 
                         shareIntent.setAction(Intent.ACTION_SEND);
@@ -880,7 +809,7 @@ public class MainActivity extends AppCompatActivity
         private final String   mPuzzleType;
         private final String   mPuzzleCategory;
 
-        private MaterialDialog mProgressDialog;
+        private TimerDialog mProgressDialog;
         private int parseErrors = 0;
         private int duplicates  = 0;
         private int successes   = 0;
@@ -915,11 +844,10 @@ public class MainActivity extends AppCompatActivity
 
         @Override
         protected void onPreExecute() {
-            mProgressDialog = ThemeUtils.roundDialog(mContext, new MaterialDialog.Builder(mContext)
+            mProgressDialog = ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
                 .content(R.string.import_progress_title)
-                .progress(false, 0, true)
-                .cancelable(false)
-                .build());
+                .progress()
+                .cancelable(false));
             mProgressDialog.show();
         }
 
@@ -943,7 +871,12 @@ public class MainActivity extends AppCompatActivity
                 InputStream is = mContext.getContentResolver().openInputStream(mUri);
                 InputStreamReader isr = new InputStreamReader(is);
                 BufferedReader br = new BufferedReader(isr);
-                CSVReader csvReader = new CSVReader(br, ';', '"', true);
+                CSVReader csvReader = new com.opencsv.CSVReaderBuilder(br)
+                        .withCSVParser(new com.opencsv.CSVParserBuilder()
+                                .withSeparator(';')
+                                .withStrictQuotes(true)
+                                .build())
+                        .build();
                 String[] line;
 
                 if (mFileFormat == ExportImportDialog.EXIM_FORMAT_BACKUP) {
@@ -1023,7 +956,7 @@ public class MainActivity extends AppCompatActivity
         @Override
         protected void onPostExecute(Void aVoid) {
             if (mProgressDialog.isShowing()) {
-                mProgressDialog.setActionButton(DialogAction.POSITIVE, R.string.action_done);
+                mProgressDialog.setActionButton(android.content.DialogInterface.BUTTON_POSITIVE, R.string.action_done);
                 mProgressDialog.setContent(Html.fromHtml(
                         mContext.getString(R.string.import_progress_content)
                         + "<br><br><small><tt>"

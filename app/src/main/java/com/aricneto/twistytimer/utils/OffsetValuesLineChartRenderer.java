@@ -4,8 +4,6 @@ import android.graphics.Canvas;
 
 import com.aricneto.twistytimer.stats.ChartStatistics;
 import com.github.mikephil.charting.charts.LineChart;
-import com.github.mikephil.charting.data.Entry;
-import com.github.mikephil.charting.formatter.IValueFormatter;
 import com.github.mikephil.charting.renderer.LineChartRenderer;
 import com.github.mikephil.charting.utils.Utils;
 
@@ -55,7 +53,7 @@ public class OffsetValuesLineChartRenderer extends LineChartRenderer {
         // When a "LineChart" is created "Utils" is initialised with the necessary display metrics
         // to convert DIPs to pixels based on the display. As a "LineChart" instance is passed to
         // this constructor, "Utils" should be ready to go.
-        mValueYOffsetPX = Utils.convertDpToPixel(valueYOffsetDP);
+        mValueYOffsetPX = Utils.INSTANCE.convertDpToPixel(valueYOffsetDP);
     }
 
     /**
@@ -64,7 +62,9 @@ public class OffsetValuesLineChartRenderer extends LineChartRenderer {
      * slightly out-of-bounds.
      */
     @Override
-    public void drawValue(Canvas c, IValueFormatter formatter, float value, Entry entry, int dataSetIndex, float x, float y, int color) {
+    public void drawValue(Canvas c, com.github.mikephil.charting.formatter.IValueFormatter formatter,
+                          float value, com.github.mikephil.charting.data.Entry<?> entry,
+                          int dataSetIndex, float x, float y, int color) {
         // NOTE: The given value of "y" is calculated in "LineChartRenderer.drawValues". It is the
         // Y-coordinate for the *baseline* of the drawn text. By default, it is offset above the
         // data point based on the circle radius value (even if drawing of circles is disabled) and

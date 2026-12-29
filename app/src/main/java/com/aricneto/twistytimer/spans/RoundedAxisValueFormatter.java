@@ -1,7 +1,7 @@
 package com.aricneto.twistytimer.spans;
 
-import com.github.mikephil.charting.components.AxisBase;
 import com.github.mikephil.charting.formatter.IAxisValueFormatter;
+import com.github.mikephil.charting.components.AxisBase;
 
 import java.text.DecimalFormat;
 

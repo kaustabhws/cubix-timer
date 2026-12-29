@@ -29,7 +29,7 @@ import android.widget.ImageView;
 import android.widget.TextView;
 import android.widget.Toast;
 
-import com.afollestad.materialdialogs.MaterialDialog;
+import com.aricneto.twistytimer.utils.TimerDialog;
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.TwistyTimer;
 import com.aricneto.twistytimer.database.DatabaseHandler;
@@ -43,26 +43,22 @@ import com.aricneto.twistytimer.utils.ThemeUtils;
 
 import org.joda.time.DateTime;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 /**
  * Shows the timeList dialog
  */
 public class TimeDialog extends DialogFragment {
 
-    private Unbinder mUnbinder;
 
-    @BindView(R.id.timeText)          TextView  timeText;
-    @BindView(R.id.puzzlePenaltyText) TextView  penaltyText;
-    @BindView(R.id.dateText)          TextView  dateText;
-    @BindView(R.id.scrambleText)      TextView  scrambleText;
-    @BindView(R.id.editButton)        ImageView editButton;
-    @BindView(R.id.commentButton)     ImageView commentButton;
-    @BindView(R.id.commentText)       TextView  commentText;
-    @BindView(R.id.overflowButton)    ImageView overflowButton;
-    @BindView(R.id.scramble_image)    ImageView scrambleImage;
+    TextView timeText;
+    TextView penaltyText;
+    TextView dateText;
+    TextView scrambleText;
+    ImageView editButton;
+    ImageView commentButton;
+    TextView commentText;
+    ImageView overflowButton;
+    ImageView scrambleImage;
 
     private long            mId;
     private Solve           solve;
@@ -121,10 +117,9 @@ public class TimeDialog extends DialogFragment {
                     popupHelper.show();
                     break;
                 case R.id.editButton:
-                    ThemeUtils.roundAndShowDialog(mContext, new MaterialDialog.Builder(mContext)
+                    ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.select_penalty)
-                            .items(R.array.array_penalties)
-                            .itemsCallbackSingleChoice(solve.getPenalty(), (dialog, itemView, which, text) -> {
+                            .singleChoice(R.array.array_penalties, solve.getPenalty(), which -> {
                                 switch (which) {
                                     case 0: // No penalty
                                         solve = PuzzleUtils.applyPenalty(solve, PuzzleUtils.NO_PENALTY);
@@ -139,13 +134,11 @@ public class TimeDialog extends DialogFragment {
                                 dbHandler.updateSolve(solve);
                                 // dismiss dialog
                                 updateList();
-                                return true;
                             })
-                            .negativeText(R.string.action_cancel)
-                            .build());
+                            .negativeText(R.string.action_cancel));
                     break;
                 case R.id.commentButton:
-                    MaterialDialog dialog = ThemeUtils.roundDialog(mContext, new MaterialDialog.Builder(mContext)
+                    TimerDialog dialog = ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.edit_comment)
                             .input("", solve.getComment(), (dialog1, input) -> {
                                 solve.setComment(input.toString());
@@ -155,8 +148,7 @@ public class TimeDialog extends DialogFragment {
                             })
                             .inputType(InputType.TYPE_TEXT_FLAG_MULTI_LINE)
                             .positiveText(R.string.action_done)
-                            .negativeText(R.string.action_cancel)
-                            .build());
+                            .negativeText(R.string.action_cancel));
                     EditText editText = dialog.getInputEditText();
                     if (editText != null) {
                         editText.setSingleLine(false);
@@ -184,9 +176,18 @@ public class TimeDialog extends DialogFragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_time_details, container);
         //this.setEnterTransition(R.anim.activity_slide_in);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.timeText = dialogView.findViewById(R.id.timeText);
+        this.penaltyText = dialogView.findViewById(R.id.puzzlePenaltyText);
+        this.dateText = dialogView.findViewById(R.id.dateText);
+        this.scrambleText = dialogView.findViewById(R.id.scrambleText);
+        this.editButton = dialogView.findViewById(R.id.editButton);
+        this.commentButton = dialogView.findViewById(R.id.commentButton);
+        this.commentText = dialogView.findViewById(R.id.commentText);
+        this.overflowButton = dialogView.findViewById(R.id.overflowButton);
+        this.scrambleImage = dialogView.findViewById(R.id.scramble_image);
         mContext = getContext();
 
         mId = getArguments().getLong("id");
@@ -195,7 +196,6 @@ public class TimeDialog extends DialogFragment {
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
         //getDialog().getWindow().setWindowAnimations(R.style.DialogAnimationScale);
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 
         final Solve matchedSolve = TwistyTimer.getDBHandler().getSolve(mId);
 
@@ -257,7 +257,15 @@ public class TimeDialog extends DialogFragment {
 
     @Override
     public void onDestroyView() {
-        mUnbinder.unbind();
+        timeText = null;
+        penaltyText = null;
+        dateText = null;
+        scrambleText = null;
+        editButton = null;
+        commentButton = null;
+        commentText = null;
+        overflowButton = null;
+        scrambleImage = null;
         if (dialogListener != null)
             dialogListener.onDismissDialog();
         super.onDestroyView();

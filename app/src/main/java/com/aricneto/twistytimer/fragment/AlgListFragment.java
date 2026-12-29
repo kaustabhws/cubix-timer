@@ -25,9 +25,6 @@ import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
 import androidx.recyclerview.widget.RecyclerView;
 import androidx.recyclerview.widget.StaggeredGridLayoutManager;
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 import static com.aricneto.twistytimer.utils.TTIntent.ACTION_ALGS_MODIFIED;
 import static com.aricneto.twistytimer.utils.TTIntent.ACTION_CHANGED_CATEGORY;
@@ -49,31 +46,22 @@ public class AlgListFragment extends BaseFragment implements LoaderManager.Loade
 
     private static final String KEY_SUBSET = "subset";
 
-    @BindView(R.id.root)
     LinearLayout rootLayout;
 
-    @BindView(R.id.spinnerIcon)
     View spinnerIcon;
 
-    @BindView(R.id.puzzleName)
     TextView titleView;
 
-    @BindView(R.id.puzzleCategory)
     TextView subtitleView;
 
-    @BindView(R.id.nav_button_history)
     View button1;
 
-    @BindView(R.id.nav_button_category)
     View button2;
 
-    @BindView(R.id.nav_button_settings)
     View buttonSettings;
 
-    @BindView(R.id.list)
     RecyclerView recyclerView;
 
-    private Unbinder mUnbinder;
     private String currentSubset;
     private AlgCursorAdapter algCursorAdapter;
     // Receives broadcasts about changes to the algorithm data.
@@ -132,7 +120,14 @@ public class AlgListFragment extends BaseFragment implements LoaderManager.Loade
     public View onCreateView(LayoutInflater inflater, ViewGroup container,
                              Bundle savedInstanceState) {
         View rootView = inflater.inflate(R.layout.fragment_alg_list, container, false);
-        mUnbinder = ButterKnife.bind(this, rootView);
+        this.rootLayout = rootView.findViewById(R.id.root);
+        this.spinnerIcon = rootView.findViewById(R.id.spinnerIcon);
+        this.titleView = rootView.findViewById(R.id.puzzleName);
+        this.subtitleView = rootView.findViewById(R.id.puzzleCategory);
+        this.button1 = rootView.findViewById(R.id.nav_button_history);
+        this.button2 = rootView.findViewById(R.id.nav_button_category);
+        this.buttonSettings = rootView.findViewById(R.id.nav_button_settings);
+        this.recyclerView = rootView.findViewById(R.id.list);
 
         rootLayout.setBackground(ThemeUtils.fetchBackgroundGradient(getContext(), ThemeUtils.getPreferredTheme()));
 
@@ -163,7 +158,14 @@ public class AlgListFragment extends BaseFragment implements LoaderManager.Loade
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        rootLayout = null;
+        spinnerIcon = null;
+        titleView = null;
+        subtitleView = null;
+        button1 = null;
+        button2 = null;
+        buttonSettings = null;
+        recyclerView = null;
     }
 
     @Override

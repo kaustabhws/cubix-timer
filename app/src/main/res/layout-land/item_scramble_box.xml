@@ -56,7 +56,7 @@
             android:background="?selectableItemBackgroundBorderless"
             android:padding="6dp"
             android:layout_marginRight="4dp"
-            android:tint="?colorItemListText"
+            app:tint="?colorItemListText"
             app:srcCompat="@drawable/ic_outline_cached_24px" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -70,7 +70,7 @@
             android:layout_marginRight="4dp"
             android:background="?selectableItemBackgroundBorderless"
             android:padding="6dp"
-            android:tint="?colorItemListText"
+            app:tint="?colorItemListText"
             app:srcCompat="@drawable/ic_outline_edit_24px" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -86,7 +86,7 @@
             android:visibility="gone"
             tools:visibility="visible"
             android:layout_marginLeft="4dp"
-            android:tint="?colorItemListText"
+            app:tint="?colorItemListText"
             app:srcCompat="@drawable/ic_outline_wb_incandescent_24px" />
 
         <androidx.appcompat.widget.AppCompatImageView
@@ -103,7 +103,7 @@
             android:layout_marginLeft="4dp"
             android:visibility="gone"
             tools:visibility="visible"
-            android:tint="?colorItemListText"
+            app:tint="?colorItemListText"
             app:srcCompat="@drawable/ic_outline_alarm_add_24dp" />
 
 

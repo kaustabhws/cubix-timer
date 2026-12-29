@@ -71,7 +71,7 @@
             android:layout_alignParentBottom="true"
             android:layout_alignParentLeft="true"
             android:layout_marginLeft="4dp"
-            android:tint="?colorItemListText"
+            app:tint="?colorItemListText"
             android:paddingBottom="4dp"/>
 
 

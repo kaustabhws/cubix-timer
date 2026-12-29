@@ -19,24 +19,20 @@ import com.aricneto.twistytimer.activity.MainActivity;
 import com.aricneto.twistytimer.utils.DefaultPrefs;
 import com.aricneto.twistytimer.utils.Prefs;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 /**
  * Dialog that allows a user to select the faces where the cross hints will be shown
  */
 
 public class CrossHintFaceSelectDialog extends DialogFragment {
-    private Unbinder mUnbinder;
 
-    @BindView(R.id.top)   View top;
-    @BindView(R.id.left)  View left;
-    @BindView(R.id.front) View front;
-    @BindView(R.id.right) View right;
-    @BindView(R.id.back)  View back;
-    @BindView(R.id.down)  View down;
-    @BindView(R.id.button_save)  View save;
+    View top;
+    View left;
+    View front;
+    View right;
+    View back;
+    View down;
+    View save;
 
     public static CrossHintFaceSelectDialog newInstance() {
         return new CrossHintFaceSelectDialog();
@@ -110,8 +106,15 @@ public class CrossHintFaceSelectDialog extends DialogFragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_cross_hint_face_select, container);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.top = dialogView.findViewById(R.id.top);
+        this.left = dialogView.findViewById(R.id.left);
+        this.front = dialogView.findViewById(R.id.front);
+        this.right = dialogView.findViewById(R.id.right);
+        this.back = dialogView.findViewById(R.id.back);
+        this.down = dialogView.findViewById(R.id.down);
+        this.save = dialogView.findViewById(R.id.button_save);
 
         // Color cube
         setColor(top, Color.parseColor("#" + Prefs.getString(R.string.pk_cube_top_color, "FFFFFF")));
@@ -148,7 +151,6 @@ public class CrossHintFaceSelectDialog extends DialogFragment {
         });
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
         return dialogView;
     }
 
@@ -201,6 +203,12 @@ public class CrossHintFaceSelectDialog extends DialogFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        top = null;
+        left = null;
+        front = null;
+        right = null;
+        back = null;
+        down = null;
+        save = null;
     }
 }

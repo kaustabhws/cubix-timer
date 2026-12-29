@@ -105,15 +105,7 @@
         <item name="graph_stats_card_text_color">#D9000000</item>
 
 
-        <!-- Material dialog theming -->
-        <item name="md_title_gravity">center</item>
-        <item name="md_medium_font">Quicksand_Bold.ttf</item>
-        <item name="md_regular_font">Quicksand_Medium.ttf</item>
 
-        <item name="md_positive_color">@color/md_blue_A700</item>
-        <item name="md_neutral_color">@color/md_red_A200</item>
-        <item name="md_negative_color">@color/black_secondary_icon</item>
-        <item name="md_widget_color">@color/accentDarkColor</item>
 
     </style>
 
@@ -129,7 +121,6 @@
         <item name="colorAccent">@color/md_blue_A700</item>
         <item name="android:fontFamily">?defaultFontFamily</item>
         <item name="colorItemListBackgroundSelected">@color/md_indigo_200</item>
-        <item name="md_positive_color">@color/md_blue_A700</item>
 
         <item name="android:windowLightStatusBar" tools:targetApi="23">true</item>
     </style>
@@ -746,5 +737,21 @@
         <item name="android:background">@drawable/outline_background_card</item>
         <item name="android:gravity">center</item>
         <item name="android:textColor">@color/black_light_100</item>
+    </style>
+    <style name="DrawerRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:drawablePadding">24dp</item>
+        <item name="android:drawableTint">?android:attr/textColorSecondary</item>
+        <item name="android:background">?attr/selectableItemBackground</item>
+        <item name="android:textAppearance">@style/TextAppearance.AppCompat.Body2</item>
+    </style>
+
+    <style name="DrawerRow.Child">
+        <item name="android:paddingStart">40dp</item>
     </style>
 </resources>

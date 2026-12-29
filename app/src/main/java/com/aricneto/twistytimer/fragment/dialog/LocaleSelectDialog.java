@@ -27,9 +27,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 /**
  * Dialog used to select application language
@@ -37,10 +34,8 @@ import butterknife.Unbinder;
 
 public class LocaleSelectDialog extends DialogFragment implements DialogListener{
 
-    @BindView(R.id.recycler_view)
     RecyclerView recyclerView;
 
-    private Unbinder mUnbinder;
 
     public static LocaleSelectDialog newInstance() {
         return new LocaleSelectDialog();
@@ -48,8 +43,9 @@ public class LocaleSelectDialog extends DialogFragment implements DialogListener
 
     @Override
     public View onCreateView(LayoutInflater inflater, @Nullable ViewGroup container, @Nullable Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_settings_change_locale, container);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.recyclerView = dialogView.findViewById(R.id.recycler_view);
 
         recyclerView.setLayoutManager(new GridLayoutManager(getContext(), 2));
         recyclerView.setAdapter(new LocaleSelectAdapter(getActivity(), this));
@@ -62,13 +58,12 @@ public class LocaleSelectDialog extends DialogFragment implements DialogListener
         super.onViewCreated(view, savedInstanceState);
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
     }
 
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        recyclerView = null;
     }
 
     @Override

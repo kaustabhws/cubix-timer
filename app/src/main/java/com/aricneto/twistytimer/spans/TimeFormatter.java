@@ -1,9 +1,9 @@
 package com.aricneto.twistytimer.spans;
 
 import com.aricneto.twistytimer.utils.PuzzleUtils;
-import com.github.mikephil.charting.components.AxisBase;
 import com.github.mikephil.charting.components.YAxis;
 import com.github.mikephil.charting.formatter.IAxisValueFormatter;
+import com.github.mikephil.charting.components.AxisBase;
 
 /**
  * Created by Ari on 06/02/2016.

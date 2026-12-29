@@ -16,14 +16,10 @@
         <copyright>Android Open Source Project — Apache License 2.0</copyright>
     </notice>
     <notice>
-        <name>Vintage Chroma 1.5</name>
-        <url>https://github.com/Pavelsikun/vintage-chroma</url>
-    </notice>
-    <notice>
         <name>All relevant licenses can be found on the bottom of this list</name>
     </notice>
     <notice>
-        <name>MPAndroidChart</name>
+        <name>MPAndroidChart 4.0.1</name>
         <url>https://github.com/PhilJay/MPAndroidChart</url>
         <copyright>Copyright 2016 Philipp Jahoda - Apache Software License 2.0</copyright>
     </notice>
@@ -43,7 +39,7 @@
         <copyright>Copyright (c) 2015 Jens Driller - MIT License</copyright>
     </notice>
     <notice>
-        <name>Material Drawer</name>
+        <name>Material Drawer (upstream credits)</name>
         <url>https://github.com/mikepenz/MaterialDrawer</url>
         <copyright>Copyright 2016 Mike Penz - Apache Software License 2.0</copyright>
     </notice>
@@ -58,17 +54,17 @@
         <copyright>Copyright (c) 2010 Walter Souza - MIT License</copyright>
     </notice>
     <notice>
-        <name>Observable ScrollView</name>
+        <name>Observable ScrollView (upstream credits)</name>
         <url>https://github.com/ksoichiro/Android-ObservableScrollView</url>
         <copyright>Copyright 2014 Soichiro Kashima - Apache Software License 2.0</copyright>
     </notice>
     <notice>
-        <name>Butterknife</name>
+        <name>Butterknife (upstream credits)</name>
         <url>http://jakewharton.github.io/butterknife/</url>
         <copyright>Copyright 2013 Jake Wharton - Apache Software License 2.0</copyright>
     </notice>
     <notice>
-        <name>material-dialogs</name>
+        <name>material-dialogs (upstream credits)</name>
         <url>https://github.com/afollestad/material-dialogs</url>
         <copyright>Copyright (c) 2015 Aidan Michael Follestad - MIT License</copyright>
     </notice>
@@ -78,8 +74,13 @@
         <copyright>Copyright 2013 Philip Schiffer - Apache Software License 2.0</copyright>
     </notice>
     <notice>
-        <name>TNoodle</name>
-        <url>https://github.com/cubing/tnoodle</url>
+        <name>TNoodle 0.20.2</name>
+        <url>https://github.com/thewca/tnoodle-lib</url>
+        <copyright>World Cube Association Software Team — GNU GPL v3</copyright>
+    </notice>
+    <notice>
+        <name>TNoodle (upstream version)</name>
+        <url>https://github.com/thewca/tnoodle</url>
         <copyright>Copyright 2016 Jeremy Fleischman - GNU General Public License 3.0</copyright>
     </notice>
     <notice>
@@ -106,5 +107,15 @@
         <name>GNU General Public License 3.0</name>
         <url>https://www.gnu.org/licenses/gpl-3.0.en.html</url>
         <license>GNU General Public License 3.0</license>
+    </notice>
+    <notice>
+        <name>OpenCSV</name>
+        <url>https://opencsv.sourceforge.net/</url>
+        <copyright>Apache License 2.0</copyright>
+    </notice>
+    <notice>
+        <name>AndroidX and Material Components for Android</name>
+        <url>https://github.com/material-components/material-components-android</url>
+        <copyright>Apache License 2.0</copyright>
     </notice>
 </notices>

@@ -54,13 +54,11 @@ import com.aricneto.twistytimer.stats.StatisticsCache;
 import com.aricneto.twistytimer.stats.StatisticsLoader;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
 import com.aricneto.twistytimer.utils.Wrapper;
-import com.github.ksoichiro.android.observablescrollview.CacheFragmentStatePagerAdapter;
+import androidx.fragment.app.FragmentStatePagerAdapter;
+import android.util.SparseArray;
 
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 import static com.aricneto.twistytimer.fragment.TimerFragment.TIMER_MODE_TIMER;
 import static com.aricneto.twistytimer.fragment.TimerFragment.TIMER_MODE_TRAINER;
@@ -124,21 +122,20 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     private static final String TAG_CATEGORY_DIALOG = "select_category_dialog";
     private static final String TAG_PUZZLE_DIALOG   = "puzzle_spinner_dialog_fragment";
 
-    private Unbinder mUnbinder;
 
-    @BindView(R.id.root)         RelativeLayout  rootLayout;
-    @BindView(R.id.toolbar)      CardView        mToolbar;
-    @BindView(R.id.pager)        LockedViewPager viewPager;
-    @BindView(R.id.main_tabs)    TabLayout       tabLayout;
-    @BindView(R.id.tab_view)    View            tabView;
-    @BindView(R.id.puzzleSpinner)View            puzzleSpinnerLayout;
+    RelativeLayout rootLayout;
+    CardView mToolbar;
+    LockedViewPager viewPager;
+    TabLayout tabLayout;
+    View tabView;
+    View puzzleSpinnerLayout;
 
-    @BindView(R.id.nav_button_settings) View      navButtonSettings;
-    @BindView(R.id.nav_button_category) View      navButtonCategory;
-    @BindView(R.id.nav_button_history) ImageView navButtonHistory;
+    View navButtonSettings;
+    View navButtonCategory;
+    ImageView navButtonHistory;
 
-    @BindView(R.id.puzzleCategory) TextView puzzleCategoryText;
-    @BindView(R.id.puzzleName) TextView puzzleNameText;
+    TextView puzzleCategoryText;
+    TextView puzzleNameText;
 
     ActionMode actionMode;
 
@@ -406,7 +403,17 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
                              Bundle savedInstanceState) {
         if (DEBUG_ME) Log.d(TAG, "onCreateView(savedInstanceState=" + savedInstanceState + ")");
         View root = inflater.inflate(R.layout.fragment_timer_main, container, false);
-        mUnbinder = ButterKnife.bind(this, root);
+        this.rootLayout = root.findViewById(R.id.root);
+        this.mToolbar = root.findViewById(R.id.toolbar);
+        this.viewPager = root.findViewById(R.id.pager);
+        this.tabLayout = root.findViewById(R.id.main_tabs);
+        this.tabView = root.findViewById(R.id.tab_view);
+        this.puzzleSpinnerLayout = root.findViewById(R.id.puzzleSpinner);
+        this.navButtonSettings = root.findViewById(R.id.nav_button_settings);
+        this.navButtonCategory = root.findViewById(R.id.nav_button_category);
+        this.navButtonHistory = root.findViewById(R.id.nav_button_history);
+        this.puzzleCategoryText = root.findViewById(R.id.puzzleCategory);
+        this.puzzleNameText = root.findViewById(R.id.puzzleName);
 
         return root;
     }
@@ -563,7 +570,17 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        rootLayout = null;
+        mToolbar = null;
+        viewPager = null;
+        tabLayout = null;
+        tabView = null;
+        puzzleSpinnerLayout = null;
+        navButtonSettings = null;
+        navButtonCategory = null;
+        navButtonHistory = null;
+        puzzleCategoryText = null;
+        puzzleNameText = null;
     }
 
     private void updateHistorySwitchItem() {
@@ -686,14 +703,29 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         handleStatisticsLoader();
     }
 
-    protected class NavigationAdapter extends CacheFragmentStatePagerAdapter {
+    protected class NavigationAdapter extends FragmentStatePagerAdapter {
+        private final SparseArray<Fragment> pages = new SparseArray<>();
+
+        @Override
+        public Object instantiateItem(ViewGroup container, int position) {
+            Fragment page = (Fragment) super.instantiateItem(container, position);
+            pages.put(position, page);
+            return page;
+        }
+
+        @Override
+        public void destroyItem(ViewGroup container, int position, Object object) {
+            pages.remove(position);
+            super.destroyItem(container, position, object);
+        }
+
 
         public NavigationAdapter(FragmentManager fm) {
             super(fm);
         }
 
         @Override
-        protected Fragment createItem(int position) {
+        public Fragment getItem(int position) {
             if (DEBUG_ME) Log.d(TAG, "NavigationAdapter.createItem(" + position + ")");
 
             switch (position) {
@@ -722,7 +754,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
             boolean isConsumed = false;
 
             for (int p = 0; p < NUM_PAGES && !isConsumed; p++) {
-                final Fragment fragment = getItemAt(p);
+                final Fragment fragment = pages.get(p);
 
                 if (fragment instanceof OnBackPressedInFragmentListener) { // => not null
                     isConsumed = ((OnBackPressedInFragmentListener) fragment)

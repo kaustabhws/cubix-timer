@@ -30,8 +30,6 @@ import org.joda.time.DateTime;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.ButterKnife;
 
 import static com.aricneto.twistytimer.utils.TTIntent.*;
 
@@ -215,16 +213,21 @@ public class TimeCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHo
     }
 
     static class TimeHolder extends RecyclerView.ViewHolder {
-        @BindView(R.id.card)        CardView       card;
-        @BindView(R.id.root)        RelativeLayout root;
-        @BindView(R.id.timeText)    TextView       timeText;
-        @BindView(R.id.penaltyText) TextView       penaltyText;
-        @BindView(R.id.date)        TextView       dateText;
-        @BindView(R.id.commentIcon) ImageView      commentIcon;
+        CardView card;
+        RelativeLayout root;
+        TextView timeText;
+        TextView penaltyText;
+        TextView dateText;
+        ImageView commentIcon;
 
         public TimeHolder(View view) {
             super(view);
-            ButterKnife.bind(this, view);
+            this.card = view.findViewById(R.id.card);
+            this.root = view.findViewById(R.id.root);
+            this.timeText = view.findViewById(R.id.timeText);
+            this.penaltyText = view.findViewById(R.id.penaltyText);
+            this.dateText = view.findViewById(R.id.date);
+            this.commentIcon = view.findViewById(R.id.commentIcon);
         }
     }
 }

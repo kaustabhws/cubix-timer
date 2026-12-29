@@ -23,9 +23,6 @@ import androidx.fragment.app.DialogFragment;
 import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
-import butterknife.BindView;
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 
 import static com.aricneto.twistytimer.utils.TTIntent.ACTION_CHANGED_THEME;
 import static com.aricneto.twistytimer.utils.TTIntent.CATEGORY_UI_INTERACTIONS;
@@ -35,13 +32,10 @@ import static com.aricneto.twistytimer.utils.TTIntent.CATEGORY_UI_INTERACTIONS;
  */
 public class ThemeSelectDialog extends DialogFragment {
 
-    private Unbinder mUnbinder;
     private Context mContext;
 
-    @BindView(R.id.list)
     RecyclerView themeRecycler;
 
-    @BindView(R.id.list2)
     RecyclerView textStyleRecycler;
 
     public static ThemeSelectDialog newInstance() {
@@ -50,16 +44,15 @@ public class ThemeSelectDialog extends DialogFragment {
 
     @Override
     public View onCreateView(LayoutInflater inflater, ViewGroup container, Bundle savedInstanceState) {
+        requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_theme_select, container);
-        mUnbinder = ButterKnife.bind(this, dialogView);
+        this.themeRecycler = dialogView.findViewById(R.id.list);
+        this.textStyleRecycler = dialogView.findViewById(R.id.list2);
 
         mContext = getContext();
 
         getDialog().getWindow().setBackgroundDrawable(new ColorDrawable(Color.TRANSPARENT));
-        getDialog().getWindow().requestFeature(Window.FEATURE_NO_TITLE);
 
-        themeRecycler.setHasFixedSize(true);
-        textStyleRecycler.setHasFixedSize(true);
 
 
         GridLayoutManager themeLayoutManager = new GridLayoutManager(mContext, 2, GridLayoutManager.HORIZONTAL, false);
@@ -87,7 +80,8 @@ public class ThemeSelectDialog extends DialogFragment {
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        mUnbinder.unbind();
+        themeRecycler = null;
+        textStyleRecycler = null;
     }
 }
 
@@ -150,9 +144,9 @@ class ThemeListAdapter extends RecyclerView.Adapter<ThemeListAdapter.CardViewHol
         holder.themeCard.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String newTheme;
-
-                newTheme = themeSet[position].getPrefName();
+                int index = holder.getBindingAdapterPosition();
+                if (index == RecyclerView.NO_POSITION) return;
+                String newTheme = themeSet[index].getPrefName();
 
                 if (!newTheme.equals(currentTheme)) {
                     Prefs.edit().putString(R.string.pk_theme, newTheme).apply();
@@ -240,9 +234,9 @@ class TextStyleListAdapter extends RecyclerView.Adapter<TextStyleListAdapter.Car
         holder.themeCard.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-                String newTheme;
-
-                newTheme = themeSet[position].getPrefName();
+                int index = holder.getBindingAdapterPosition();
+                if (index == RecyclerView.NO_POSITION) return;
+                String newTheme = themeSet[index].getPrefName();
 
                 if (!newTheme.equals(currentTextStyle)) {
                     Prefs.edit().putString(R.string.pk_text_style, newTheme).apply();
