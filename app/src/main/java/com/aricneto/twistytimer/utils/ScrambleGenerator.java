@@ -12,6 +12,7 @@ import org.worldcubeassociation.tnoodle.scrambles.InvalidScrambleException;
 import org.worldcubeassociation.tnoodle.scrambles.Puzzle;
 
 import org.worldcubeassociation.tnoodle.puzzle.ClockPuzzle;
+import org.worldcubeassociation.tnoodle.puzzle.FaceTurningOctahedronPuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.FourByFourCubePuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.MegaminxPuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.PyraminxPuzzle;
@@ -56,6 +57,9 @@ public class ScrambleGenerator {
                 break;
             case PuzzleUtils.TYPE_SKEWB:
                 puzzle = new SkewbPuzzle();
+                break;
+            case PuzzleUtils.TYPE_FTO:
+                puzzle = new FaceTurningOctahedronPuzzle();
                 break;
             case PuzzleUtils.TYPE_CLOCK:
                 puzzle = new ClockPuzzle();
@@ -114,7 +118,9 @@ public class ScrambleGenerator {
         Drawable pic = null;
 
         try {
-            cubeImg = puzzle.drawScramble(scramble, puzzle.parseColorScheme(back + "," + down + "," + front + "," + left + "," + right + "," + top)).toString();
+            // FTO has eight faces and uses its own palette.
+            cubeImg = puzzle.drawScramble(scramble, PuzzleUtils.TYPE_FTO.equals(puzzleType)
+                    ? null : puzzle.parseColorScheme(back + "," + down + "," + front + "," + left + "," + right + "," + top)).toString();
         } catch (InvalidScrambleException e) {
             e.printStackTrace();
         }

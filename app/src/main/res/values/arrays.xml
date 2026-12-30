@@ -20,6 +20,7 @@
         <item>@string/cube_pyra</item>
         <item>@string/cube_sq1</item>
         <item>@string/cube_clock</item>
+        <item>@string/cube_fto</item>
     </string-array>
 
     <string-array name="stats_column_average">

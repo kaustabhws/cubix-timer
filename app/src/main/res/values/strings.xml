@@ -70,6 +70,7 @@
     <string name="cube_777">7x7 Cube</string>
     <string name="cube_777_informal" translatable="false">7x7</string>
     <string name="cube_clock">Clock</string>
+    <string name="cube_fto">FTO</string>
     <string name="cube_mega">Megaminx</string>
     <string name="cube_pyra">Pyraminx</string>
     <string name="cube_skewb">Skewb</string>

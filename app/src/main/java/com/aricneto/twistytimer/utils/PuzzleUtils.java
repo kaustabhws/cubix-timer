@@ -40,6 +40,7 @@ public class PuzzleUtils {
     public static final String TYPE_PYRA    = "pyra";
     public static final String TYPE_SKEWB   = "skewb";
     public static final String TYPE_CLOCK   = "clock";
+    public static final String TYPE_FTO     = "fto";
     public static final String TYPE_SQUARE1 = "sq1";
 
     public static final int NO_PENALTY       = 0;
@@ -77,6 +78,7 @@ public class PuzzleUtils {
             case  8: return TYPE_PYRA;
             case  9: return TYPE_SQUARE1;
             case 10: return TYPE_CLOCK;
+            case 11: return TYPE_FTO;
         }
     }
 
@@ -103,6 +105,7 @@ public class PuzzleUtils {
             case TYPE_PYRA:    return  8;
             case TYPE_SQUARE1: return  9;
             case TYPE_CLOCK:   return 10;
+            case TYPE_FTO:     return 11;
         }
     }
 
@@ -129,6 +132,7 @@ public class PuzzleUtils {
             case TYPE_666:     return R.string.cube_666_informal;
             case TYPE_777:     return R.string.cube_777_informal;
             case TYPE_CLOCK:   return R.string.cube_clock;
+            case TYPE_FTO:     return R.string.cube_fto;
             case TYPE_MEGA:    return R.string.cube_mega;
             case TYPE_PYRA:    return R.string.cube_pyra;
             case TYPE_SKEWB:   return R.string.cube_skewb;
@@ -148,6 +152,7 @@ public class PuzzleUtils {
             case TYPE_666:     return R.string.cube_666;
             case TYPE_777:     return R.string.cube_777;
             case TYPE_CLOCK:   return R.string.cube_clock;
+            case TYPE_FTO:     return R.string.cube_fto;
             case TYPE_MEGA:    return R.string.cube_mega;
             case TYPE_PYRA:    return R.string.cube_pyra;
             case TYPE_SKEWB:   return R.string.cube_skewb;

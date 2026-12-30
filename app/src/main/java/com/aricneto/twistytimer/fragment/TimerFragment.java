@@ -1039,6 +1039,8 @@ public class                                                                    
             case PuzzleUtils.TYPE_333:
                 // 3 faces of the cube vertically divided by 4 faces horizontally (it draws the cube like a cross)
                 return (multiplier / 4) * 3;
+            case PuzzleUtils.TYPE_FTO:
+                return multiplier * 100f / 202f;
             case PuzzleUtils.TYPE_CLOCK:
                 return multiplier / 2;
             case PuzzleUtils.TYPE_MEGA:
