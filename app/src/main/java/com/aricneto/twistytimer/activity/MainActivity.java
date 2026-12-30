@@ -58,6 +58,7 @@ import com.aricneto.twistytimer.utils.PuzzleUtils;
 import com.aricneto.twistytimer.utils.StoreUtils;
 import com.aricneto.twistytimer.utils.ThemeUtils;
 import com.opencsv.CSVReader;
+import com.opencsv.CSVWriter;
 
 import org.joda.time.DateTime;
 
@@ -691,6 +692,8 @@ public class MainActivity extends TimerActivity
         }
     }
 
+    private static final String BACKUP_ALGORITHM_ROW = "@algorithm-v1";
+
     private static class ExportSolves extends AsyncTask<Void, Integer, Boolean> {
 
         private final Activity  mContext;
@@ -764,27 +767,29 @@ public class MainActivity extends TimerActivity
                 if (mFileFormat == ExportImportDialog.EXIM_FORMAT_BACKUP) {
                     String csvHeader
                             = "Puzzle,Category,Time(millis),Date(millis),Scramble,Penalty,Comment\n";
-                    Cursor cursor = handler.getAllSolves();
-
-                    try {
-                        publishProgress(0, cursor.getCount());
+                    try (Cursor cursor = handler.getAllSolves();
+                         Cursor algorithms = handler.getAlgorithmSettings();
+                         CSVWriter writer = new CSVWriter(out, ';', '"', '"', "\n")) {
+                        publishProgress(0, cursor.getCount() + algorithms.getCount());
                         out.write(csvHeader);
-
                         while (cursor.moveToNext()) {
-                            out.write('"' + cursor.getString(IDX_TYPE)
-                                    + "\";\"" + cursor.getString(IDX_SUBTYPE)
-                                    + "\";\"" + cursor.getInt(IDX_TIME)
-                                    + "\";\"" + cursor.getLong(IDX_DATE)
-                                    + "\";\"" + cursor.getString(IDX_SCRAMBLE)
-                                    + "\";\"" + cursor.getInt(IDX_PENALTY)
-                                    + "\";\"" + cursor.getString(IDX_COMMENT)
-                                    + "\"\n");
-                            exports++;
-                            publishProgress(exports);
+                            writer.writeNext(new String[] {
+                                    cursor.getString(IDX_TYPE), cursor.getString(IDX_SUBTYPE),
+                                    cursor.getString(IDX_TIME), cursor.getString(IDX_DATE),
+                                    cursor.getString(IDX_SCRAMBLE), cursor.getString(IDX_PENALTY),
+                                    cursor.getString(IDX_COMMENT)
+                            });
+                            publishProgress(++exports);
                         }
-                    } finally {
-                        cursor.close();
-                        out.close();
+                        while (algorithms.moveToNext()) {
+                            writer.writeNext(new String[] {
+                                    BACKUP_ALGORITHM_ROW, algorithms.getString(0),
+                                    algorithms.getString(1), algorithms.getString(2),
+                                    algorithms.getString(3)
+                            });
+                            publishProgress(++exports);
+                        }
+                        if (writer.checkError()) throw new IOException("Unable to write backup");
                     }
                     returnCode = true;
                 } else if (mFileFormat == ExportImportDialog.EXIM_FORMAT_EXTERNAL) {
@@ -872,6 +877,7 @@ public class MainActivity extends TimerActivity
 
         private TimerDialog mProgressDialog;
         private int parseErrors = 0;
+        private int restoredAlgorithms;
         private int duplicates  = 0;
         private int successes   = 0;
 
@@ -927,6 +933,7 @@ public class MainActivity extends TimerActivity
         @Override
         protected Void doInBackground(Void... voids) {
             List<Solve> solveList = new ArrayList<>();
+            List<String[]> algorithmRows = new ArrayList<>();
 
             try {
                 InputStream is = mContext.getContentResolver().openInputStream(mUri);
@@ -936,6 +943,7 @@ public class MainActivity extends TimerActivity
                         .withCSVParser(new com.opencsv.CSVParserBuilder()
                                 .withSeparator(';')
                                 .withStrictQuotes(true)
+                                .withEscapeChar(mFileFormat == ExportImportDialog.EXIM_FORMAT_BACKUP ? '\0' : '\\')
                                 .build())
                         .build();
                 String[] line;
@@ -946,6 +954,17 @@ public class MainActivity extends TimerActivity
 
                     while ((line = csvReader.readNext()) != null) {
                         try {
+                            if (line.length == 5 && BACKUP_ALGORITHM_ROW.equals(line[0])) {
+                                algorithmRows.add(line);
+                                continue;
+                            }
+                            // Trainer sessions use IDs outside the puzzle picker.
+                            if (line.length < 7 || !(PuzzleUtils.isSupportedPuzzle(line[0])
+                                    || DatabaseHandler.SUBSET_OLL.equals(line[0])
+                                    || DatabaseHandler.SUBSET_PLL.equals(line[0]))) {
+                                parseErrors++;
+                                continue;
+                            }
                             solveList.add(new Solve(
                                 Integer.parseInt(line[2]), line[0], line[1], Long.parseLong(line[3]),
                                 line[4], Integer.parseInt(line[5]), line[6], true));
@@ -1007,6 +1026,19 @@ public class MainActivity extends TimerActivity
                             }
                         });
                 duplicates = solveList.size() - successes;
+                for (String[] row : algorithmRows) {
+                    try {
+                        int progress = Integer.parseInt(row[4]);
+                        if (progress < 0 || progress > 100
+                                || handler.restoreAlgorithmSettings(row[1], row[2], row[3], progress) == 0) {
+                            parseErrors++;
+                        } else {
+                            restoredAlgorithms++;
+                        }
+                    } catch (NumberFormatException e) {
+                        parseErrors++;
+                    }
+                }
             } catch (Exception e) {
                 e.printStackTrace();
             }
@@ -1027,7 +1059,14 @@ public class MainActivity extends TimerActivity
                         + mContext.getString(R.string.import_progress_content_ignored_duplicates)
                         + "<br><b>" + parseErrors + "</b> "
                         + mContext.getString(R.string.import_progress_content_errors)
-                        + "</small></tt>"));
+                        + (restoredAlgorithms > 0 ? "<br>" + mContext.getString(
+                                R.string.import_algorithms_restored, restoredAlgorithms) : "")
+                        + "</small></tt>"
+                        + (successes > 0 ? "<br><br>" + mContext.getString(R.string.import_archive_hint) : "")));
+            }
+            if (restoredAlgorithms > 0) {
+                broadcast(com.aricneto.twistytimer.utils.TTIntent.CATEGORY_ALG_DATA_CHANGES,
+                        com.aricneto.twistytimer.utils.TTIntent.ACTION_ALGS_MODIFIED);
             }
             broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED);
         }

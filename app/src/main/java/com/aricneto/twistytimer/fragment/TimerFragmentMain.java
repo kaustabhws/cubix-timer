@@ -247,6 +247,9 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         public void onDestroyActionMode(ActionMode mode) {
             if (active == mode) {
                 active = null;
+                actionMode = null;
+                selectCount = 0;
+                broadcast(CATEGORY_UI_INTERACTIONS, ACTION_SELECTION_MODE_OFF);
                 bars.setAppearanceLightStatusBars(previousLight);
                 bars = null;
             }
@@ -315,16 +318,19 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
                     break;
 
                 case ACTION_TIME_SELECTED:
+                    if (actionMode == null) break;
                     selectCount += 1;
                     actionMode.setTitle(getResources().getQuantityString(R.plurals.selected_list, selectCount, selectCount));
                     break;
 
                 case ACTION_TIME_UNSELECTED:
+                    if (actionMode == null) break;
                     selectCount -= 1;
                     actionMode.setTitle(getResources().getQuantityString(R.plurals.selected_list, selectCount, selectCount));
                     break;
 
                 case ACTION_CHANGED_CATEGORY:
+                    history = false;
                     viewPager.setAdapter(viewPagerAdapter);
                     viewPager.setCurrentItem(currentPage);
                     updatePuzzleSpinnerHeader();
@@ -344,7 +350,6 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
 
     @SuppressLint("StringFormatInvalid")
     private void updatePuzzleSpinnerHeader() {
-        history = false;
         updateHistorySwitchItem();
         puzzleCategoryText.setText(currentPuzzleCategory.toLowerCase());
         if (currentTimerMode.equals(TIMER_MODE_TRAINER))
@@ -383,6 +388,8 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     @Override
     public void onCreate(Bundle savedInstanceState) {
         if (DEBUG_ME) Log.d(TAG, "updateLocale(savedInstanceState=" + savedInstanceState + ")");
+        // Restored child fragments read the archive mode during their onCreate callbacks.
+        history = savedInstanceState != null && savedInstanceState.getBoolean("history");
         super.onCreate(savedInstanceState);
 
         mContext = getContext();
@@ -402,7 +409,6 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
             currentPuzzleCategory = savedInstanceState.getString("subtype");
             currentTimerMode = savedInstanceState.getString("mode", TimerFragment.TIMER_MODE_TIMER);
             currentPuzzleSubset = (TrainerScrambler.TrainerSubset) savedInstanceState.getSerializable("subset");
-            history = savedInstanceState.getBoolean("history");
 
             // Set the dialog listeners again, in case the dialogs are open.
             categoryDialog = (CategorySelectDialog) mFragmentManager
@@ -448,8 +454,14 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         navButtonSettings.setOnClickListener(clickListener);
 
         if (savedInstanceState == null) {
-            // Remember last used puzzle
-            currentPuzzle = Prefs.getString(R.string.pk_last_used_puzzle, PuzzleUtils.TYPE_333);
+            if (!currentTimerMode.equals(TIMER_MODE_TRAINER)) {
+                currentPuzzle = Prefs.getString(R.string.pk_last_used_puzzle, PuzzleUtils.TYPE_333);
+            }
+            updateCurrentCategory();
+        }
+        if (currentTimerMode.equals(TIMER_MODE_TRAINER)
+                && !currentPuzzleSubset.name().equals(currentPuzzle)) {
+            currentPuzzle = currentPuzzleSubset.name();
             updateCurrentCategory();
         }
 
@@ -690,15 +702,20 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
             androidx.appcompat.widget.TooltipCompat.setTooltipText(puzzleSpinnerLayout, label);
         }
         puzzleSpinnerLayout.setOnClickListener(v -> {
+            if (mFragmentManager.isStateSaved()
+                    || mFragmentManager.findFragmentByTag(TAG_PUZZLE_DIALOG) != null
+                    || mFragmentManager.findFragmentByTag("trainer_dialog_fragment") != null) {
+                return;
+            }
             if (currentTimerMode.equals(TimerFragment.TIMER_MODE_TRAINER)) {
                 BottomSheetTrainerDialog bottomSheetTrainerDialog = BottomSheetTrainerDialog.newInstance(currentPuzzleSubset, currentPuzzleCategory);
-                bottomSheetTrainerDialog.show(mFragmentManager, "trainer_dialog_fragment");
+                bottomSheetTrainerDialog.showNow(mFragmentManager, "trainer_dialog_fragment");
             }
             else {
                 // Setup spinner dialog and adapter
                 PuzzleSelectDialog puzzleSelectDialog = PuzzleSelectDialog.newInstance();
                 puzzleSelectDialog.setDialogListener(this);
-                puzzleSelectDialog.show(mFragmentManager, TAG_PUZZLE_DIALOG);
+                puzzleSelectDialog.showNow(mFragmentManager, TAG_PUZZLE_DIALOG);
             }
         });
 
@@ -710,6 +727,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     @Override
     public void onUpdateDialog(String text) {
         currentPuzzle = text;
+        history = false;
         Prefs.edit().putString(R.string.pk_last_used_puzzle, currentPuzzle).apply();
         updateCurrentCategory();
         viewPager.setAdapter(viewPagerAdapter);

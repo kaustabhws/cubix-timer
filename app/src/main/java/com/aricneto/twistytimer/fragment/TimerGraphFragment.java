@@ -168,7 +168,8 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         if (getArguments() != null) {
             currentPuzzle = getArguments().getString(PUZZLE);
             currentPuzzleSubtype = getArguments().getString(PUZZLE_SUBTYPE);
-            history = getArguments().getBoolean(HISTORY);
+            history = getParentFragment() instanceof TimerFragmentMain timer
+                    ? timer.history : getArguments().getBoolean(HISTORY);
         }
     }
 

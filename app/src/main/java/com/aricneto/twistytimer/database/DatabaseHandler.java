@@ -191,6 +191,22 @@ public class DatabaseHandler extends SQLiteOpenHelper {
         }
     }
 
+    /** Returns algorithm settings in the order used by the backup writer. */
+    public Cursor getAlgorithmSettings() {
+        return getReadableDatabase().query(TABLE_ALGS,
+                new String[] {KEY_SUBSET, KEY_NAME, KEY_ALGS, KEY_PROGRESS},
+                null, null, null, null, KEY_ID);
+    }
+
+    /** Match the built-in case by its subset and name, independent of database row IDs. */
+    public int restoreAlgorithmSettings(String subset, String name, String moves, int progress) {
+        ContentValues values = new ContentValues();
+        values.put(KEY_ALGS, moves);
+        values.put(KEY_PROGRESS, progress);
+        return getWritableDatabase().update(TABLE_ALGS, values,
+                KEY_SUBSET + "=? AND " + KEY_NAME + "=?", new String[] {subset, name});
+    }
+
     public int updateAlgorithmAlg(long id, String alg) {
         SQLiteDatabase db = this.getWritableDatabase();
 
@@ -717,7 +733,9 @@ public class DatabaseHandler extends SQLiteOpenHelper {
     public boolean solveExists(Solve solve) {
         SQLiteDatabase db = this.getReadableDatabase();
 
-        return DatabaseUtils.queryNumEntries(db, TABLE_TIMES, "type=? AND subtype =? AND time=? AND scramble=? AND date=?", new String[] { solve.getPuzzle(), solve.getSubtype(), String.valueOf(solve.getTime()), solve.getScramble(), String.valueOf(solve.getDate()) }) > 0;
+        return DatabaseUtils.queryNumEntries(db, TABLE_TIMES, KEY_TYPE + "=? AND " + KEY_SUBTYPE + "=? AND " + KEY_TIME + "=? AND " + KEY_DATE + "=?",
+                new String[] { solve.getPuzzle(), solve.getSubtype(), String.valueOf(solve.getTime() / 10 * 10),
+                        String.valueOf(solve.getDate()) }) > 0;
     }
 
     // TODO: this info should REALLY be in a separate file. I'll get to it when I add other alg sets.

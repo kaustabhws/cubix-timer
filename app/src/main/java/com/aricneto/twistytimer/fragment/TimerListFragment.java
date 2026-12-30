@@ -276,6 +276,9 @@ public class TimerListFragment extends BaseFragment
         @Override
         public void onReceiveWhileAdded(Context context, Intent intent) {
             switch (intent.getAction()) {
+                case ACTION_SELECTION_MODE_OFF:
+                    if (timeCursorAdapter != null) timeCursorAdapter.clearSelection();
+                    break;
                 case ACTION_DELETE_SELECTED_TIMES:
                     // Operation will delete times and then broadcast "ACTION_TIMES_MODIFIED".
                     timeCursorAdapter.deleteAllSelected();
@@ -314,7 +317,8 @@ public class TimerListFragment extends BaseFragment
         if (getArguments() != null) {
             currentPuzzle = getArguments().getString(PUZZLE);
             currentPuzzleCategory = getArguments().getString(PUZZLE_SUBTYPE);
-            history = getArguments().getBoolean(HISTORY);
+            history = getParentFragment() instanceof TimerFragmentMain timer
+                    ? timer.history : getArguments().getBoolean(HISTORY);
         }
         if (savedInstanceState != null) {
             currentScramble = savedInstanceState.getString("scramble");

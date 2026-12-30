@@ -276,7 +276,37 @@ public class                                                                    
      */
     private Statistics mRecentStatistics;
 
-    // Receives broadcasts related to changes to the timer user interface.
+    // Solve-list edits arrive on the data channel even while the timer page is hidden.
+    private final TTFragmentBroadcastReceiver solveChanges =
+            new TTFragmentBroadcastReceiver(this, CATEGORY_TIME_DATA_CHANGES) {
+                @Override
+                public void onReceiveWhileAdded(Context context, Intent intent) {
+                    if (ACTION_TIMES_MODIFIED.equals(intent.getAction())
+                            || TTIntent.ACTION_TIMES_MOVED_TO_HISTORY.equals(intent.getAction())) {
+                        refreshDisplayedSolve();
+                    }
+                }
+            };
+
+    private void refreshDisplayedSolve() {
+        if (currentSolve == null || chronometer == null || isRunning || countingDown || isReady
+                || isCanceled || chronometer.isStarted()) return;
+        Solve updated = TwistyTimer.getDBHandler().getSolve(currentSolve.getId());
+        if (updated == null || updated.isHistory()) {
+            currentSolve = null;
+            chronometer.reset();
+            hideButtons(true, true);
+        } else {
+            boolean penaltyChanged = updated.getPenalty() != currentSolve.getPenalty();
+            boolean timeChanged = updated.getTime() / 10 != currentSolve.getTime() / 10;
+            currentSolve = updated;
+            if (!penaltyChanged && !timeChanged) return;
+            chronometer.showRecordedTime(updated.getTime(), updated.getPenalty());
+            hideButtons(true, true);
+        }
+        congratsText.setVisibility(View.GONE);
+    }
+
     private final TTFragmentBroadcastReceiver mUIInteractionReceiver
             = new TTFragmentBroadcastReceiver(this, CATEGORY_UI_INTERACTIONS) {
         @Override
@@ -507,6 +537,7 @@ public class                                                                    
         generator = new ScrambleGenerator(currentPuzzle);
         // Register a receiver to update if something has changed
         registerReceiver(mUIInteractionReceiver);
+        registerReceiver(solveChanges);
     }
 
     @SuppressLint({"ClickableViewAccessibility", "RestrictedApi"})
@@ -746,8 +777,13 @@ public class                                                                    
                     holdingDNF = true;
                     currentPenalty = PuzzleUtils.PENALTY_DNF;
                     chronometer.setPenalty(PuzzleUtils.PENALTY_DNF);
+                    // Inspection timed out before startChronometer could capture the scramble.
+                    currentScramble = realScramble == null ? "" : realScramble;
                     stopChronometer();
                     addNewSolve();
+                    if (scrambleEnabled || currentTimerMode.equals(TIMER_MODE_TRAINER)) {
+                        generateNewScramble();
+                    }
                     inspectionText.setVisibility(View.GONE);
                 }
             };
@@ -774,6 +810,14 @@ public class                                                                    
         startTimerLayout.setOnTouchListener(new View.OnTouchListener() {
             @Override
             public boolean onTouch(View view, MotionEvent motionEvent) {
+
+                if (expandedImageView.getVisibility() == View.VISIBLE) {
+                    if (motionEvent.getActionMasked() == MotionEvent.ACTION_UP
+                            && mCurrentAnimator == null) {
+                        expandedImageView.performClick();
+                    }
+                    return true;
+                }
 
                 if (!animationDone || isLocked && !isRunning) {
                     // Not ready to start the timer, yet. May be waiting on the animation of the
@@ -1404,6 +1448,7 @@ public class                                                                    
         super.onDetach();
         // To fix memory leaks
         unregisterReceiver(mUIInteractionReceiver);
+        unregisterReceiver(solveChanges);
         scrambleGeneratorAsync.cancel(true);
     }
 
@@ -1611,41 +1656,45 @@ public class                                                                    
      * Ex. scramble image, box, text, dialogs
      */
     private void setScramble(final String scramble) {
+        if (scrambleText == null) return;
         realScramble = scramble;
         scrambleText.setText(scramble);
-        scrambleText.post(() -> chronometer.post(() -> {
-                    if (scrambleText != null) {
-                        // Calculate surrounding layouts to make sure the scramble text doesn't intersect any element
-                        // If it does, show only a "tap here to see more" hint instead of the scramble
-                            Rect scrambleRect = new Rect(scrambleBox.getLeft(), scrambleBox.getTop(), scrambleBox.getRight(), scrambleBox.getBottom());
-                            // The top line calculation is a bit tricky
-                            // We first get the top of the bounding box (which isn't necessarily
-                            // the top of the actual, visible text. To that, we add the baseline,
-                        // which is the measure from the top of the box to the actual baseline
+        View currentView = getView();
+        scrambleText.post(() -> {
+            if (getView() != currentView || chronometer == null) return;
+            chronometer.post(() -> {
+                if (getView() != currentView || scrambleText == null) return;
+                // Calculate surrounding layouts to make sure the scramble text doesn't intersect any element
+                // If it does, show only a "tap here to see more" hint instead of the scramble
+                Rect scrambleRect = new Rect(scrambleBox.getLeft(), scrambleBox.getTop(), scrambleBox.getRight(), scrambleBox.getBottom());
+                // The top line calculation is a bit tricky
+                // We first get the top of the bounding box (which isn't necessarily
+                // the top of the actual, visible text. To that, we add the baseline,
+                // which is the measure from the top of the box to the actual baseline
                         // of the text. Then, we add the text size, which gets us to the visible
                         // top.
-                            Rect chronometerRect = new Rect(chronometer.getLeft(),
-                                                            (int) (chronometer.getTop()
-                                                                    + chronometer.getBaseline()
-                                                                    - chronometer.getTextSize()
-                                                                    + ThemeUtils.dpToPix(mContext, 28)),
-                                                            chronometer.getRight(),
-                                                            chronometer.getBottom());
-                            Rect congratsRect = new Rect(congratsText.getLeft(), congratsText.getTop(), congratsText.getRight(), congratsText.getBottom());
+                Rect chronometerRect = new Rect(chronometer.getLeft(),
+                                                (int) (chronometer.getTop()
+                                                        + chronometer.getBaseline()
+                                                        - chronometer.getTextSize()
+                                                        + ThemeUtils.dpToPix(mContext, 28)),
+                                                chronometer.getRight(),
+                                                chronometer.getBottom());
+                Rect congratsRect = new Rect(congratsText.getLeft(), congratsText.getTop(), congratsText.getRight(), congratsText.getBottom());
 
-                            if ((Rect.intersects(scrambleRect, chronometerRect)) ||
-                                (congratsText.getVisibility() == View.VISIBLE && Rect.intersects(chronometerRect, congratsRect))) {
-                                scrambleText.setText("[ " + getString(R.string.scramble_text_tap_hint) + " ]");
-                                scrambleBox.setClickable(true);
-                                scrambleBox.setOnClickListener(scrambleDetailClickListener);
-                            } else {
-                                scrambleBox.setOnClickListener(null);
-                                scrambleBox.setClickable(false);
-                                scrambleBox.setFocusable(false);
-                            }
-                            scrambleButtonHint.setOnClickListener(scrambleDetailClickListener);
-            }
-        }));
+                if ((Rect.intersects(scrambleRect, chronometerRect)) ||
+                    (congratsText.getVisibility() == View.VISIBLE && Rect.intersects(chronometerRect, congratsRect))) {
+                    scrambleText.setText("[ " + getString(R.string.scramble_text_tap_hint) + " ]");
+                    scrambleBox.setClickable(true);
+                    scrambleBox.setOnClickListener(scrambleDetailClickListener);
+                } else {
+                    scrambleBox.setOnClickListener(null);
+                    scrambleBox.setClickable(false);
+                    scrambleBox.setFocusable(false);
+                }
+                scrambleButtonHint.setOnClickListener(scrambleDetailClickListener);
+            });
+        });
 
         if (showHintsEnabled && currentPuzzle.equals(PuzzleUtils.TYPE_333))
             scrambleButtonHint.setVisibility(View.VISIBLE);

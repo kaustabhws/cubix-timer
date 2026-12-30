@@ -106,6 +106,11 @@ public class PuzzleUtils {
         }
     }
 
+    /** Unknown types default to position zero, so validate by round-tripping the ID. */
+    public static boolean isSupportedPuzzle(String type) {
+        return type != null && type.equals(getPuzzleInPosition(getPositionOfPuzzle(type)));
+    }
+
     /**
      * Gets the string id of the name of a puzzle
      *
@@ -195,9 +200,7 @@ public class PuzzleUtils {
         formattedString.append(period.toString(periodFormatter));
 
         // Restrict millis to 2 digits
-        long millis = time % 1000;
-        if (millis >= 10)
-            millis /= 10;
+        long millis = (time % 1000) / 10;
 
         // Append millis
         switch (format) {

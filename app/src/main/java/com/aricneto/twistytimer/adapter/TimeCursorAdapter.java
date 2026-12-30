@@ -111,9 +111,16 @@ public class TimeCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHo
     }
 
     public void unselectAll() {
+        clearSelection();
+        broadcast(CATEGORY_UI_INTERACTIONS, ACTION_SELECTION_MODE_OFF);
+    }
+
+    // The toolbar also ends selection on Back and page changes. Avoid rebroadcasting here.
+    public void clearSelection() {
+        boolean changed = !selectedItems.isEmpty();
         selectedItems.clear();
         isInSelectionMode = false;
-        broadcast(CATEGORY_UI_INTERACTIONS, ACTION_SELECTION_MODE_OFF);
+        if (changed) notifyDataSetChanged();
     }
 
     public void deleteAllSelected() {

@@ -153,6 +153,8 @@
         </small>
     </string>
     <string name="import_external_title">Importing from .txt</string>
+    <string name="import_algorithms_restored">Restored algorithm cases: %1$d</string>
+    <string name="import_archive_hint">Imported solves are in the archive. Open the solves list and tap the hourglass to see them. Choose Unarchive from the menu to move them into the current session.</string>
     <string name="import_progress_content">Import finished with:</string>
     <string name="import_progress_content_errors">errors</string>
     <string name="import_progress_content_ignored_duplicates">ignored duplicates</string>

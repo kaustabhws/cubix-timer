@@ -502,14 +502,20 @@ public class ChartStatistics {
         LineDataSet ds;
 
         ds = (LineDataSet) mChartData.getDataSetByIndex(DS_ALL);
-        if (ds == null) return; // FIXME: This is just a workaround to stop crashes
+        if (ds == null) {
+            legend.setEntries(java.util.Collections.emptyList());
+            return;
+        }
         legendEntries[DS_ALL] = new LegendEntry();
         legendEntries[DS_ALL].setForm(Legend.LegendForm.CIRCLE);
         legendEntries[DS_ALL].setLabel(ds.getLabel());
         legendEntries[DS_ALL].setFormColor(mChartStyle.getAllTimesColor());
 
         ds = (LineDataSet) mChartData.getDataSetByIndex(DS_BEST);
-        if (ds == null) return; // FIXME: This is just a workaround to stop crashes
+        if (ds == null) {
+            legend.setEntries(java.util.Collections.emptyList());
+            return;
+        }
         legendEntries[DS_BEST] = new LegendEntry();
         legendEntries[DS_BEST].setForm(Legend.LegendForm.CIRCLE);
         legendEntries[DS_BEST].setLabel(ds.getLabel());
@@ -518,13 +524,21 @@ public class ChartStatistics {
         for (int nIndex = 0; nIndex < numNs; nIndex++) {
             // A main AoN data set. The "best AoN" data sets are not represented in the legend.
             ds = (LineDataSet) mChartData.getDataSetByIndex(DS_AVG_0 + 2 * nIndex);
+            if (ds == null) {
+                // Keep the other legend entries when an average is unavailable.
+                continue;
+            }
             legendEntries[DS_AVG_0 + nIndex] = new LegendEntry();
             legendEntries[DS_AVG_0 + nIndex].setForm(Legend.LegendForm.CIRCLE);
             legendEntries[DS_AVG_0 + nIndex].setLabel(ds.getLabel());
             legendEntries[DS_AVG_0 + nIndex].setFormColor(ds.getColor());
         }
 
-        legend.setEntries(java.util.Arrays.asList(legendEntries));
+        java.util.List<LegendEntry> entries = new java.util.ArrayList<>();
+        for (LegendEntry entry : legendEntries) {
+            if (entry != null) entries.add(entry);
+        }
+        legend.setEntries(entries);
     }
 
     /**

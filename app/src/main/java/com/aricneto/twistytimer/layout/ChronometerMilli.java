@@ -334,6 +334,14 @@ public class ChronometerMilli extends AppCompatTextView {
         updateText();
     }
 
+    /** Restore an edited result. Stored times already include any two-second penalty. */
+    public void showRecordedTime(int time, int penalty) {
+        if (mIsStarted || mIsHoldingForStart) return;
+        mStartedAt = 0L;
+        mStoppedAt = Math.max(0L, time - (penalty == PENALTY_PLUSTWO ? TWO_SECOND_PENALTY_MS : 0L));
+        setPenalty(penalty);
+    }
+
     /**
      * Sets a penalty to be applied to the currently recorded elapsed time. If a 2-second penalty
      * is applied, a "+" is appended to the display of the elapsed time to indicate that a penalty
