@@ -14,10 +14,8 @@ import android.os.Bundle;
 import android.os.Handler;
 
 import androidx.annotation.NonNull;
-import androidx.appcompat.view.menu.MenuBuilder;
-import androidx.appcompat.view.menu.MenuPopupHelper;
+import com.aricneto.twistytimer.layout.ActionMenu;
 import androidx.appcompat.widget.AppCompatEditText;
-import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.FragmentManager;
 import androidx.loader.app.LoaderManager;
 import androidx.core.content.ContextCompat;
@@ -165,9 +163,7 @@ public class TimerListFragment extends BaseFragment
                 case R.id.more_button:
 
                     // Main popup
-                    PopupMenu popupMenu = new PopupMenu(getActivity(), moreButton);
-                    popupMenu.getMenuInflater().inflate(R.menu.menu_list_more, popupMenu.getMenu());
-
+                    ActionMenu popupMenu = new ActionMenu(moreButton, R.menu.menu_list_more);
                     popupMenu.setOnMenuItemClickListener(item -> {
                         switch (item.getItemId()) {
                             case R.id.unarchive:
@@ -216,10 +212,8 @@ public class TimerListFragment extends BaseFragment
                         return true;
                     });
 
-                    MenuPopupHelper popupHelper = new MenuPopupHelper(getActivity(), (MenuBuilder) popupMenu.getMenu(), moreButton);
-                    popupHelper.setForceShowIcon(true);
 
-                    popupHelper.show();
+                    popupMenu.show();
                     break;
             }
         }

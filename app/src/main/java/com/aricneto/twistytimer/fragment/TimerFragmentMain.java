@@ -32,6 +32,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import android.util.Log;
 import android.view.ActionMode;
+import com.aricneto.twistytimer.utils.SelectionBarColors;
 import android.view.LayoutInflater;
 import android.view.Menu;
 import android.view.MenuInflater;
@@ -190,6 +191,10 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     };
 
     private ActionMode.Callback actionModeCallback = new ActionMode.Callback() {
+        private androidx.core.view.WindowInsetsControllerCompat bars;
+        private boolean previousLight;
+        private ActionMode active;
+
 
         // Called when the action mode is created; startActionMode() was called
         @Override
@@ -197,6 +202,18 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
             // Inflate a menu resource providing context menu items
             MenuInflater inflater = mode.getMenuInflater();
             inflater.inflate(R.menu.menu_list_callback, menu);
+            active = mode;
+            android.view.Window window = requireActivity().getWindow();
+            View decor = window.getDecorView();
+            bars = androidx.core.view.WindowCompat.getInsetsController(window, decor);
+            previousLight = bars.isAppearanceLightStatusBars();
+            // The platform adds the contextual toolbar after onCreateActionMode.
+            androidx.core.view.OneShotPreDrawListener.add(decor, () -> {
+                if (active == mode) {
+                    int background = SelectionBarColors.background(decor);
+                    bars.setAppearanceLightStatusBars(SelectionBarColors.useDarkIcons(background));
+                }
+            });
 
             return true;
         }
@@ -228,6 +245,11 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         // Called when the user exits the action mode
         @Override
         public void onDestroyActionMode(ActionMode mode) {
+            if (active == mode) {
+                active = null;
+                bars.setAppearanceLightStatusBars(previousLight);
+                bars = null;
+            }
         }
     };
 

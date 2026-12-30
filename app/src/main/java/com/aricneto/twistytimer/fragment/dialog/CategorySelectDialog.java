@@ -8,7 +8,6 @@ import android.os.Bundle;
 import android.preference.PreferenceManager;
 import android.view.Gravity;
 import android.view.LayoutInflater;
-import android.view.MenuInflater;
 import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
@@ -32,8 +31,7 @@ import java.util.List;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.view.menu.MenuBuilder;
-import androidx.appcompat.view.menu.MenuPopupHelper;
+import com.aricneto.twistytimer.layout.ActionMenu;
 import androidx.fragment.app.DialogFragment;
 
 public class CategorySelectDialog extends DialogFragment {
@@ -146,16 +144,8 @@ public class CategorySelectDialog extends DialogFragment {
 
         listView.setOnItemLongClickListener((parent, view12, position, id) -> {
             // Create a popup menu for each entry
-            MenuBuilder menuBuilder = new MenuBuilder(context);
-            MenuInflater inflater = new MenuInflater(context);
-
-            inflater.inflate(R.menu.menu_category_options, menuBuilder);
-            MenuPopupHelper popupHelper = new MenuPopupHelper(context, menuBuilder, view12);
-            popupHelper.setForceShowIcon(true);
-
-            menuBuilder.setCallback(new MenuBuilder.Callback() {
-                @Override
-                public boolean onMenuItemSelected(MenuBuilder menu, MenuItem item) {
+            ActionMenu popupMenu = new ActionMenu(view12, R.menu.menu_category_options);
+            popupMenu.setOnMenuItemClickListener(item -> {
                     switch (item.getItemId()) {
                         case R.id.rename:
                             currentEditSubtype = subtypeList.get(position);
@@ -202,15 +192,9 @@ public class CategorySelectDialog extends DialogFragment {
                             break;
                     }
                     return false;
-                }
-
-                @Override
-                public void onMenuModeChange(MenuBuilder menu) {
-
-                }
             });
 
-            popupHelper.show();
+            popupMenu.show();
             return true;
         });
         addCategoryButton.setOnClickListener(v -> createSubtypeDialog.show());

@@ -183,7 +183,12 @@ public class MainActivity extends TimerActivity
         if (DEBUG_ME) Log.d(TAG, "updateLocale(savedInstanceState="
                 + savedInstanceState + "): " + this);
 
-        setTheme(ThemeUtils.getPreferredTheme());
+        int selectedTheme = ThemeUtils.getPreferredTheme();
+        setTheme(selectedTheme);
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            // Android draws the next cold-start window before it can read our preferences.
+            getSplashScreen().setSplashScreenTheme(selectedTheme);
+        }
 
         // Set text styling
         if (!Prefs.getString(R.string.pk_text_style, "default").equals("default")) {

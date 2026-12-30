@@ -13,6 +13,7 @@ import android.view.ViewGroup;
 
 import androidx.core.graphics.ColorUtils;
 import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.drawerlayout.widget.DrawerLayout;
 import androidx.fragment.app.DialogFragment;
@@ -24,6 +25,7 @@ import androidx.viewpager.widget.ViewPager;
 
 import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.utils.NavigationColors;
+import com.aricneto.twistytimer.utils.TTIntent;
 import com.aricneto.twistytimer.utils.ThemeUtils;
 import com.aricneto.twistytimer.utils.TimerDialog;
 
@@ -35,15 +37,56 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @RunWith(AndroidJUnit4.class)
 public class NavigationTest {
     @Test
+    public void solveSelectionRestoresStatusBarContrast() {
+        try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(
+                    activity -> {
+                        WindowCompat.getInsetsController(
+                                        activity.getWindow(), activity.getWindow().getDecorView())
+                                .setAppearanceLightStatusBars(false);
+                        TTIntent.broadcast(
+                                TTIntent.CATEGORY_UI_INTERACTIONS,
+                                TTIntent.ACTION_SELECTION_MODE_ON);
+                    });
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            screen.onActivity(
+                    activity -> {
+                        assertTrue(
+                                WindowCompat.getInsetsController(
+                                                activity.getWindow(),
+                                                activity.getWindow().getDecorView())
+                                        .isAppearanceLightStatusBars());
+                        TTIntent.broadcast(
+                                TTIntent.CATEGORY_UI_INTERACTIONS,
+                                TTIntent.ACTION_SELECTION_MODE_OFF);
+                    });
+            InstrumentationRegistry.getInstrumentation().waitForIdleSync();
+            screen.onActivity(
+                    activity ->
+                            assertTrue(
+                                    !WindowCompat.getInsetsController(
+                                                    activity.getWindow(),
+                                                    activity.getWindow().getDecorView())
+                                            .isAppearanceLightStatusBars()));
+        }
+    }
+
+    @Test
     public void settingsInflatesWithStatisticsPreferences() {
-        try (ActivityScenario<SettingsActivity> screen = ActivityScenario.launch(SettingsActivity.class)) {
-            screen.onActivity(activity -> {
-                activity.getSupportFragmentManager().executePendingTransactions();
-                PreferenceFragmentCompat fragment = (PreferenceFragmentCompat)
-                        activity.getSupportFragmentManager().findFragmentById(R.id.main_activity_container);
-                assertNotNull(fragment);
-                assertNotNull(fragment.findPreference(activity.getString(R.string.pk_stat_trim_size)));
-            });
+        try (ActivityScenario<SettingsActivity> screen =
+                ActivityScenario.launch(SettingsActivity.class)) {
+            screen.onActivity(
+                    activity -> {
+                        activity.getSupportFragmentManager().executePendingTransactions();
+                        PreferenceFragmentCompat fragment =
+                                (PreferenceFragmentCompat)
+                                        activity.getSupportFragmentManager()
+                                                .findFragmentById(R.id.main_activity_container);
+                        assertNotNull(fragment);
+                        assertNotNull(
+                                fragment.findPreference(
+                                        activity.getString(R.string.pk_stat_trim_size)));
+                    });
         }
     }
 

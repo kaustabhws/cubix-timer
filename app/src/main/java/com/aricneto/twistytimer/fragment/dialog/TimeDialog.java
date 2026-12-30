@@ -12,10 +12,8 @@ import android.preference.PreferenceManager;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.view.menu.MenuBuilder;
-import androidx.appcompat.view.menu.MenuPopupHelper;
+import com.aricneto.twistytimer.layout.ActionMenu;
 import androidx.fragment.app.DialogFragment;
-import androidx.appcompat.widget.PopupMenu;
 import android.text.Html;
 import android.text.InputType;
 import android.view.LayoutInflater;
@@ -72,16 +70,8 @@ public class TimeDialog extends DialogFragment {
 
             switch (view.getId()) {
                 case R.id.overflowButton:
-                    PopupMenu popupMenu = new PopupMenu(getActivity(), overflowButton);
-                    if (solve.isHistory())
-                        popupMenu.getMenuInflater().inflate(R.menu.menu_list_detail_history, popupMenu.getMenu());
-                    else
-                        popupMenu.getMenuInflater().inflate(R.menu.menu_list_detail, popupMenu.getMenu());
-
-                    MenuPopupHelper popupHelper = new MenuPopupHelper(mContext, (MenuBuilder) popupMenu.getMenu(), overflowButton);
-                    popupHelper.setForceShowIcon(true);
-
-                    popupMenu.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+                    ActionMenu popupMenu = new ActionMenu(overflowButton, solve.isHistory() ? R.menu.menu_list_detail_history : R.menu.menu_list_detail);
+                    popupMenu.setOnMenuItemClickListener(new androidx.appcompat.widget.PopupMenu.OnMenuItemClickListener() {
                         @Override
                         public boolean onMenuItemClick(MenuItem item) {
                             switch (item.getItemId()) {
@@ -114,7 +104,7 @@ public class TimeDialog extends DialogFragment {
                             return true;
                         }
                     });
-                    popupHelper.show();
+                    popupMenu.show();
                     break;
                 case R.id.editButton:
                     ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)

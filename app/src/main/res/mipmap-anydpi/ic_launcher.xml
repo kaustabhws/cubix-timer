@@ -1,0 +1,10 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:width="48dp" android:height="48dp">
+        <shape android:shape="rectangle">
+            <solid android:color="@color/launcher_cream" />
+            <corners android:radius="10dp" />
+        </shape>
+    </item>
+    <item android:width="44dp" android:height="44dp" android:gravity="center"
+        android:drawable="@drawable/launcher_legacy_tiles" />
+</layer-list>

@@ -9,11 +9,9 @@ import android.os.Bundle;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
-import androidx.appcompat.view.menu.MenuBuilder;
-import androidx.appcompat.view.menu.MenuPopupHelper;
+import com.aricneto.twistytimer.layout.ActionMenu;
 import androidx.appcompat.widget.AppCompatCheckBox;
 import androidx.appcompat.widget.AppCompatEditText;
-import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.DialogFragment;
 
 import android.text.InputType;
@@ -108,8 +106,7 @@ public class AddTimeDialog extends DialogFragment {
                     }
                     break;
                 case R.id.button_more:
-                    PopupMenu popupMenu = new PopupMenu(mContext, moreButton);
-                    popupMenu.getMenuInflater().inflate(R.menu.menu_add_time_options, popupMenu.getMenu());
+                    ActionMenu popupMenu = new ActionMenu(moreButton, R.menu.menu_add_time_options);
                     popupMenu.setOnMenuItemClickListener(item -> {
                         switch (item.getItemId()) {
                             case R.id.penalty:
@@ -152,9 +149,7 @@ public class AddTimeDialog extends DialogFragment {
                         return true;
                     });
 
-                    MenuPopupHelper popupHelper = new MenuPopupHelper(mContext, (MenuBuilder) popupMenu.getMenu(), moreButton);
-                    popupHelper.setForceShowIcon(true);
-                    popupHelper.show();
+                    popupMenu.show();
                     break;
             }
         }

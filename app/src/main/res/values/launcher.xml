@@ -1,0 +1,6 @@
+<resources>
+    <color name="launcher_cream">#FEF7EE</color>
+    <style name="TimerLaunch" parent="BaseDefaultTheme.Launcher">
+        <item name="android:windowBackground">@drawable/launcher_preview</item>
+    </style>
+</resources>
