@@ -70,6 +70,14 @@
 
             <PreferenceCategory android:title="@string/pref_category_title_control">
 
+                <SwitchPreferenceCompat android:key="rouxBlock" android:title="Include Roux left block in cross hints" />
+                <EditTextPreference android:key="stages" android:defaultValue="1"
+                    android:title="@string/split_count" />
+                <EditTextPreference android:key="tempo" android:defaultValue="0"
+                    android:title="@string/tempo_bpm" />
+                <SwitchPreferenceCompat android:key="practicePause" android:title="@string/pause_hold" />
+                <SwitchPreferenceCompat android:key="continuousEntry" android:title="@string/continuous_entry" />
+                <SwitchPreferenceCompat android:key="largeActions" android:title="@string/large_actions" />
                 <SwitchPreferenceCompat
                     android:defaultValue="false"
                     android:key="@string/pk_enable_manual_entry"
@@ -347,4 +355,12 @@
 
     </PreferenceScreen>
 
+    <PreferenceCategory android:title="@string/practice_settings">
+        <ListPreference android:key="appearanceMode" android:title="Appearance"
+            android:entries="@array/practice_modes" android:entryValues="@array/practice_mode_values"
+            android:defaultValue="palette" />
+        <Preference android:key="practiceColors" android:title="Timer and puzzle colors" />
+        <Preference android:key="practiceBackup" android:title="Daily backups and folder sync" />
+        <Preference android:key="practiceImport" android:title="Import csTimer JSON or a TickyTimer snapshot" />
+    </PreferenceCategory>
 </PreferenceScreen>

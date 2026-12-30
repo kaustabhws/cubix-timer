@@ -59,7 +59,7 @@ public class SettingsActivity extends TimerActivity {
     protected void onCreate(Bundle savedInstanceState) {
         if (DEBUG_ME) Log.d(TAG, "updateLocale(savedInstanceState=" + savedInstanceState + ")");
 
-        setTheme(R.style.SettingsTheme);
+        setTheme(usesLightSystemBars() ? R.style.SettingsTheme : R.style.SettingsDarkTheme);
 
         LocaleUtils.updateLocale(getApplicationContext());
 
@@ -83,6 +83,11 @@ public class SettingsActivity extends TimerActivity {
                     .commit();
         }
 
+    }
+
+    @Override
+    protected boolean usesLightSystemBars() {
+        return !"black".equals(ThemeUtils.getAppearanceMode());
     }
 
     public void onRecreateRequired() {
@@ -326,8 +331,16 @@ public class SettingsActivity extends TimerActivity {
         }
 
         @Override
+        public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
+            super.onActivityResult(requestCode, resultCode, data);
+            if (resultCode == android.app.Activity.RESULT_OK)
+                PracticePreferences.result(this, requestCode, data);
+        }
+
+        @Override
         public void onCreatePreferences(Bundle bundle, String rootKey) {
             setPreferencesFromResource(R.xml.prefs, rootKey);
+            PracticePreferences.bind(this);
 
             int listenerPrefIds[] = {R.string.pk_inspection_time,
                     R.string.pref_screen_title_timer_appearance_settings,

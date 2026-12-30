@@ -232,6 +232,10 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         @Override
         public boolean onActionItemClicked(ActionMode mode, MenuItem item) {
             switch (item.getItemId()) {
+                case R.id.move_selected:
+                    broadcast(CATEGORY_UI_INTERACTIONS, com.aricneto.twistytimer.utils.TTIntent.ACTION_MOVE_SELECTED);
+                    mode.finish();
+                    return true;
                 case R.id.delete:
                     // Receiver will delete times and then broadcast "ACTION_TIMES_MODIFIED".
                     broadcast(CATEGORY_UI_INTERACTIONS, ACTION_DELETE_SELECTED_TIMES);
@@ -329,15 +333,23 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
                     actionMode.setTitle(getResources().getQuantityString(R.plurals.selected_list, selectCount, selectCount));
                     break;
 
+                case ACTION_GENERATE_SCRAMBLE:
+                    if (com.aricneto.twistytimer.utils.TTIntent.getScramble(intent) != null) {
+                        String type = com.aricneto.twistytimer.utils.TTIntent.getPuzzleType(intent);
+                        if (!currentPuzzle.equals(type) && PuzzleUtils.isSupportedPuzzle(type)) {
+                            Prefs.getPrefs().edit().putString("sharedScramble." + type,
+                                    com.aricneto.twistytimer.utils.TTIntent.getScramble(intent)).apply();
+                            onUpdateDialog(type);
+                        }
+                        viewPager.setCurrentItem(TIMER_PAGE);
+                    }
+                    break;
                 case ACTION_CHANGED_CATEGORY:
                     history = false;
-                    viewPager.setAdapter(viewPagerAdapter);
+                    resetPuzzlePages();
                     viewPager.setCurrentItem(currentPage);
                     updatePuzzleSpinnerHeader();
                     handleStatisticsLoader();
-
-                    if (currentTimerMode.equals(TIMER_MODE_TRAINER))
-                        broadcast(CATEGORY_UI_INTERACTIONS, ACTION_GENERATE_SCRAMBLE);
                     break;
             }
         }
@@ -355,7 +367,8 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         if (currentTimerMode.equals(TIMER_MODE_TRAINER))
             puzzleNameText.setText(getString(R.string.title_trainer, currentPuzzleSubset.name()));
         else
-            puzzleNameText.setText(PuzzleUtils.getPuzzleNameFromType(currentPuzzle));
+            puzzleNameText.setText(currentPuzzleCategory.startsWith("Custom / ")
+                    ? currentPuzzleCategory.substring("Custom / ".length()) : getString(PuzzleUtils.getPuzzleNameFromType(currentPuzzle)));
     }
 
     public TimerFragmentMain() {
@@ -582,6 +595,10 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     public boolean onBackPressedInFragment() {
         if (DEBUG_ME) Log.d(TAG, "onBackPressedInFragment()");
 
+        if (actionMode != null) {
+            actionMode.finish();
+            return true;
+        }
         return viewPagerAdapter != null && viewPagerAdapter.dispatchOnBackPressedInFragment();
     }
 
@@ -730,7 +747,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         history = false;
         Prefs.edit().putString(R.string.pk_last_used_puzzle, currentPuzzle).apply();
         updateCurrentCategory();
-        viewPager.setAdapter(viewPagerAdapter);
+        resetPuzzlePages();
         viewPager.setCurrentItem(currentPage);
 
         PuzzleSelectDialog selectDialog = (PuzzleSelectDialog) mFragmentManager.findFragmentByTag(TAG_PUZZLE_DIALOG);
@@ -740,6 +757,12 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         //// update titles
         updatePuzzleSpinnerHeader();
         handleStatisticsLoader();
+    }
+
+    private void resetPuzzlePages() {
+        // FragmentStatePagerAdapter caches state by position, including the next scramble.
+        viewPagerAdapter = new NavigationAdapter(getChildFragmentManager());
+        viewPager.setAdapter(viewPagerAdapter);
     }
 
     protected class NavigationAdapter extends FragmentStatePagerAdapter {

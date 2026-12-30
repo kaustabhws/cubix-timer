@@ -274,6 +274,7 @@ public class DatabaseHandler extends SQLiteOpenHelper {
      * @return
      */
     public int unarchiveSolves(String type, String subtype, int solves) {
+        if (solves <= 0) return 0;
         SQLiteDatabase db = this.getWritableDatabase();
 
         ContentValues values = new ContentValues();
@@ -301,7 +302,6 @@ public class DatabaseHandler extends SQLiteOpenHelper {
                                 KEY_PENALTY + " != " + PuzzleUtils.PENALTY_HIDETIME + " AND " +
                                 KEY_TYPE + " =? AND " + KEY_SUBTYPE + " =? AND " + KEY_HISTORY + " =1",
                                 new String[] { type, subtype });
-        db.close();
         return count;
     }
 

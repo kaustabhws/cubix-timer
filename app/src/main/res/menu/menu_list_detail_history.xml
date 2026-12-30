@@ -1,6 +1,8 @@
 <menu xmlns:app="http://schemas.android.com/apk/res-auto" xmlns:android="http://schemas.android.com/apk/res/android"
       xmlns:tools="http://schemas.android.com/tools"
       tools:context="com.aricneto.twistify.ui.activity.ListDetailActivity">
+    <item android:id="@+id/replay_scramble" android:title="@string/replay_scramble"
+        android:icon="@drawable/ic_outline_unarchive_24dp" />
     <item
         android:id="@+id/history_from"
         android:icon="@drawable/ic_outline_unarchive_24dp"

@@ -105,6 +105,9 @@ public class AlgCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHol
         holder.name.setText(pName);
         holder.progressBar.setProgress(pProgress);
         holder.cube.setCubeState(pState);
+        int rotation = com.aricneto.twistytimer.utils.Prefs.getPrefs().getInt("diagram." + mId, 0);
+        holder.cube.setRotation(rotation);
+        holder.pllArrows.setRotation(rotation);
 
         // If the subset is PLL, it'll need to show the pll arrows.
         if (cursor.getString(1).equals("PLL")) {

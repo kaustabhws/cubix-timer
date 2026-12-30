@@ -123,6 +123,10 @@ public class TimeCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHo
         if (changed) notifyDataSetChanged();
     }
 
+    public List<Long> selectedSolveIds() {
+        return new ArrayList<>(selectedItems);
+    }
+
     public void deleteAllSelected() {
         TwistyTimer.getDBHandler().deleteSolvesByID(selectedItems, null); // Ignore progress.
         broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED);
@@ -193,8 +197,9 @@ public class TimeCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHo
                 holder.timeText.setText("DNF");
                 holder.penaltyText.setVisibility(View.GONE);
                 break;
+            case 3: case 4: case 5: case 6: case 7: case 8: case 9:
             case PuzzleUtils.PENALTY_PLUSTWO:
-                holder.penaltyText.setText("+2");
+                holder.penaltyText.setText("+" + PuzzleUtils.penaltySeconds(pPenalty));
                 holder.penaltyText.setVisibility(View.VISIBLE);
                 break;
             default:
@@ -202,7 +207,7 @@ public class TimeCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHo
                 break;
         }
 
-        if (! pComment.equals("")) {
+        if (!android.text.TextUtils.isEmpty(pComment)) {
             holder.commentIcon.setVisibility(View.VISIBLE);
         } else {
             // This else is needed because the view recycles.

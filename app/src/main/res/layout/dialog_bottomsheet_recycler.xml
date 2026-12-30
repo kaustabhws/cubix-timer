@@ -50,9 +50,19 @@
         android:text="Button"
         android:textSize="12sp" />
 
+    <LinearLayout
+        android:id="@+id/training_orientation"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_below="@id/divider01"
+        android:orientation="horizontal"
+        android:gravity="center_vertical"
+        android:paddingHorizontal="12dp"
+        android:visibility="gone" />
+
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/list"
-        android:layout_below="@id/divider01"
+        android:layout_below="@id/training_orientation"
         android:layout_width="match_parent"
         android:paddingBottom="32dp"
         android:layout_height="wrap_content"/>

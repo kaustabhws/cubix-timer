@@ -27,11 +27,12 @@
         android:layout_alignParentTop="true"
         android:paddingLeft="16dp"
         android:paddingRight="16dp"
-        app:srcCompat="@drawable/ic_arrow_back_black_24dp" />
+        app:srcCompat="@drawable/ic_arrow_back_black_24dp"
+        app:tint="?android:attr/textColorPrimary" />
 
     <FrameLayout
         android:id="@+id/main_activity_container"
-        android:background="@color/md_white_1000"
+        android:background="?android:attr/windowBackground"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_below="@id/title" />

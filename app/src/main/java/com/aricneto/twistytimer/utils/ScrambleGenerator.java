@@ -3,6 +3,9 @@ package com.aricneto.twistytimer.utils;
 import android.content.SharedPreferences;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.PictureDrawable;
+import java.util.HashMap;
+import java.util.Map;
+import org.worldcubeassociation.tnoodle.svglite.Color;
 
 import com.aricneto.twistytimer.puzzle.NbyNCubePuzzle;
 import com.caverock.androidsvg.SVG;
@@ -34,6 +37,8 @@ public class ScrambleGenerator {
             case PuzzleUtils.TYPE_222:
                 puzzle = new TwoByTwoCubePuzzle();
                 break;
+            case "OLL":
+            case "PLL":
             case PuzzleUtils.TYPE_333:
                 puzzle = new ThreeByThreeCubePuzzle();
                 break;
@@ -114,13 +119,28 @@ public class ScrambleGenerator {
             down = sp.getString("cubeDown", "FDD835");
         }
 
+        String scheme = back + "," + down + "," + front + "," + left + "," + right + "," + top;
+        if ("OLL".equals(puzzleType) || "PLL".equals(puzzleType)) {
+            scheme = com.aricneto.twistytimer.puzzle.TrainingOrientation.read(sp)
+                    .scheme(new String[]{top, right, front, down, left, back});
+        }
         String cubeImg = null;
         Drawable pic = null;
 
         try {
-            // FTO has eight faces and uses its own palette.
-            cubeImg = puzzle.drawScramble(scramble, PuzzleUtils.TYPE_FTO.equals(puzzleType)
-                    ? null : puzzle.parseColorScheme(back + "," + down + "," + front + "," + left + "," + right + "," + top)).toString();
+            Map<String, Color> colors = PuzzleUtils.TYPE_FTO.equals(puzzleType)
+                    ? puzzle.getDefaultColorScheme() : puzzle.parseColorScheme(scheme);
+            if (sp.getBoolean("palette." + puzzleType, false)) {
+                colors = new HashMap<>(colors);
+                for (String face : puzzle.getDefaultColorScheme().keySet()) {
+                    String hex = sp.getString("sticker." + puzzleType + "." + face, "");
+                    if (hex.matches("[0-9a-fA-F]{6}")) {
+                        int rgb = Integer.parseInt(hex, 16);
+                        colors.put(face, new Color(rgb >> 16, (rgb >> 8) & 255, rgb & 255));
+                    }
+                }
+            }
+            cubeImg = puzzle.drawScramble(scramble, colors).toString();
         } catch (InvalidScrambleException e) {
             e.printStackTrace();
         }

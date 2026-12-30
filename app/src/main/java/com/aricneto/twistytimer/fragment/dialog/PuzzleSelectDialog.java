@@ -46,6 +46,8 @@ public class PuzzleSelectDialog extends DialogFragment {
         requireDialog().requestWindowFeature(Window.FEATURE_NO_TITLE);
         View dialogView = inflater.inflate(R.layout.dialog_puzzle_select, container);
         this.puzzleRecycler = dialogView.findViewById(R.id.list);
+        dialogView.findViewById(R.id.practice_events).setOnClickListener(v ->
+                com.aricneto.twistytimer.puzzle.PracticeEvents.pick(requireContext(), dialogListener));
 
         mContext = getContext();
 

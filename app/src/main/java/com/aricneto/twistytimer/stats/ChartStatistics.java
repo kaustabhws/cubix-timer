@@ -6,6 +6,7 @@ import com.aricneto.twistify.R;
 import com.aricneto.twistytimer.utils.Prefs;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
 import com.github.mikephil.charting.charts.LineChart;
+import com.github.mikephil.charting.components.LimitLine;
 import com.github.mikephil.charting.components.Legend;
 import com.github.mikephil.charting.components.LegendEntry;
 import com.github.mikephil.charting.data.Entry;
@@ -157,6 +158,8 @@ public class ChartStatistics {
      * The current X-index for the solve time added to the chart.
      */
     private int mXIndex;
+    private final boolean daily = Prefs.getPrefs().getBoolean("dailyChart", false);
+    private final java.util.TreeMap<LocalDate, long[]> days = new java.util.TreeMap<>();
 
     /**
      * The current best solve time recorded so far (in milliseconds).
@@ -185,12 +188,12 @@ public class ChartStatistics {
     /**
      * The label to apply to the "limit line".
      */
-    //private final String mLimitLineLabel;
+    private final String mLimitLineLabel;
 
     /**
      * The color to apply to the "limit line".
      */
-    //private final int mLimitLineColor;
+    private final int mLimitLineColor;
 
     /**
      * Creates a new collector for chart statistics that will chart all collected values and all
@@ -235,12 +238,11 @@ public class ChartStatistics {
         mIsForCurrentSessionOnly = isForCurrentSessionOnly;
         mMainShowDiscreteLineset = Prefs.getBoolean(R.string.pk_stat_discrete_graph_dataset, false);
 
-        /*/ Unfortunately, the mean value can only be set in the "LimitLine" constructor, so save
+        // Unfortunately, the mean value can only be set in the "LimitLine" constructor, so save
         // the label and color of the line now (while a "Context" is available) and create the line
         // later in "applyTo".
         mLimitLineLabel = chartStyle.getLimitLineLabel();
         mLimitLineColor = chartStyle.getLimitLineColor();
-        */
 
         // Set the formatter for the date label on the chart X-axis. Localise the format, mostly to
         // support the "MM/DD" order used in the USA. It will fall back to the most common "DD/MM"
@@ -258,6 +260,7 @@ public class ChartStatistics {
      */
     public void reset() {
         mStatistics.reset();
+        days.clear();
         mXIndex = 0;
         mBestTime = Long.MAX_VALUE;
         mPrevEntryDay = null;
@@ -448,8 +451,7 @@ public class ChartStatistics {
         // crashes occur during rendering of the legend.
         configureLegend(chart.getLegend());
 
-        /*
-        chart.getAxisLeft().removeAllLimitLines();
+        chart.getAxisRight().removeAllLimitLines();
 
         if (getMeanTime() != AverageCalculator.UNKNOWN) { // At least one non-DNF solve time?
             final LimitLine ll = new LimitLine(getMeanTime() / 1_000f, mLimitLineLabel);
@@ -462,8 +464,8 @@ public class ChartStatistics {
             ll.setTextSize(MEAN_LIMIT_LINE_TEXT_SIZE_DP);
             ll.setLabelPosition(LimitLine.LimitLabelPosition.LEFT_TOP);
 
-            chart.getAxisLeft().addLimitLine(ll);
-        }*/
+            chart.getAxisRight().addLimitLine(ll);
+        }
 
         // The maximum number of values that can be visible above which the time values are not
         // drawn on the chart beside their data points. However, values are only drawn for the few
@@ -485,7 +487,30 @@ public class ChartStatistics {
         // Use a custom renderer to draw the values of the best times *below* their data points.
         //chart.setRenderer(new OffsetValuesLineChartRenderer(chart, BEST_TIME_VALUES_Y_OFFSET_DP));
 
-        chart.setData(mChartData);
+        if (daily && !days.isEmpty()) {
+            LocalDate first = days.firstKey();
+            LineDataSet means = new LineDataSet(new java.util.ArrayList<>(), mLimitLineLabel);
+            means.setColor(mChartStyle.getAllTimesColor());
+            means.setCircleColor(mChartStyle.getAllTimesColor());
+            means.setDrawValuesEnabled(false);
+            for (var day : days.entrySet()) {
+                float x = org.joda.time.Days.daysBetween(first, day.getKey()).getDays();
+                long[] values = day.getValue();
+                means.addEntry(new Entry<>(x, values[0] / (values[1] * 1000f), null, null));
+            }
+            chart.getXAxis().setGranularity(1f);
+            chart.getXAxis().setValueFormatter(new com.github.mikephil.charting.formatter.IAxisValueFormatter() {
+                @Override public String getFormattedValue(float value, com.github.mikephil.charting.components.AxisBase axis) {
+                    return mXValueFormatter.print(first.plusDays(Math.round(value)));
+                }
+            });
+            chart.setData(new LineData(means));
+            chart.getLegend().resetCustom();
+            chart.getXAxis().setGranularity(1f);
+            return;
+        } else {
+            chart.setData(mChartData);
+        }
     }
 
     /**
@@ -561,6 +586,14 @@ public class ChartStatistics {
         // The value of "time" is validated by "Statistics.addTime".
         mStatistics.addTime(time, true); // May throw IAE.
 
+        if (daily) {
+            if (time != DNF) {
+                long[] day = days.computeIfAbsent(new LocalDate(date), ignored -> new long[2]);
+                day[0] += time;
+                day[1]++;
+            }
+            return;
+        }
         if (time != DNF) {
             mChartData.addEntry(new Entry<>(mXIndex, time / 1_000f, null, null), DS_ALL);
             isEntryAdded = true;

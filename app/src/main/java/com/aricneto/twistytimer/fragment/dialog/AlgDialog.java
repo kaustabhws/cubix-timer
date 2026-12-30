@@ -1,5 +1,7 @@
 package com.aricneto.twistytimer.fragment.dialog;
 
+import com.aricneto.twistytimer.utils.PracticeMenu;
+
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.graphics.Color;
@@ -147,7 +149,32 @@ public class AlgDialog extends DialogFragment {
             algorithm = matchedAlgorithm;
             algText.setText(algorithm.getAlgs());
             nameText.setText(algorithm.getName());
+            nameText.setContentDescription(getString(R.string.case_times) + " " + algorithm.getName());
+            nameText.setOnClickListener(v -> {
+                try (var cursor = TwistyTimer.getDBHandler().getReadableDatabase().rawQuery(
+                        "SELECT count(*), min(time), avg(time) FROM times WHERE type=? AND "
+                        + "(comment=? OR comment LIKE ?) AND penalty NOT IN (2,10)",
+                        new String[]{algorithm.getSubset(), "Case: " + algorithm.getSubset() + " / " + algorithm.getName(),
+                                "Case: " + algorithm.getSubset() + " / " + algorithm.getName() + "\n%"})) {
+                    cursor.moveToFirst();
+                    new PracticeMenu(requireContext())
+                            .setTitle(algorithm.getName()).setMessage("Successful solves: " + cursor.getInt(0)
+                                    + "\nBest: " + cursor.getLong(1) + " ms\nMean: " + cursor.getLong(2) + " ms")
+                            .setPositiveButton(android.R.string.ok, null).show();
+                }
+            });
 
+            int rotation = com.aricneto.twistytimer.utils.Prefs.getPrefs().getInt("diagram." + mId, 0);
+            cube.setRotation(rotation);
+            pllArrows.setRotation(rotation);
+            cube.setContentDescription("Rotate diagram");
+            cube.setOnClickListener(view -> {
+                int next = ((int) cube.getRotation() + 90) % 360;
+                cube.setRotation(next);
+                pllArrows.setRotation(next);
+                com.aricneto.twistytimer.utils.Prefs.getPrefs().edit().putInt("diagram." + mId, next).apply();
+                updateList();
+            });
             cube.setCubeState(AlgUtils.getCaseState(getContext(), algorithm.getSubset(), algorithm.getName()));
 
             progressBar.setProgress(algorithm.getProgress());

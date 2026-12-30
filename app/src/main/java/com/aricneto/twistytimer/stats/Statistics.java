@@ -146,7 +146,16 @@ public class Statistics {
      * Resets all statistics and averages that have been collected previously. The average-of-N
      * calculators and time frequencies are reset, but the average-of-N calculators are not removed.
      */
+    private Distribution all = new Distribution();
+    private Distribution session = new Distribution();
+
+    public Distribution distribution(boolean sessionOnly) {
+        return sessionOnly ? session : all;
+    }
+
     public void reset() {
+        all = new Distribution();
+        session = new Distribution();
         for (final AverageCalculator allTimeAC : mAllTimeACs.values()) {
             allTimeAC.reset();
         }
@@ -284,6 +293,11 @@ public class Statistics {
         }
 
         // Updated the time frequencies.
+        // Chart loaders only have session calculators and do not need order statistics.
+        if (!mAllTimeACs.isEmpty()) {
+            all.add(time);
+            if (isForCurrentSession) session.add(time);
+        }
         final long timeForFreq = time == DNF ? DNF : (time - time % 1_000);
         Integer oldFreq;
 

@@ -79,9 +79,20 @@ public class AddTimeDialog extends DialogFragment {
             switch (view.getId()) {
                 case R.id.button_save:
                     if (timeEditText.getText().toString().length() > 0) {
-                        int time = (int) PuzzleUtils.parseAddedTime(timeEditText.getText().toString());
+                        final long time;
+                        try {
+                            time = PuzzleUtils.parseAddedTime(timeEditText.getText().toString());
+                        } catch (NumberFormatException invalid) {
+                            timeEditText.setError(getString(R.string.invalid_time));
+                            break;
+                        }
+                        int penalty = 1000 * PuzzleUtils.penaltySeconds(mCurrentPenalty);
+                        if (time <= 0 || time > Integer.MAX_VALUE - penalty) {
+                            timeEditText.setError(getString(R.string.invalid_time));
+                            break;
+                        }
                         final Solve solve = new Solve(
-                                mCurrentPenalty == PuzzleUtils.PENALTY_PLUSTWO ? time + 2_000 : time,
+                                (int) time + penalty,
                                 currentPuzzle,
                                 currentPuzzleSubtype,
                                 new DateTime().getMillis(),
@@ -98,6 +109,14 @@ public class AddTimeDialog extends DialogFragment {
                                 .broadcast();
 
                         // Generate new scramble
+                        if (com.aricneto.twistytimer.utils.Prefs.getPrefs().getBoolean("continuousEntry", false)) {
+                            timeEditText.setText("");
+                            mCurrentPenalty = PuzzleUtils.NO_PENALTY;
+                            mCurrentComment = "";
+                            useCurrentScramble.setChecked(false);
+                            timeEditText.requestFocus();
+                            break;
+                        }
                         broadcast(CATEGORY_UI_INTERACTIONS, ACTION_GENERATE_SCRAMBLE);
 
                         dismiss();
@@ -114,6 +133,9 @@ public class AddTimeDialog extends DialogFragment {
                                         .title(R.string.select_penalty)
                                         .singleChoice(R.array.array_penalties, mCurrentPenalty, which -> {
                                             switch (which) {
+                                                default:
+                                                    mCurrentPenalty = which;
+                                                    break;
                                                 case 0: // No penalty
                                                     mCurrentPenalty = PuzzleUtils.NO_PENALTY;
                                                     break;
@@ -192,12 +214,14 @@ public class AddTimeDialog extends DialogFragment {
         // Focus on editText and request keyboard
         timeEditText.requestFocus();
 
-        try {
-            timeEditText.postDelayed(() ->
-                    ((InputMethodManager) mContext.getSystemService(Context.INPUT_METHOD_SERVICE))
-                        .showSoftInput(timeEditText, InputMethodManager.SHOW_IMPLICIT), 400);
-        } catch (Exception e) {
-            Log.e("AddTimeDialog", "Error showing keyboard: " + e);
+        EditText field = timeEditText;
+        InputMethodManager keyboard = mContext.getSystemService(InputMethodManager.class);
+        if (keyboard != null) {
+            field.postDelayed(() -> {
+                if (timeEditText == field && field.isAttachedToWindow()) {
+                    keyboard.showSoftInput(field, InputMethodManager.SHOW_IMPLICIT);
+                }
+            }, 400);
         }
 
         return dialogView;

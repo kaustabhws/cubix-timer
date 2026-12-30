@@ -183,6 +183,10 @@ public class SevenIssueTest {
 
     @Test
     public void trainerIsolation() {
+        // The normal timer restores the last selected puzzle, including FTO.
+        // Seed the regular event this isolation test compares with both trainer pages.
+        String previousPuzzle = Prefs.getString(R.string.pk_last_used_puzzle, null);
+        Prefs.edit().putString(R.string.pk_last_used_puzzle, "333").apply();
         try (var screen = ActivityScenario.launch(MainActivity.class)) {
             SystemClock.sleep(3500);
             screen.onActivity(
@@ -239,6 +243,8 @@ public class SevenIssueTest {
                             throw new RuntimeException(e);
                         }
                     });
+        } finally {
+            Prefs.edit().putString(R.string.pk_last_used_puzzle, previousPuzzle).apply();
         }
     }
 

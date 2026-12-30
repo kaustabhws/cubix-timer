@@ -44,6 +44,7 @@ public class TwistyTimer extends Application {
         // two methods should really only be called from a background task, though, as opening the
         // database (particularly for the first time) can take some time.
         sDBHandler = new DatabaseHandler();
+        com.aricneto.twistytimer.puzzle.FtoScrambles.prepare();
 
         LocaleUtils.updateLocale(getAppContext());
     }

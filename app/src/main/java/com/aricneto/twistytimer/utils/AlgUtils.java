@@ -67,6 +67,7 @@ public final class AlgUtils {
                 );
 
                 colorStates = res.getStringArray(resId);
+                mSubset = subset;
             } catch (Exception e) {
                 Log.e("ALGUTILS", "Error retrieving subset: " + e);
             }
@@ -122,7 +123,8 @@ public final class AlgUtils {
     }
 
     public static String getCaseState (Context context, String subset, String name) {
-        return getCaseColorStates(context, subset)[caseNameToSubsetId(subset, name)];
+        String state = getCaseColorStates(context, subset)[caseNameToSubsetId(subset, name)];
+        return com.aricneto.twistytimer.puzzle.TrainingOrientation.read(Prefs.getPrefs()).diagram(state);
     }
 
     public static Drawable getPllArrow(Context context, String name) {

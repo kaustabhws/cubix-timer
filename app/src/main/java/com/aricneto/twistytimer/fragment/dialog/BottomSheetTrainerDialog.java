@@ -136,6 +136,9 @@ public class BottomSheetTrainerDialog extends SynchronizedRecessedSheet implemen
         });
 
         setupRecyclerView();
+        new com.aricneto.twistytimer.layout.TrainingPicker(
+                dialogView.findViewById(R.id.training_orientation),
+                () -> trainerCursorAdapter.notifyDataSetChanged());
         getLoaderManager().initLoader(MainActivity.ALG_LIST_LOADER_ID, null, this);
 
         registerReceiver(mAlgDataChangedReceiver);

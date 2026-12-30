@@ -36,8 +36,7 @@ abstract class TimerActivity extends AppCompatActivity {
                     }
                 }, true);
         WindowCompat.enableEdgeToEdge(getWindow());
-        boolean light = (this instanceof SettingsActivity)
-                || ThemeUtils.fetchAttrBool(this, ThemeUtils.getPreferredTheme(), R.styleable.BaseTwistyTheme_isLightTheme);
+        boolean light = usesLightSystemBars();
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
                 .setAppearanceLightStatusBars(light);
         WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
@@ -65,6 +64,10 @@ abstract class TimerActivity extends AppCompatActivity {
                 }
             }
         });
+    }
+
+    protected boolean usesLightSystemBars() {
+        return ThemeUtils.fetchAttrBool(this, ThemeUtils.getPreferredTheme(), R.styleable.BaseTwistyTheme_isLightTheme);
     }
 
     protected boolean handleBack() {

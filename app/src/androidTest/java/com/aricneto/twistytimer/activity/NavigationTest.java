@@ -248,6 +248,21 @@ public class NavigationTest {
                         assertEquals(1f, scene.getScaleX(), 0f);
                         assertEquals(1f, scene.getScaleY(), 0f);
                         assertEquals(0f, scene.getRotationX(), 0f);
+                        View panel = picker.requireView();
+                        float density = panel.getResources().getDisplayMetrics().density;
+                        int width = Math.round(280 * density);
+                        int height = Math.round(220 * density);
+                        panel.measure(View.MeasureSpec.makeMeasureSpec(width, View.MeasureSpec.EXACTLY),
+                                View.MeasureSpec.makeMeasureSpec(height, View.MeasureSpec.AT_MOST));
+                        panel.layout(0, 0, panel.getMeasuredWidth(), panel.getMeasuredHeight());
+                        View title = panel.findViewById(R.id.title);
+                        View grid = panel.findViewById(R.id.list);
+                        View practice = panel.findViewById(R.id.practice_events);
+                        assertTrue(title.getBottom() <= grid.getTop());
+                        assertTrue(grid.getHeight() > 0);
+                        assertTrue(grid.getBottom() <= practice.getTop());
+                        assertTrue(practice.getBottom() <= panel.getHeight());
+                        assertTrue(practice.isClickable());
                         picker.dismissNow();
                         return;
                     }

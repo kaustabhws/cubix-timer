@@ -166,20 +166,13 @@ public class TimerListFragment extends BaseFragment
                     ActionMenu popupMenu = new ActionMenu(moreButton, R.menu.menu_list_more);
                     popupMenu.setOnMenuItemClickListener(item -> {
                         switch (item.getItemId()) {
+                            case R.id.named_session:
+                                com.aricneto.twistytimer.database.SolveGroups.sessions(requireContext(),
+                                        currentPuzzle, currentPuzzleCategory,
+                                        () -> broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED));
+                                break;
                             case R.id.unarchive:
-                                ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
-                                        .title(R.string.list_options_item_from_history)
-                                        .content(getString(R.string.unarchive_dialog_summary,
-                                                           TwistyTimer.getDBHandler()
-                                                                   .getNumArchivedSolves(currentPuzzle, currentPuzzleCategory)))
-                                        .inputType(InputType.TYPE_CLASS_NUMBER)
-                                        .input(null, null, false, (dialog, input) -> {
-                                            TwistyTimer.getDBHandler().unarchiveSolves(
-                                                    currentPuzzle, currentPuzzleCategory, Integer.parseInt(input.toString()));
-                                            broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIME_ADDED);
-                                        })
-                                        .positiveText(R.string.list_options_item_from_history)
-                                        .negativeText(R.string.action_cancel));
+                                showUnarchiveDialog();
                                 break;
                             case R.id.share_ao5:
                                 PuzzleUtils.shareAverageOf(5, currentPuzzle, mRecentStatistics, getActivity());
@@ -218,6 +211,39 @@ public class TimerListFragment extends BaseFragment
             }
         }
     };
+
+    private void showUnarchiveDialog() {
+        var database = TwistyTimer.getDBHandler();
+        String puzzle = currentPuzzle;
+        String category = currentPuzzleCategory;
+        long archived = database.getNumArchivedSolves(puzzle, category);
+        TimerDialog dialog = new TimerDialog(requireContext()).title(R.string.list_options_item_from_history);
+        if (archived == 0) {
+            dialog.content(R.string.unarchive_empty).positiveText(android.R.string.ok);
+        } else {
+            dialog.content(getString(R.string.unarchive_dialog_summary, archived))
+                    .inputType(InputType.TYPE_CLASS_NUMBER)
+                    .input(null, null, false, (d, input) -> {
+                        int count;
+                        try {
+                            count = Integer.parseInt(input.toString());
+                        } catch (NumberFormatException invalid) {
+                            count = 0;
+                        }
+                        if (count <= 0 || count > archived) {
+                            Toast.makeText(requireContext(), getString(R.string.unarchive_invalid_count, archived),
+                                    Toast.LENGTH_SHORT).show();
+                            return;
+                        }
+                        if (database.unarchiveSolves(puzzle, category, count) > 0) {
+                            broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED);
+                        }
+                    })
+                    .positiveText(R.string.list_options_item_from_history)
+                    .negativeText(R.string.action_cancel);
+        }
+        ThemeUtils.roundAndShowDialog(requireContext(), dialog);
+    }
 
     // Receives broadcasts after changes have been made to time data or the selection of that data.
     private TTFragmentBroadcastReceiver mTimeDataChangedReceiver
@@ -278,6 +304,11 @@ public class TimerListFragment extends BaseFragment
             switch (intent.getAction()) {
                 case ACTION_SELECTION_MODE_OFF:
                     if (timeCursorAdapter != null) timeCursorAdapter.clearSelection();
+                    break;
+                case ACTION_MOVE_SELECTED:
+                    com.aricneto.twistytimer.database.SolveGroups.move(requireContext(),
+                            timeCursorAdapter.selectedSolveIds(), currentPuzzle,
+                            () -> broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED));
                     break;
                 case ACTION_DELETE_SELECTED_TIMES:
                     // Operation will delete times and then broadcast "ACTION_TIMES_MODIFIED".

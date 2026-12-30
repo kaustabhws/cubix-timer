@@ -1,5 +1,7 @@
 package com.aricneto.twistytimer.fragment;
 
+import com.aricneto.twistytimer.utils.PracticeMenu;
+
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.res.Configuration;
@@ -7,7 +9,9 @@ import android.graphics.Color;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.util.Log;
+import android.view.GestureDetector;
 import android.view.LayoutInflater;
+import android.view.MotionEvent;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.GridView;
@@ -328,6 +332,48 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         statsTabFavorite.setOnClickListener(statTabClickListener);
         statsTabAverage.setOnClickListener(statTabClickListener);
         statsTabOther.setOnClickListener(statTabClickListener);
+        // GestureDetector cancels long press on a second pointer or a drag.
+        // Pass every event through so MPAndroidChart still handles zoom and selection.
+        GestureDetector holds = new GestureDetector(requireContext(),
+                new GestureDetector.SimpleOnGestureListener() {
+                    @Override
+                    public void onLongPress(MotionEvent event) {
+                        if (getView() == view && view.isShown()) {
+                            statsTabOther.performLongClick();
+                        }
+                    }
+                });
+        lineChartView.setOnTouchListener((chart, event) -> {
+            holds.onTouchEvent(event);
+            return false;
+        });
+        statsTabOther.setContentDescription("Other statistics. Hold for chart options and median.");
+        statsTabOther.setOnLongClickListener(v -> {
+            new PracticeMenu(requireContext()).setTitle("Chart and statistics")
+                    .setItems(new String[]{"Switch daily / per solve", "Median and trimmed average",
+                            "Average line 1", "Average line 2", "Average line 3"}, (dialog, option) -> {
+                        var preferences = com.aricneto.twistytimer.utils.Prefs.getPrefs();
+                        if (option == 1) {
+                            showDistribution();
+                            return;
+                        }
+                        if (option == 0) {
+                            preferences.edit().putBoolean("dailyChart", !preferences.getBoolean("dailyChart", false)).apply();
+                            requireActivity().recreate();
+                            return;
+                        }
+                        String[] colors = {"Theme", "Red", "Blue", "Teal", "Amber", "Violet"};
+                        int[] values = {0, 0xffef5350, 0xff4285f4, 0xff009688, 0xffffb300, 0xffab47bc};
+                        new PracticeMenu(requireContext())
+                                .setItems(colors, (picker, index) -> {
+                                    String key = "chartColor." + (option - 2);
+                                    if (index == 0) preferences.edit().remove(key).apply();
+                                    else preferences.edit().putInt(key, values[index]).apply();
+                                    requireActivity().recreate();
+                                }).show();
+                    }).show();
+            return true;
+        });
 
         highlightStatTab(statsTabFavorite);
         fadeStatTab(statsTabOther);
@@ -632,6 +678,27 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
                 Stat.SCOPE_SESSION, 5));
 
         return statsList;
+    }
+
+    private void showDistribution() {
+        Statistics stats = StatisticsCache.getInstance().getStatistics();
+        if (stats == null) return;
+        int trim = com.aricneto.twistytimer.utils.Prefs.getInt(R.string.pk_stat_trim_size,
+                com.aricneto.twistytimer.utils.Prefs.getDefaultIntValue(R.integer.defaultTrimSize));
+        StringBuilder text = new StringBuilder();
+        for (boolean session : new boolean[]{true, false}) {
+            var distribution = stats.distribution(session);
+            text.append(session ? "Session" : "All-time").append("\nMedian   ")
+                    .append(convertTimeToString(tr(distribution.median()), PuzzleUtils.FORMAT_DEFAULT))
+                    .append("\nTrimmed average   ")
+                    .append(convertTimeToString(tr(distribution.trimmed(trim)), PuzzleUtils.FORMAT_DEFAULT))
+                    .append("\n\n");
+        }
+        text.append("Median is the middle successful time. Trimmed averages remove ")
+                .append(trim).append("% from each end, rounding up. DNFs rank last. ")
+                .append("Mean includes every successful solve. Daily points group solves by local date.");
+        new PracticeMenu(requireContext()).setTitle("Statistics")
+                .setMessage(text).setPositiveButton(android.R.string.ok, null).show();
     }
 
     private ArrayList<Stat> buildOtherStatList(Statistics stats) {

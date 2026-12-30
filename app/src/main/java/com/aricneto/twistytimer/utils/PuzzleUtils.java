@@ -309,7 +309,18 @@ public class PuzzleUtils {
      *
      * @return The solve with the penalty applied
      */
+    public static int penaltySeconds(int penalty) {
+        if (penalty == PENALTY_PLUSTWO) return 2;
+        // 2 is DNF and 10 is the hidden category sentinel.
+        return penalty >= 3 && penalty < PENALTY_HIDETIME ? 2 * (penalty - 1) : 0;
+    }
+
     public static Solve applyPenalty(Solve solve, int penalty) {
+        if (penaltySeconds(solve.getPenalty()) > 2 || penaltySeconds(penalty) > 2) {
+            solve.setTime(solve.getTime() + 1000 * (penaltySeconds(penalty) - penaltySeconds(solve.getPenalty())));
+            solve.setPenalty(penalty);
+            return solve;
+        }
         switch (penalty) {
             case PENALTY_DNF:
                 if (solve.getPenalty() == PENALTY_PLUSTWO)

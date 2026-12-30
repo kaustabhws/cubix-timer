@@ -83,7 +83,18 @@ public final class ThemeUtils {
      * @return The user's chosen preferred theme.
      */
     public static int getPreferredTheme() {
-        return getThemeStyleRes(Prefs.getString(R.string.pk_theme, "indigo"));
+        String mode = getAppearanceMode();
+        return getThemeStyleRes("palette".equals(mode) ? Prefs.getString(R.string.pk_theme, "indigo") : mode);
+    }
+
+    public static String getAppearanceMode() {
+        String mode = Prefs.getPrefs().getString("appearanceMode", "palette");
+        if ("system".equals(mode)) {
+            int night = com.aricneto.twistytimer.TwistyTimer.getAppContext()
+                    .getResources().getConfiguration().uiMode & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+            mode = night == android.content.res.Configuration.UI_MODE_NIGHT_YES ? "black" : "white";
+        }
+        return mode;
     }
 
     public static int getPreferredTextStyle() {

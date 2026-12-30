@@ -99,6 +99,10 @@ public class ChartStyle {
         mExtraColors[1] = fetchAttrColor(context, R.attr.colorChartExtra2);
         mExtraColors[2] = fetchAttrColor(context, R.attr.colorChartExtra3);
 
+        for (int i = 0; i < mExtraColors.length; i++) {
+            mExtraColors[i] = com.aricneto.twistytimer.utils.Prefs.getPrefs()
+                    .getInt("chartColor." + i, mExtraColors[i]);
+        }
         mAllTimesLabel  = context.getString(R.string.graph_legend_all_times);
         mBestTimesLabel = context.getString(R.string.graph_legend_best_times);
         mAvgLabelPrefix = context.getString(R.string.graph_legend_avg_prefix);

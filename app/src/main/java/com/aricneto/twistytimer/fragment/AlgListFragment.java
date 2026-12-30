@@ -135,7 +135,14 @@ public class AlgListFragment extends BaseFragment implements LoaderManager.Loade
 
         spinnerIcon.setVisibility(View.GONE);
         button1.setVisibility(View.GONE);
-        button2.setVisibility(View.GONE);
+        button2.setVisibility(View.VISIBLE);
+        button2.setContentDescription("Hide learned algorithms");
+        button2.setOnClickListener(v -> {
+            String key = "hideLearned." + currentSubset;
+            var prefs = com.aricneto.twistytimer.utils.Prefs.getPrefs();
+            prefs.edit().putBoolean(key, !prefs.getBoolean(key, false)).apply();
+            getLoaderManager().restartLoader(MainActivity.ALG_LIST_LOADER_ID, null, this);
+        });
         buttonSettings.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -187,6 +194,17 @@ public class AlgListFragment extends BaseFragment implements LoaderManager.Loade
 
     @Override
     public void onLoadFinished(Loader<Cursor> cursorLoader, Cursor cursor) {
+        if (cursor != null && com.aricneto.twistytimer.utils.Prefs.getPrefs()
+                .getBoolean("hideLearned." + currentSubset, false)) {
+            android.database.MatrixCursor filtered = new android.database.MatrixCursor(cursor.getColumnNames());
+            cursor.moveToPosition(-1);
+            while (cursor.moveToNext()) {
+                if (cursor.getInt(5) < 100) filtered.addRow(new Object[]{cursor.getLong(0),
+                        cursor.getString(1), cursor.getString(2), cursor.getString(3),
+                        cursor.getString(4), cursor.getInt(5)});
+            }
+            cursor = filtered;
+        }
         algCursorAdapter.swapCursor(cursor);
         recyclerView.getAdapter().notifyDataSetChanged();
     }

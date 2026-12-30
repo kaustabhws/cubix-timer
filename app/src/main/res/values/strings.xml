@@ -31,6 +31,13 @@
         <item>@string/no_penalty</item>
         <item>+2</item>
         <item>DNF</item>
+        <item>+4</item>
+        <item>+6</item>
+        <item>+8</item>
+        <item>+10</item>
+        <item>+12</item>
+        <item>+14</item>
+        <item>+16</item>
     </string-array>
 
     <string name="backCancelEnabledSummary">Pressing the back button during a solve will cancel it</string>
@@ -303,7 +310,7 @@
 
     <string name="translators">Translators</string>
     <string name="translators_content">Huge thanks to these people for providing translations for this app:%1$s</string>
-    <string name="translators_names" translatable="false">\n\n+ Adi00 [Hebrew]\n\n+ Álex Fdez. (afbarranco) [Spanish]\n\n+ Alexis (catmc8565) [Spanish]\n\n+ Andrii K (somemilk) [Russian]\n\n+ Angza2612 [Spanish]\n\n+ Ari Neto (aricneto) [Portuguese, Brazilian; French]\n\n+ ax333l [Polish]\n\n+ Balazs Krasznai (kbalazs0605) [Hungarian]\n\n+ Black Diamond (dragonforce666.zp) [Dutch]\n\n+ Carlo Flores (carloflores953) [Spanish]\n\n+ Cyborg Kritiker (xybergamer) [German]\n\n+ Daniel Medrano (BEKMW) [Spanish]\n\n+ Daniel Tinazzi (tinazzidaniel) [Italian]\n\n+ David Sapienza (dvd2000) [Italian; French]\n\n+ Dhafin Rayhan (bytecone) [Indonesian]\n\n+ Dirk Jonker (dajonker) [Dutch]\n\n+ Dominik Lewandowski (dominik05121999) [Polish]\n\n+ Dominik Vidaković (dvidakovic) [Croatian]\n\n+ Dranchuk (dranchuk.platon) [Russian]\n\n+ Eduardo Cartre (edcartre) [Spanish]\n\n+ Efraim Gridish (efraim421) [Hebrew]\n\n+ Elias Carlson (RayBerQ) [Swedish]\n\n+ EmeraldRod (quinnmykah) [Dutch]\n\n+ Erebox (erebox) [Italian]\n\n+ Filipe Correia (Chinchila01) [Portuguese, Brazilian]\n\n+ Fiona Hagen (FionaHagen) [German]\n\n+ freundTech [German]\n\n+ fuscaverde [Portuguese, Brazilian]\n\n+ generalpask [Swedish]\n\n+ Gil Zussman (gil.zussman) [Hebrew]\n\n+ Gorka Diez (gorkisope) [Spanish]\n\n+ Grisou2907 [French]\n\n+ haxord [Portuguese, Brazilian]\n\n+ Ivan Vynnyk (smilecuber) [Russian]\n\n+ IZTO [Ukrainian; Russian]\n\n+ Jiikuy [German]\n\n+ Joost (Joffysloffy) [Esperanto]\n\n+ juan diego de la rosa (jdidelarc) [Spanish]\n\n+ Judith L (laister.judith) [German]\n\n+ Julian Lohuis (Amdi1609) (lohuisjulian) [German]\n\n+ kkarol91 [Polish]\n\n+ KrzychXyz [Polish]\n\n+ Lautaro Natali (DimitriL33T) (lautinatali) [Spanish]\n\n+ Loewe [German]\n\n+ lucasalavapena [German; Spanish]\n\n+ Manuel Prieto de Anton (manuelprietodeanton) [Spanish]\n\n+ ManuelFranz [German]\n\n+ Marco Schöb (marcoschoeb) [German]\n\n+ Martin Zemaník (martin.zemanik37) [Slovak]\n\n+ Masno Fest (masnofest18) [Polish]\n\n+ mateusfiereck [Portuguese, Brazilian]\n\n+ Matteo Colombo (Dettam) [Italian]\n\n+ Mauro Nava Luevanos (mauronavaluevanos63) [Spanish]\n\n+ mergul [Polish]\n\n+ mewho1337 [Polish]\n\n+ miguel2al [Valencian; Spanish]\n\n+ Mihajlo Sremac (promybrocuber) [Serbian (Latin); Serbian (Cyrillic)]\n\n+ Moritz Hemmann (morhe) [German]\n\n+ MrT3chnik [German]\n\n+ Omer Erner (omererner) [Hebrew]\n\n+ Pedro Fracassi (pedrofracassi) [Portuguese, Brazilian]\n\n+ Pol Gonzalez Sierras (moler3) [Catalan]\n\n+ RastaBobby [French; Esperanto]\n\n+ Schaumschatten [Esperanto]\n\n+ Scott Starkey (yekrats) [Esperanto]\n\n+ Sergey Matvienko (spirit-q2) [Russian]\n\n+ Shadowjockey [German]\n\n+ simis gaming (simx.303) [Lithuanian]\n\n+ SimplyMozzo [Swedish]\n\n+ souldur [Indonesian]\n\n+ Stanley F. (wurfk3ks) [German]\n\n+ TacoTheDank (skytkrsfan3895) [Spanish]\n\n+ Taki Delfin (takidelfin) [Polish]\n\n+ Tany cube (tanycube) [Japanese]\n\n+ ThatBandi [Hungarian]\n\n+ Tim van Esch (t.vanesch) [Dutch]\n\n+ timsk [Esperanto]\n\n+ Tomás Figueroa (nakp) [Spanish]\n\n+ tsyw [Chinese Simplified]\n\n+ Utkarsh Sethi (utkarshsethi) [Hindi]\n\n+ Utku_Yilmaz [Turkish]\n\n+ Victor Glyrskov (vglyrskov) [Danish]\n\n+ wiktor_dylewski [Polish]\n\n+ Wujiankun (CodeCuber) [Chinese Simplified]\n\n+ XuLx [Chinese Simplified]\n\n+ YTCuber [German]\n\n+ zabbeldab [Dutch]\n\n+ 巫政樺 (16cuber.dream.nrone) [Chinese Traditional]\n\n+ 朱申杰 Jeremy (582575796) [Chinese Simplified]</string>
+    <string name="translators_names" translatable="false">\n\n+ Adi00 [Hebrew]\n\n+ Álex Fdez. (afbarranco) [Spanish]\n\n+ Alexis (catmc8565) [Spanish]\n\n+ Andrii K (somemilk) [Russian]\n\n+ Angza2612 [Spanish]\n\n+ Ari Neto (aricneto) [Portuguese, Brazilian; French]\n\n+ ax333l [Polish]\n\n+ Balazs Krasznai (kbalazs0605) [Hungarian]\n\n+ Black Diamond (dragonforce666.zp) [Dutch]\n\n+ Carlo Flores (carloflores953) [Spanish]\n\n+ Cyborg Kritiker (xybergamer) [German]\n\n+ Daniel Medrano (BEKMW) [Spanish]\n\n+ Daniel Tinazzi (tinazzidaniel) [Italian]\n\n+ David Sapienza (dvd2000) [Italian; French]\n\n+ Dhafin Rayhan (bytecone) [Indonesian]\n\n+ Dirk Jonker (dajonker) [Dutch]\n\n+ Dominik Lewandowski (dominik05121999) [Polish]\n\n+ Dominik Vidaković (dvidakovic) [Croatian]\n\n+ Dranchuk (dranchuk.platon) [Russian]\n\n+ Eduardo Cartre (edcartre) [Spanish]\n\n+ Efraim Gridish (efraim421) [Hebrew]\n\n+ Elias Carlson (RayBerQ) [Swedish]\n\n+ EmeraldRod (quinnmykah) [Dutch]\n\n+ Erebox (erebox) [Italian]\n\n+ Filipe Correia (Chinchila01) [Portuguese, Brazilian]\n\n+ Fiona Hagen (FionaHagen) [German]\n\n+ freundTech [German]\n\n+ fuscaverde [Portuguese, Brazilian]\n\n+ generalpask [Swedish]\n\n+ Gil Zussman (gil.zussman) [Hebrew]\n\n+ Gorka Diez (gorkisope) [Spanish]\n\n+ Grisou2907 [French]\n\n+ haxord [Portuguese, Brazilian]\n\n+ Ivan Vynnyk (smilecuber) [Russian]\n\n+ IZTO [Ukrainian; Russian]\n\n+ Jiikuy [German]\n\n+ Joost (Joffysloffy) [Esperanto]\n\n+ juan diego de la rosa (jdidelarc) [Spanish]\n\n+ Judith L (laister.judith) [German]\n\n+ Julian Lohuis (Amdi1609) (lohuisjulian) [German]\n\n+ kkarol91 [Polish]\n\n+ KrzychXyz [Polish]\n\n+ Lautaro Natali (DimitriL33T) (lautinatali) [Spanish]\n\n+ Loewe [German]\n\n+ lucasalavapena [German; Spanish]\n\n+ Manuel Prieto de Anton (manuelprietodeanton) [Spanish]\n\n+ ManuelFranz [German]\n\n+ Marco Schöb (marcoschoeb) [German]\n\n+ Martin Zemaník (martin.zemanik37) [Slovak]\n\n+ Masno Fest (masnofest18) [Polish]\n\n+ mateusfiereck [Portuguese, Brazilian]\n\n+ Matteo Colombo (Dettam) [Italian]\n\n+ Mauro Nava Luevanos (mauronavaluevanos63) [Spanish]\n\n+ mergul [Polish]\n\n+ mewho1337 [Polish]\n\n+ miguel2al [Valencian; Spanish]\n\n+ Mihajlo Sremac (promybrocuber) [Serbian (Latin); Serbian (Cyrillic)]\n\n+ Moritz Hemmann (morhe) [German]\n\n+ MrT3chnik [German]\n\n+ Omer Erner (omererner) [Hebrew]\n\n+ Pedro Fracassi (pedrofracassi) [Portuguese, Brazilian]\n\n+ Pol Gonzalez Sierras (moler3) [Catalan]\n\n+ RastaBobby [French; Esperanto]\n\n+ Schaumschatten [Esperanto]\n\n+ Scott Starkey (yekrats) [Esperanto]\n\n+ Sergey Matvienko (spirit-q2) [Russian]\n\n+ Shadowjockey [German]\n\n+ simis gaming (simx.303) [Lithuanian]\n\n+ SimplyMozzo [Swedish]\n\n+ souldur [Indonesian]\n\n+ Stanley F. (wurfk3ks) [German]\n\n+ TacoTheDank (skytkrsfan3895) [Spanish]\n\n+ Taki Delfin (takidelfin) [Polish]\n\n+ Tany cube (tanycube) [Japanese]\n\n+ ThatBandi [Hungarian]\n\n+ Tim van Esch (t.vanesch) [Dutch]\n\n+ timsk [Esperanto]\n\n+ Tomás Figueroa (nakp) [Spanish]\n\n+ tsyw [Chinese Simplified]\n\n+ Utkarsh Sethi (utkarshsethi) [Hindi]\n\n+ Utku_Yilmaz [Turkish]\n\n+ Victor Glyrskov (vglyrskov) [Danish]\n\n+ wiktor_dylewski [Polish]\n\n+ Wujiankun (CodeCuber) [Chinese Simplified]\n\n+ XuLx [Chinese Simplified]\n\n+ YTCuber [German]\n\n+ zabbeldab [Dutch]\n\n+ �-�政樺 (16cuber.dream.nrone) [Chinese Traditional]\n\n+ 朱申杰 Jeremy (582575796) [Chinese Simplified]</string>
 
     <string name="w_new_subtype">New</string>
 
@@ -470,4 +477,45 @@
     <string name="tooltip_trainer_categories">Choose training set</string>
     <string name="drawer_close_action">Close navigation</string>
     <string name="drawer_tools">Tools</string>
+    <string name="training_hold">%1$s on top - %2$s in front</string>
+    <string name="training_top">Top</string>
+    <string name="training_front">Front</string>
+    <string-array name="training_faces">
+        <item>White</item><item>Red</item><item>Green</item>
+        <item>Yellow</item><item>Orange</item><item>Blue</item>
+    </string-array>
+    <string name="move_selected">Move</string>
+    <string name="target_category">Destination category</string>
+    <string name="named_session">Named sessions</string>
+    <string name="replay_scramble">Replay scramble</string>
+    <string name="continuous_entry">Keep manual entry open after saving</string>
+    <string name="large_actions">Larger quick actions</string>
+    <string name="blind_practice">Blindfold practice without inspection</string>
+    <string name="split_count">Stages per solve</string>
+    <string name="tempo_bpm">Metronome (BPM, 0 disables)</string>
+    <string name="pause_hold">Show pause and resume during practice</string>
+    <string name="practice_settings">Practice settings</string>
+    <string name="scramble_queue">Scramble queue</string>
+    <string name="blind_333">3x3 blindfolded</string>
+    <string name="blind_444">4x4 blindfolded</string>
+    <string name="blind_555">5x5 blindfolded</string>
+    <string name="multi_blind">Multi-blind</string>
+    <string name="case_times">Case times</string>
+    <string name="practice_paused">Paused</string>
+    <string name="practice_pause">Pause</string>
+    <string name="practice_resume">Resume</string>
+    <string name="practice_manual">Custom puzzle</string>
+    <string name="practice_algorithms">Algorithm practice</string>
+    <string-array name="practice_modes">
+        <item>Selected theme</item><item>Light</item><item>Dark</item><item>System</item>
+    </string-array>
+    <string-array name="practice_mode_values" translatable="false">
+        <item>palette</item><item>white</item><item>black</item><item>system</item>
+    </string-array>
+    <string name="unarchive_empty">There are no archived solves in this category.</string>
+    <string name="unarchive_invalid_count">Enter a number from 1 to %1$d.</string>
+    <string name="multi_open">View %1$d scrambles</string>
+    <string name="multi_cube_label">Cube %1$d of %2$d</string>
+    <string name="multi_input">Enter groups of %1$d scrambles, one per line.</string>
+    <string name="scramble_retry">Could not generate a scramble. Tap refresh to retry.</string>
 </resources>

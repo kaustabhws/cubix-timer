@@ -115,7 +115,13 @@ public abstract class TrainerScrambler {
      * Generates a random trainer case from the selected cases
      */
     public static String generateTrainerCase(Context context, TrainerSubset subset, String category) {
+        return generateTrainerCase(context, subset, category, name -> {});
+    }
+
+    public static String generateTrainerCase(Context context, TrainerSubset subset, String category,
+            java.util.function.Consumer<String> onCase) {
         List<String> selectedItems = new ArrayList<>(fetchSelectedItems(subset, category));
+        onCase.accept("");
         String caseAlg = "";
         String scramble = "";
 
@@ -124,7 +130,9 @@ public abstract class TrainerScrambler {
         if (selectedItems.size() != 0) {
             try {
                 // Fetch a random setup algorithm and set it as the cube state
-                caseAlg = fetchCaseAlgorithm(context, subset.name(), selectedItems.get(random.nextInt(selectedItems.size())));
+                String name = selectedItems.get(random.nextInt(selectedItems.size()));
+                onCase.accept("Case: " + subset + " / " + name);
+                caseAlg = fetchCaseAlgorithm(context, subset.name(), name);
                 state = (CubePuzzle.CubeState) solved.applyAlgorithm(caseAlg);
 
                 // Solve the state
@@ -133,7 +141,7 @@ public abstract class TrainerScrambler {
                 e.printStackTrace();
             }
         } else {
-            scramble = context.getString(R.string.trainer_help_message);
+            return context.getString(R.string.trainer_help_message);
         }
 
         return PuzzleUtils.applyRotationForAlgorithm(scramble, Y_ROTATIONS[random.nextInt(4)]);

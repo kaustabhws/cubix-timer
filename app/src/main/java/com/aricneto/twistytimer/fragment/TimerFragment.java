@@ -1,6 +1,8 @@
 package com.aricneto.twistytimer.fragment;
 
 
+import com.aricneto.twistytimer.utils.PracticeMenu;
+
 import android.animation.Animator;
 import android.animation.AnimatorListenerAdapter;
 import android.animation.AnimatorSet;
@@ -70,6 +72,9 @@ import com.aricneto.twistytimer.utils.DefaultPrefs;
 import com.aricneto.twistytimer.utils.Prefs;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
 import com.aricneto.twistytimer.utils.ScrambleGenerator;
+import com.aricneto.twistytimer.puzzle.ScrambleQueue;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
+import com.aricneto.twistytimer.puzzle.PracticeAlgorithms;
 import com.aricneto.twistytimer.utils.TTIntent;
 import com.aricneto.twistytimer.utils.ThemeUtils;
 import com.skyfishjy.library.RippleBackground;
@@ -147,6 +152,11 @@ public class                                                                    
      * The last generated scramble, related to the current solve. When the timer is started,
      * the timer will generate a new scramble, but it will be saved in realScramble.
      */
+    private final com.aricneto.twistytimer.utils.PracticeRun practice = new com.aricneto.twistytimer.utils.PracticeRun();
+    private String upcomingCase = "";
+    private String solvingCase = "";
+    private String activeOrientation = "";
+    private String shownOrientation = "";
     private String currentScramble = "";
 
     /**
@@ -175,6 +185,10 @@ public class                                                                    
 
     // Checks if the chronometer is running. Has to be public so the main fragment can access it
     public boolean isRunning = false;
+
+    public boolean isBusy() {
+        return isRunning || countingDown || isReady;
+    }
 
     // Locks the chronometer so it doesn't start before a scramble sequence is generated
     boolean isLocked = true;
@@ -236,6 +250,7 @@ public class                                                                    
     RippleBackground rippleBackground;
 
     RelativeLayout rootLayout;
+    private androidx.appcompat.widget.AppCompatButton pauseButton;
     FrameLayout startTimerLayout;
 
     TextView congratsText;
@@ -353,7 +368,18 @@ public class                                                                    
                     break;
 
                 case ACTION_GENERATE_SCRAMBLE:
-                    generateNewScramble();
+                    if (isRunning || countingDown) break;
+                    String replay = com.aricneto.twistytimer.utils.TTIntent.getScramble(intent);
+                    if (replay != null && !currentPuzzle.equals(com.aricneto.twistytimer.utils.TTIntent.getPuzzleType(intent))) break;
+                    if (replay != null && !isRunning) {
+                        upcomingCase = "";
+                        scrambleGeneratorAsync.cancel(true);
+                        canShowHint = TYPE_333.equals(currentPuzzle) && replay.matches("[URFDLB2' ]+");
+                        setScramble(replay);
+                        hideButtons(true, true);
+                    } else {
+                        generateNewScramble();
+                    }
                     break;
             }
         }
@@ -408,7 +434,7 @@ public class                                                                    
                     broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED);
                     break;
                 case R.id.qa_plustwo:
-                    if (currentPenalty != PENALTY_PLUSTWO) {
+                    if (currentSolve.getPenalty() != PENALTY_PLUSTWO) {
                         currentSolve = PuzzleUtils.applyPenalty(currentSolve, PENALTY_PLUSTWO);
                         chronometer.setPenalty(PuzzleUtils.PENALTY_PLUSTWO);
                         dbHandler.updateSolve(currentSolve);
@@ -452,15 +478,30 @@ public class                                                                    
                     break;
                 case R.id.scramble_button_edit:
                     TimerDialog editScrambleDialog = ThemeUtils.roundDialog(mContext, new TimerDialog(getContext())
-                            .title(R.string.edit_scramble)
-                            .input("", "", (dialog1, input) -> {
+                            .title(R.string.scramble_queue)
+                            .input("One scramble per line", "", (dialog1, input) -> {
 
-                                setScramble(input.toString());
+                                String moves = input.toString().trim();
+                                if (moves.isEmpty()) return;
+                                int batchSize = PracticeEvents.count(currentPuzzleCategory);
+                                if (moves.split("\\s*\\n\\s*").length % batchSize != 0) {
+                                    Toast.makeText(mContext, getString(R.string.multi_input, batchSize),
+                                            Toast.LENGTH_SHORT).show();
+                                    return;
+                                }
+                                if (!PracticeEvents.isManual(currentPuzzleCategory)) {
+                                      for (String line : moves.split("\\s*\\n\\s*")) {
+                                          if (ScrambleQueue.validate(android.net.Uri.parse(ScrambleQueue.link(currentPuzzle, line))) == null) {
+                                              android.widget.Toast.makeText(mContext, "Invalid scramble: " + line, android.widget.Toast.LENGTH_SHORT).show();
+                                              return;
+                                          }
+                                      }
+                                  }
+                                scrambleGeneratorAsync.cancel(true);
+                                ScrambleQueue.replace(currentPuzzle, currentPuzzleCategory, moves);
+                                upcomingCase = "";
+                                setScramble(ScrambleQueue.take(currentPuzzle, currentPuzzleCategory));
 
-                                // The hint solver will crash if you give it invalid scrambles,
-                                // so we shouldn't calculate hints for custom scrambles.
-                                // TODO: We can use the scramble image generator (which has a scramble validity checker) to check a scramble before calling a hint
-                                canShowHint = false;
                                 hideButtons(true, true);
                             })
                             .inputType(InputType.TYPE_TEXT_FLAG_MULTI_LINE)
@@ -518,8 +559,13 @@ public class                                                                    
         }
 
         if (savedInstanceState != null) {
-            if (savedInstanceState.getString(PUZZLE) == getArguments().get(PUZZLE)) {
+            if (java.util.Objects.equals(currentPuzzle, savedInstanceState.getString(PUZZLE))
+                    && java.util.Objects.equals(currentPuzzleCategory, savedInstanceState.getString(PUZZLE_SUBTYPE))) {
                 realScramble = savedInstanceState.getString(SCRAMBLE);
+                upcomingCase = savedInstanceState.getString("upcomingCase", "");
+                solvingCase = savedInstanceState.getString("solvingCase", "");
+                activeOrientation = savedInstanceState.getString("activeOrientation", "");
+                shownOrientation = savedInstanceState.getString("shownOrientation", "");
             }
             //hasStoppedTimerOnce = savedInstanceState.getBoolean(HAS_STOPPED_TIMER_ONCE, false);
         }
@@ -527,8 +573,6 @@ public class                                                                    
         detailTextNamesArray = getResources().getStringArray(R.array.timer_detail_stats);
 
         scrambleGeneratorAsync = new GenerateScrambleSequence();
-
-        getNewOptimalCross();
 
         mFragManager = getFragmentManager();
 
@@ -562,6 +606,7 @@ public class                                                                    
         this.scrambleButtonHint = root.findViewById(R.id.scramble_button_hint);
         this.scrambleButtonReset = root.findViewById(R.id.scramble_button_reset);
         this.scrambleButtonEdit = root.findViewById(R.id.scramble_button_edit);
+        this.scrambleButtonEdit.setContentDescription(getString(R.string.scramble_queue));
         this.scrambleButtonManualEntry = root.findViewById(R.id.scramble_button_manual_entry);
         this.deleteButton = root.findViewById(R.id.qa_remove);
         this.dnfButton = root.findViewById(R.id.qa_dnf);
@@ -569,10 +614,38 @@ public class                                                                    
         this.commentButton = root.findViewById(R.id.qa_comment);
         this.undoButton = root.findViewById(R.id.qa_undo);
         this.quickActionButtons = root.findViewById(R.id.qa_layout);
+        if (Prefs.getPrefs().getBoolean("largeActions", false)) {
+            int target = Math.round(56 * getResources().getDisplayMetrics().density);
+            for (int i = 0; i < quickActionButtons.getChildCount(); i++) {
+                View action = quickActionButtons.getChildAt(i);
+                action.getLayoutParams().width = target;
+                action.getLayoutParams().height = target;
+            }
+        }
         this.rippleBackground = root.findViewById(R.id.rippleBackground);
         this.rootLayout = root.findViewById(R.id.root);
+        if (Prefs.getPrefs().getBoolean("practicePause", false)) {
+            pauseButton = new androidx.appcompat.widget.AppCompatButton(requireContext());
+            pauseButton.setVisibility(View.GONE);
+            pauseButton.setBackgroundResource(R.drawable.card_button_accent);
+            pauseButton.setText(R.string.practice_pause);
+            pauseButton.setOnClickListener(v -> {
+                if (!isRunning) return;
+                practice.toggle(chronometer);
+                pauseButton.setText(practice.isPaused() ? R.string.practice_resume : R.string.practice_pause);
+            });
+            RelativeLayout.LayoutParams position = new RelativeLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+            position.addRule(RelativeLayout.ALIGN_PARENT_BOTTOM);
+            position.addRule(RelativeLayout.CENTER_HORIZONTAL);
+            position.bottomMargin = (int) (62 * getResources().getDisplayMetrics().density);
+            rootLayout.addView(pauseButton, position);
+        }
         this.startTimerLayout = root.findViewById(R.id.startTimerLayout);
         this.congratsText = root.findViewById(R.id.congratsText);
+        var preferences = Prefs.getPrefs();
+        if (preferences.contains("timerBackground")) rootLayout.setBackgroundColor(preferences.getInt("timerBackground", 0));
+        if (preferences.contains("timerDigits")) chronometer.setTextColor(preferences.getInt("timerDigits", 0));
 
         return root;
     }
@@ -594,13 +667,54 @@ public class                                                                    
         deleteButton.setOnClickListener(buttonClickListener);
         dnfButton.setOnClickListener(buttonClickListener);
         plusTwoButton.setOnClickListener(buttonClickListener);
+        plusTwoButton.setOnLongClickListener(v -> {
+            if (currentSolve == null || isBusy()) return false;
+            ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
+                    .title(R.string.select_penalty)
+                    .singleChoice(R.array.array_penalties, currentSolve.getPenalty(), selected -> {
+                        PuzzleUtils.applyPenalty(currentSolve, selected);
+                        chronometer.showRecordedTime(currentSolve.getTime(), selected);
+                        TwistyTimer.getDBHandler().updateSolve(currentSolve);
+                        hideButtons(true, false);
+                        broadcast(CATEGORY_TIME_DATA_CHANGES, ACTION_TIMES_MODIFIED);
+                    }).negativeText(R.string.action_cancel));
+            return true;
+        });
         commentButton.setOnClickListener(buttonClickListener);
         undoButton.setOnClickListener(buttonClickListener);
         scrambleButtonReset.setOnClickListener(buttonClickListener);
         scrambleButtonEdit.setOnClickListener(buttonClickListener);
+        scrambleButtonReset.setOnLongClickListener(v -> {
+            if (!TIMER_MODE_TIMER.equals(currentTimerMode) || isBusy()) return false;
+            new PracticeMenu(requireContext()).setTitle(R.string.scramble_queue)
+                    .setItems(new String[]{"Enter queue", "Clear queue", "Share current scramble", "Personal best scramble"}, (dialog, which) -> {
+                        if (which == 3) {
+                            var db = TwistyTimer.getDBHandler().getReadableDatabase();
+                            try (var best = db.rawQuery("SELECT scramble FROM times WHERE type=? AND subtype=? "
+                                    + "AND penalty NOT IN (2,10) AND time>0 ORDER BY time ASC,date ASC LIMIT 1",
+                                    new String[]{currentPuzzle, currentPuzzleCategory})) {
+                                if (best.moveToFirst() && !best.isNull(0) && !best.getString(0).isEmpty()) {
+                                    BottomSheetDetailDialog detail = new BottomSheetDetailDialog();
+                                    detail.setDetailText(best.getString(0));
+                                    detail.setDetailTextSize(scrambleTextSize);
+                                    detail.show(getParentFragmentManager(), "best_scramble");
+                                } else android.widget.Toast.makeText(mContext, "No saved scramble", android.widget.Toast.LENGTH_SHORT).show();
+                            }
+                        }
+                        if (which == 0) scrambleButtonEdit.performClick();
+                        if (which == 1) ScrambleQueue.replace(currentPuzzle, currentPuzzleCategory, "");
+                        if (which == 2 && realScramble != null && PuzzleUtils.isSupportedPuzzle(currentPuzzle)) {
+                            Intent send = new Intent(Intent.ACTION_SEND).setType("text/plain");
+                            send.putExtra(Intent.EXTRA_TEXT, realScramble + "\n" + ScrambleQueue.link(currentPuzzle, realScramble));
+                            startActivity(Intent.createChooser(send, null));
+                        }
+                    }).show();
+            return true;
+        });
 
         // Preferences //
-        final boolean inspectionEnabled = Prefs.getBoolean(R.string.pk_inspection_enabled, false);
+        final boolean inspectionEnabled = Prefs.getBoolean(R.string.pk_inspection_enabled, false)
+                && !PracticeEvents.blindfolded(currentPuzzle, currentPuzzleCategory);
         final int inspectionTime = Prefs.getInt(R.string.pk_inspection_time, 15);
         final float timerTextSize = Prefs.getInt(R.string.pk_timer_text_size, 100) / 100f;
         float scrambleImageSize = Prefs.getInt(R.string.pk_scramble_image_size, 100) / 100f;
@@ -640,9 +754,14 @@ public class                                                                    
         bestSolveEnabled = Prefs.getBoolean(R.string.pk_show_best_time, true);
         worstSolveEnabled = Prefs.getBoolean(R.string.pk_show_worst_time, false);
 
-        scrambleEnabled = Prefs.getBoolean(R.string.pk_scramble_enabled, true);
-        scrambleImgEnabled = Prefs.getBoolean(R.string.pk_show_scramble_image, true);
-        showHintsEnabled = Prefs.getBoolean(R.string.pk_show_scramble_hints, true);
+        scrambleEnabled = Prefs.getBoolean(R.string.pk_scramble_enabled, true)
+                || TIMER_MODE_TRAINER.equals(currentTimerMode) || currentPuzzleCategory.startsWith("Practice / ")
+                || currentPuzzleCategory.startsWith("Custom / ") || PracticeEvents.count(currentPuzzleCategory) > 1;
+        scrambleImgEnabled = Prefs.getBoolean(R.string.pk_show_scramble_image, true)
+                && PracticeEvents.count(currentPuzzleCategory) == 1 && !PracticeEvents.isManual(currentPuzzleCategory)
+                && !PracticeEvents.blindfolded(currentPuzzle, currentPuzzleCategory);
+        showHintsEnabled = Prefs.getBoolean(R.string.pk_show_scramble_hints, true)
+                && !PracticeEvents.blindfolded(currentPuzzle, currentPuzzleCategory);
         showHintsXCrossEnabled = Prefs.getBoolean(R.string.pk_show_scramble_x_cross_hints, false);
 
         manualEntryEnabled = Prefs.getBoolean(R.string.pk_enable_manual_entry, false);
@@ -779,6 +898,9 @@ public class                                                                    
                     chronometer.setPenalty(PuzzleUtils.PENALTY_DNF);
                     // Inspection timed out before startChronometer could capture the scramble.
                     currentScramble = realScramble == null ? "" : realScramble;
+                    solvingCase = upcomingCase;
+                    activeOrientation = "";
+                    practice.clear();
                     stopChronometer();
                     addNewSolve();
                     if (scrambleEnabled || currentTimerMode.equals(TIMER_MODE_TRAINER)) {
@@ -913,6 +1035,7 @@ public class                                                                    
                     // Chronometer is timing a solve (running, not counting down inspection period).
                     // Stop the timer if it has been running for long enough (80 ms) for this not to
                     // be an accidental touch as the user lifted up the touch to start the timer.
+                    if (practice.isPaused() || practice.onTap(chronometer)) return true;
                     animationDone = false;
                     stopChronometer();
                     if (currentPenalty == PuzzleUtils.PENALTY_PLUSTWO) {
@@ -944,8 +1067,20 @@ public class                                                                    
     public void onResume() {
         if (DEBUG_ME) Log.d(TAG, "onResume()");
         super.onResume();
-        if (scrambleEnabled) {
-            if (realScramble == null) {
+        if (scrambleEnabled || TIMER_MODE_TRAINER.equals(currentTimerMode)) {
+            if (isRunning || countingDown) return;
+            if (TIMER_MODE_TRAINER.equals(currentTimerMode) && !upcomingCase.isEmpty() && !shownOrientation.isEmpty()) {
+                var hold = com.aricneto.twistytimer.puzzle.TrainingOrientation.read(Prefs.getPrefs());
+                if (!shownOrientation.equals("Hold: " + hold.top + hold.front)) realScramble = null;
+            }
+            String sharedKey = "sharedScramble." + currentPuzzle;
+            String incoming = Prefs.getPrefs().getString(sharedKey, null);
+            if (incoming != null && !isRunning && TIMER_MODE_TIMER.equals(currentTimerMode)) {
+                Prefs.getPrefs().edit().remove(sharedKey).apply();
+                scrambleGeneratorAsync.cancel(true);
+                upcomingCase = "";
+                setScramble(incoming);
+            } else if (realScramble == null) {
                 generateNewScramble();
             } else {
                 setScramble(realScramble);
@@ -1061,13 +1196,22 @@ public class                                                                    
         currentSolve = new Solve(
                 (int) chronometer.getElapsedTime(), // Includes any "+2" penalty. Is zero for "DNF".
                 currentPuzzle, currentPuzzleCategory,
-                System.currentTimeMillis(), currentScramble, currentPenalty, "", false);
+                System.currentTimeMillis(), currentScramble, currentPenalty,
+                android.text.TextUtils.join("\n", java.util.stream.Stream.of(solvingCase, activeOrientation,
+                        practice.summary(chronometer.getElapsedTime())).filter(s -> !s.isEmpty())
+                        .toArray(String[]::new)), false);
 
         if (currentPenalty != PENALTY_DNF) {
             declareRecordTimes(currentSolve);
         }
 
         currentSolve.setId(TwistyTimer.getDBHandler().addSolve(currentSolve));
+        if (currentPuzzleCategory.startsWith("Practice / ") && solvingCase.startsWith("Case: ")) {
+            android.widget.Toast.makeText(mContext, solvingCase.substring(6), android.widget.Toast.LENGTH_SHORT).show();
+        }
+        if (PracticeEvents.count(currentPuzzleCategory) > 1) {
+            PracticeEvents.recordResult(requireContext(), currentSolve);
+        }
         currentPenalty = NO_PENALTY;
     }
 
@@ -1120,6 +1264,13 @@ public class                                                                    
                 congratsText.setText(getString(R.string.personal_best_message,
                         PuzzleUtils.convertTimeToString(previousBestTime - newTime, PuzzleUtils.FORMAT_DEFAULT)));
                 congratsText.setVisibility(View.VISIBLE);
+                congratsText.setOnClickListener(v -> {
+                    BottomSheetDetailDialog pb = new BottomSheetDetailDialog();
+                    pb.setDetailText(solve.getScramble());
+                    pb.setCubeCount(PracticeEvents.count(solve.getSubtype()));
+                    pb.setDetailTextSize(scrambleTextSize);
+                    pb.show(getParentFragmentManager(), "pb_scramble");
+                });
 
                 new Handler().postDelayed(() -> {
                     if (rippleBackground != null)
@@ -1134,6 +1285,7 @@ public class                                                                    
             // If "previousWorstTime" is a DNF or UNKNOWN, it will be less than zero. Therefore,
             // make sure it is at least greater than zero before testing against the new time.
             if (previousWorstTime > 0 && newTime > previousWorstTime) {
+                congratsText.setOnClickListener(null);
                 congratsText.setText(getString(R.string.personal_worst_message,
                         PuzzleUtils.convertTimeToString(newTime - previousWorstTime, PuzzleUtils.FORMAT_DEFAULT)));
 
@@ -1278,7 +1430,7 @@ public class                                                                    
                     .translationY(0)
                     .setDuration(mAnimationDuration);
             scrambleBox.setEnabled(true);
-            if (scrambleImgEnabled) {
+            if (scrambleImgEnabled && (!TIMER_MODE_TRAINER.equals(currentTimerMode) || !upcomingCase.isEmpty())) {
                 scrambleImg.setEnabled(true);
                 showImage();
             }
@@ -1397,6 +1549,15 @@ public class                                                                    
     private void startChronometer() {
         chronometer.reset(); // Start from "0.00"; do not resume from the previous time.
         chronometer.start();
+        practice.start();
+        if (pauseButton != null) {
+            pauseButton.setText(R.string.practice_pause);
+            pauseButton.setVisibility(View.VISIBLE);
+            pauseButton.bringToFront();
+        }
+        solvingCase = upcomingCase;
+        activeOrientation = "";
+        if (TIMER_MODE_TRAINER.equals(currentTimerMode)) activeOrientation = shownOrientation;
         chronometer.setHighlighted(false); // Clear any start cue or hold-for-start highlight.
 
         // isRunning should be set before generateNewScramble so the loading spinner doesn't appear
@@ -1404,8 +1565,8 @@ public class                                                                    
         // the spinner to visible.
         isRunning = true;
 
-        if (scrambleEnabled) {
-            currentScramble = realScramble;
+        if (scrambleEnabled || TIMER_MODE_TRAINER.equals(currentTimerMode)) {
+            currentScramble = realScramble == null ? "" : realScramble;
             generateNewScramble();
         }
     }
@@ -1414,6 +1575,8 @@ public class                                                                    
      * Stops the chronometer
      */
     private void stopChronometer() {
+        practice.stop();
+        if (pauseButton != null) pauseButton.setVisibility(View.GONE);
         chronometer.stop();
         chronometer.setHighlighted(false);
         isRunning = false;
@@ -1440,7 +1603,12 @@ public class                                                                    
     public void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putString(SCRAMBLE, realScramble);
+        outState.putString("upcomingCase", upcomingCase);
+        outState.putString("solvingCase", solvingCase);
+        outState.putString("activeOrientation", activeOrientation);
+        outState.putString("shownOrientation", shownOrientation);
         outState.putString(PUZZLE, currentPuzzle);
+        outState.putString(PUZZLE_SUBTYPE, currentPuzzleCategory);
         outState.putBoolean(HAS_STOPPED_TIMER_ONCE, hasStoppedTimerOnce);
     }
 
@@ -1462,6 +1630,9 @@ public class                                                                    
 
     @Override
     public void onDestroyView() {
+        practice.stop();
+        pauseButton = null;
+        if (scrambleGeneratorAsync != null) scrambleGeneratorAsync.cancel(true);
         if (DEBUG_ME) Log.d(TAG, "onDestroyView()");
         super.onDestroyView();
         detailTextAvg = null;
@@ -1524,7 +1695,7 @@ public class                                                                    
     }
 
     private void getNewOptimalCross() {
-        if (showHintsEnabled) {
+        if (showHintsEnabled && canShowHint && optimalCross != null) {
             if (optimalCrossAsync != null)
                 optimalCrossAsync.cancel(true);
             optimalCrossAsync = new GetOptimalCross(realScramble,
@@ -1542,10 +1713,26 @@ public class                                                                    
     private void generateNewScramble() {
         if (scrambleEnabled && currentTimerMode.equals(TIMER_MODE_TIMER)) {
             scrambleGeneratorAsync.cancel(true);
+            upcomingCase = "";
+            String queued = ScrambleQueue.take(currentPuzzle, currentPuzzleCategory);
+            if (queued != null) {
+                setScramble(queued);
+                return;
+            }
+            if (currentPuzzleCategory.startsWith("Practice / ")) {
+                String[] training = PracticeAlgorithms.scramble(currentPuzzleCategory);
+                if (training != null) {
+                    upcomingCase = "Case: " + currentPuzzleCategory + " / " + training[0];
+                    setScramble(training[1]);
+                    return;
+                }
+            }
             scrambleGeneratorAsync = new GenerateScrambleSequence();
             scrambleGeneratorAsync.executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
         } else if (currentTimerMode.equals(TIMER_MODE_TRAINER)) {
-            setScramble(TrainerScrambler.generateTrainerCase(getContext(), currentSubset, currentPuzzleCategory));
+            upcomingCase = "";
+            setScramble(TrainerScrambler.generateTrainerCase(getContext(), currentSubset, currentPuzzleCategory,
+                    name -> upcomingCase = name));
             canShowHint = false;
             hideButtons(true, true);
         }
@@ -1586,6 +1773,10 @@ public class                                                                    
         protected String doInBackground(Void... voids) {
             String text = "";
             text += optimalCross.getTip(scramble);
+            if (Prefs.getPrefs().getBoolean("rouxBlock", false) && !isCancelled()) {
+                text += "\n\nRoux - left block (DL)\n"
+                        + com.aricneto.twistytimer.solver.BlockHint.solve(scramble);
+            }
             if (showHintsXCrossEnabled) {
                 text += "\n\n";
                 text += optimalXCross.getTip(scramble);
@@ -1611,11 +1802,14 @@ public class                                                                    
         @Override
         protected void onPreExecute() {
             Process.setThreadPriority(Process.THREAD_PRIORITY_MORE_FAVORABLE);
-            if (showHintsEnabled && currentPuzzle.equals(PuzzleUtils.TYPE_333) && scrambleEnabled && scrambleDialog != null) {
+            if (scrambleDialog != null) {
                 scrambleDialog.setHintVisibility(View.GONE);
-                scrambleDialog.dismiss();
+                scrambleDialog.dismissAllowingStateLoss();
+                scrambleDialog = null;
             }
             canShowHint = false;
+            realScramble = null;
+            scrambleBox.setClickable(false);
             scrambleText.setText(R.string.generating_scramble);
             scrambleText.setCompoundDrawablesWithIntrinsicBounds(0, 0, 0, 0);
             scrambleText.setClickable(false);
@@ -1635,11 +1829,20 @@ public class                                                                    
         @Override
         protected String doInBackground(String... params) {
             try {
-                return generator.getPuzzle().generateScramble();
+                if (PracticeEvents.isManual(currentPuzzleCategory)) return "";
+                StringBuilder sequence = new StringBuilder();
+                for (int i = 0; i < PracticeEvents.count(currentPuzzleCategory); i++) {
+                    if (isCancelled()) return "";
+                    if (i != 0) sequence.append("\n");
+                    sequence.append(PuzzleUtils.TYPE_FTO.equals(currentPuzzle)
+                            ? com.aricneto.twistytimer.puzzle.FtoScrambles.next()
+                            : generator.getPuzzle().generateScramble());
+                }
+                return sequence.toString();
             } catch (Exception e) {
                 Log.e(TAG, "Invalid puzzle for generator");
             }
-            return "An error has ocurred";
+            return null;
         }
 
         @Override
@@ -1649,6 +1852,14 @@ public class                                                                    
 
         @Override
         protected void onPostExecute(String scramble) {
+            if (this != scrambleGeneratorAsync || getView() == null) return;
+            if (scramble == null) {
+                scrambleText.setText(R.string.scramble_retry);
+                scrambleProgress.setVisibility(View.GONE);
+                progressSpinner.setVisibility(View.INVISIBLE);
+                scrambleButtonReset.setVisibility(View.VISIBLE);
+                return;
+            }
             setScramble(scramble);
         }
     }
@@ -1658,9 +1869,31 @@ public class                                                                    
      * Ex. scramble image, box, text, dialogs
      */
     private void setScramble(final String scramble) {
-        if (scrambleText == null) return;
+        if (scrambleText == null || scramble == null) return;
+        int cubes = PracticeEvents.count(currentPuzzleCategory);
+        if (cubes > 1 && scramble.split("\\n").length != cubes) {
+            generateNewScramble();
+            return;
+        }
         realScramble = scramble;
-        scrambleText.setText(scramble);
+        if (optimalCrossAsync != null) optimalCrossAsync.cancel(true);
+        scrambleText.setContentDescription(null);
+        if (TIMER_MODE_TRAINER.equals(currentTimerMode) && upcomingCase.isEmpty()) {
+            shownOrientation = "";
+            scrambleImg.setVisibility(View.INVISIBLE);
+        }
+        if (TIMER_MODE_TRAINER.equals(currentTimerMode) && !upcomingCase.isEmpty()) {
+            var orientation = com.aricneto.twistytimer.puzzle.TrainingOrientation.read(Prefs.getPrefs());
+            shownOrientation = "Hold: " + orientation.top + orientation.front;
+            String[] names = getResources().getStringArray(R.array.training_faces);
+            String faces = com.aricneto.twistytimer.puzzle.TrainingOrientation.FACES;
+            scrambleText.setText(getString(R.string.training_hold, names[faces.indexOf(orientation.top)],
+                    names[faces.indexOf(orientation.front)]) + "\n" + scramble);
+        } else {
+            scrambleText.setText(cubes > 1 ? getString(R.string.multi_open, cubes)
+                    : currentPuzzleCategory.startsWith("Custom / ") && scramble.isEmpty()
+                    ? getString(R.string.edit_scramble) : scramble);
+        }
         View currentView = getView();
         scrambleText.post(() -> {
             if (getView() != currentView || chronometer == null) return;
@@ -1684,7 +1917,10 @@ public class                                                                    
                                                 chronometer.getBottom());
                 Rect congratsRect = new Rect(congratsText.getLeft(), congratsText.getTop(), congratsText.getRight(), congratsText.getBottom());
 
-                if ((Rect.intersects(scrambleRect, chronometerRect)) ||
+                if (cubes > 1) {
+                    scrambleBox.setOnClickListener(scrambleDetailClickListener);
+                    scrambleBox.setFocusable(true);
+                } else if ((Rect.intersects(scrambleRect, chronometerRect)) ||
                     (congratsText.getVisibility() == View.VISIBLE && Rect.intersects(chronometerRect, congratsRect))) {
                     scrambleText.setText("[ " + getString(R.string.scramble_text_tap_hint) + " ]");
                     scrambleBox.setClickable(true);
@@ -1698,22 +1934,24 @@ public class                                                                    
             });
         });
 
-        if (showHintsEnabled && currentPuzzle.equals(PuzzleUtils.TYPE_333))
-            scrambleButtonHint.setVisibility(View.VISIBLE);
+        boolean safeHints = showHintsEnabled && currentPuzzle.equals(TYPE_333) && optimalCross != null
+                && scramble.length() <= 300
+                && scramble.matches("(?:[URFDLB][2']? +)*[URFDLB][2']?");
+        scrambleButtonHint.setVisibility(safeHints ? View.VISIBLE : View.GONE);
         if (manualEntryEnabled)
             scrambleButtonManualEntry.setVisibility(View.VISIBLE);
         scrambleProgress.setVisibility(View.GONE);
         scrambleButtonEdit.setVisibility(View.VISIBLE);
         scrambleButtonReset.setVisibility(View.VISIBLE);
 
-        if (scrambleImgEnabled)
+        if (scrambleImgEnabled && !scramble.isEmpty() &&
+                (!TIMER_MODE_TRAINER.equals(currentTimerMode) || !upcomingCase.isEmpty()))
             generateScrambleImage();
         else
             progressSpinner.setVisibility(View.INVISIBLE);
-        isLocked = false;
+        isLocked = TIMER_MODE_TRAINER.equals(currentTimerMode) && upcomingCase.isEmpty();
 
-        if (showHintsEnabled)
-            canShowHint = true;
+        canShowHint = safeHints;
 
         // Broadcast the new scramble
         new BroadcastBuilder(CATEGORY_UI_INTERACTIONS, ACTION_SCRAMBLE_MODIFIED)
@@ -1724,32 +1962,43 @@ public class                                                                    
     private View.OnClickListener scrambleDetailClickListener = new View.OnClickListener() {
         @Override
         public void onClick(View v) {
+            if (realScramble == null || mFragManager == null || mFragManager.isStateSaved()
+                    || mFragManager.findFragmentByTag("fragment_dialog_scramble_detail") != null) return;
             scrambleDialog = new BottomSheetDetailDialog();
             scrambleDialog.setDetailText(realScramble);
+            scrambleDialog.setCubeCount(PracticeEvents.count(currentPuzzleCategory));
+            if (!upcomingCase.isEmpty() && currentTimerMode.equals(TIMER_MODE_TIMER)) {
+                scrambleDialog.setDetailText(upcomingCase + "\n" + realScramble);
+            }
+            if (TIMER_MODE_TRAINER.equals(currentTimerMode) && !shownOrientation.isEmpty())
+                scrambleDialog.setDetailText(shownOrientation + "\n" + realScramble);
             scrambleDialog.setDetailTextSize(scrambleTextSize);
             if (canShowHint && showHintsEnabled && currentPuzzle.equals(TYPE_333)) {
                 getNewOptimalCross();
                 scrambleDialog.hasHints(true);
             }
-            if (mFragManager != null)
-                scrambleDialog.show(mFragManager, "fragment_dialog_scramble_detail");
+            scrambleDialog.showNow(mFragManager, "fragment_dialog_scramble_detail");
         }
     };
 
     private class GenerateScrambleImage extends AsyncTask<Void, Void, Drawable> {
+        private final String requested = realScramble;
+        private final View sourceView = getView();
 
         @Override
         protected Drawable doInBackground(Void... voids) {
             return generator.generateImageFromScramble(
                     PreferenceManager.getDefaultSharedPreferences(TwistyTimer.getAppContext()),
-                    realScramble);
+                    requested);
         }
 
         @Override
         protected void onPostExecute(Drawable drawable) {
             super.onPostExecute(drawable);
+            if (sourceView == null || sourceView != getView()
+                    || !java.util.Objects.equals(requested, realScramble)) return;
             if (! isRunning) {
-                if (scrambleImg != null)
+                if (scrambleImg != null && drawable != null)
                     showImage();
             }
             if (progressSpinner != null)

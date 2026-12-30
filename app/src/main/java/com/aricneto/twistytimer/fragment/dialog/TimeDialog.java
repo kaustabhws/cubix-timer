@@ -75,10 +75,22 @@ public class TimeDialog extends DialogFragment {
                         @Override
                         public boolean onMenuItemClick(MenuItem item) {
                             switch (item.getItemId()) {
+                                case R.id.replay_scramble:
+                                    if (solve.getScramble() != null && !solve.getScramble().trim().isEmpty()) {
+                                        new com.aricneto.twistytimer.utils.TTIntent.BroadcastBuilder(
+                                                com.aricneto.twistytimer.utils.TTIntent.CATEGORY_UI_INTERACTIONS,
+                                                com.aricneto.twistytimer.utils.TTIntent.ACTION_GENERATE_SCRAMBLE)
+                                                .puzzle(solve.getPuzzle(), solve.getSubtype())
+                                                .scramble(solve.getScramble()).broadcast();
+                                        dismiss();
+                                    }
+                                    return true;
                                 case R.id.share:
                                     Intent shareIntent = new Intent();
                                     shareIntent.setAction(Intent.ACTION_SEND);
-                                    shareIntent.putExtra(Intent.EXTRA_TEXT, PuzzleUtils.convertTimeToString(solve.getTime(), PuzzleUtils.FORMAT_DEFAULT) + "s.\n" + solve.getComment() + "\n" + solve.getScramble());
+                                    shareIntent.putExtra(Intent.EXTRA_TEXT, PuzzleUtils.convertTimeToString(solve.getTime(), PuzzleUtils.FORMAT_DEFAULT) + "s.\n" + solve.getComment() + "\n" + solve.getScramble()
+                                            + (PuzzleUtils.isSupportedPuzzle(solve.getPuzzle()) && !android.text.TextUtils.isEmpty(solve.getScramble())
+                                            ? "\n" + com.aricneto.twistytimer.puzzle.ScrambleQueue.link(solve.getPuzzle(), solve.getScramble()) : ""));
                                     shareIntent.setType("text/plain");
                                     getContext().startActivity(shareIntent);
                                     break;
@@ -111,6 +123,9 @@ public class TimeDialog extends DialogFragment {
                             .title(R.string.select_penalty)
                             .singleChoice(R.array.array_penalties, solve.getPenalty(), which -> {
                                 switch (which) {
+                                    default:
+                                        solve = PuzzleUtils.applyPenalty(solve, which);
+                                        break;
                                     case 0: // No penalty
                                         solve = PuzzleUtils.applyPenalty(solve, PuzzleUtils.NO_PENALTY);
                                         break;
@@ -173,6 +188,22 @@ public class TimeDialog extends DialogFragment {
         this.penaltyText = dialogView.findViewById(R.id.puzzlePenaltyText);
         this.dateText = dialogView.findViewById(R.id.dateText);
         this.scrambleText = dialogView.findViewById(R.id.scrambleText);
+        scrambleText.setOnLongClickListener(view -> {
+            if (solve == null || !PuzzleUtils.TYPE_333.equals(solve.getPuzzle()) || solve.getScramble() == null
+                    || solve.getScramble().length() > 300
+                    || !solve.getScramble().matches("(?:[URFDLB][2']? +)*[URFDLB][2']?")) return false;
+            final String saved = solve.getScramble();
+            final Context context = requireContext();
+            android.os.AsyncTask.THREAD_POOL_EXECUTOR.execute(() -> {
+                String result = new com.aricneto.twistytimer.solver.RubiksCubeOptimalCross(
+                        context.getString(R.string.optimal_cross)).getTip(saved);
+                view.post(() -> {
+                    if (isAdded()) ThemeUtils.roundAndShowDialog(context, new TimerDialog(context)
+                            .title(R.string.optimal_cross).content(result).positiveText(android.R.string.ok));
+                });
+            });
+            return true;
+        });
         this.editButton = dialogView.findViewById(R.id.editButton);
         this.commentButton = dialogView.findViewById(R.id.commentButton);
         this.commentText = dialogView.findViewById(R.id.commentText);
@@ -195,12 +226,26 @@ public class TimeDialog extends DialogFragment {
             timeText.setText(Html.fromHtml(PuzzleUtils.convertTimeToString(solve.getTime(), PuzzleUtils.FORMAT_SMALL_MILLI)));
             dateText.setText(new DateTime(solve.getDate()).toString("d MMM y'\n'H':'mm"));
 
-            scrambleText.setText(solve.getScramble());
+            int cubes = com.aricneto.twistytimer.puzzle.PracticeEvents.count(solve.getSubtype());
+            boolean multi = cubes > 1 && !android.text.TextUtils.isEmpty(solve.getScramble());
+            if (multi) {
+                scrambleText.setText(getString(R.string.multi_open, solve.getScramble().split("\\n").length));
+                scrambleText.setOnClickListener(v -> {
+                    BottomSheetDetailDialog sheet = BottomSheetDetailDialog.newInstance();
+                    sheet.setDetailText(solve.getScramble());
+                    sheet.setCubeCount(cubes);
+                    sheet.show(getChildFragmentManager(), "saved_cubes");
+                });
+                scrambleImage.setVisibility(View.GONE);
+            } else {
+                scrambleText.setText(solve.getScramble());
+                scrambleText.setOnClickListener(clickListener);
+            }
 
             if (solve.getPenalty() == PuzzleUtils.PENALTY_DNF)
                 penaltyText.setText("DNF");
-            else if (solve.getPenalty() == PuzzleUtils.PENALTY_PLUSTWO)
-                penaltyText.setText("+2");
+            else if (PuzzleUtils.penaltySeconds(solve.getPenalty()) > 0)
+                penaltyText.setText("+" + PuzzleUtils.penaltySeconds(solve.getPenalty()));
             else
                 penaltyText.setVisibility(View.GONE);
 
@@ -211,12 +256,10 @@ public class TimeDialog extends DialogFragment {
                 }
             }
 
-            if (solve.getScramble() != null) {
-                if (solve.getScramble().equals(""))
-                    scrambleText.setVisibility(View.GONE);
+            if (android.text.TextUtils.isEmpty(solve.getScramble())) {
+                scrambleText.setVisibility(View.GONE);
             }
 
-            scrambleText.setOnClickListener(clickListener);
             overflowButton.setOnClickListener(clickListener);
             editButton.setOnClickListener(clickListener);
             commentButton.setOnClickListener(clickListener);
@@ -229,7 +272,12 @@ public class TimeDialog extends DialogFragment {
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
-        new GenerateScrambleImage().execute();
+        if (solve == null) {
+            dismiss();
+        } else if (com.aricneto.twistytimer.puzzle.PracticeEvents.count(solve.getSubtype()) == 1
+                && !android.text.TextUtils.isEmpty(solve.getScramble())) {
+            new GenerateScrambleImage().execute();
+        }
     }
 
     public void setDialogListener(DialogListener listener) {

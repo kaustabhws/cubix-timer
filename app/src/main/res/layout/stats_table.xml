@@ -25,7 +25,6 @@
             android:layout_height="match_parent"
             android:layout_weight="1"
             android:layout_margin="4dp"
-            android:background="@drawable/outline_background_card_button"
             android:text="@string/graph_stats_tab_title_improvement"
             android:textColor="?graph_stats_card_text_color" />
 

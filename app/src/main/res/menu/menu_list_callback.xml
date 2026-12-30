@@ -2,6 +2,8 @@
 <menu xmlns:android="http://schemas.android.com/apk/res/android"
       xmlns:app="http://schemas.android.com/apk/res-auto">
 
+    <item android:id="@+id/move_selected" android:title="@string/move_selected"
+        app:showAsAction="always" />
     <item
         android:id="@+id/delete"
         android:icon="@drawable/ic_outline_delete_sweep_24px"

@@ -20,7 +20,6 @@ import static com.aricneto.twistytimer.utils.PuzzleUtils.FORMAT_NO_MILLI;
 import static com.aricneto.twistytimer.utils.PuzzleUtils.FORMAT_SMALL_MILLI;
 import static com.aricneto.twistytimer.utils.PuzzleUtils.NO_PENALTY;
 import static com.aricneto.twistytimer.utils.PuzzleUtils.PENALTY_DNF;
-import static com.aricneto.twistytimer.utils.PuzzleUtils.PENALTY_PLUSTWO;
 import static com.aricneto.twistytimer.utils.PuzzleUtils.convertTimeToString;
 
 /**
@@ -32,11 +31,6 @@ import static com.aricneto.twistytimer.utils.PuzzleUtils.convertTimeToString;
 public class ChronometerMilli extends AppCompatTextView {
     @SuppressWarnings("unused")
     private static final String TAG = "Chronometer";
-
-    /**
-     * The penalty time in milliseconds for a standard "+2" penalty.
-     */
-    private static final long TWO_SECOND_PENALTY_MS = 2_000L;
 
     /**
      * The number of milliseconds between updates to the displayed of a low-resolution elapsed time.
@@ -119,7 +113,8 @@ public class ChronometerMilli extends AppCompatTextView {
         // Save the current (normal) text color, as it may be overwritten with the highlight color.
         // The highlight color is available from "getHighlightColor", as that is never changed.
         // The implementation assumes that different colors for different states will not be used.
-        mNormalColor = getCurrentTextColor();
+        mNormalColor = com.aricneto.twistytimer.utils.Prefs.getPrefs()
+                .getInt("timerDigits", getCurrentTextColor());
 
         mShowHiRes = Prefs.getBoolean(R.string.pk_show_hi_res_timer, true);
         hideTimeEnabled = Prefs.getBoolean(R.string.pk_hide_time_while_running, false);
@@ -165,16 +160,8 @@ public class ChronometerMilli extends AppCompatTextView {
      *     the penalty is a "DNF".
      */
     public long getElapsedTime() {
-        switch (mPenalty) {
-            case PENALTY_DNF:
-                return 0L;
-
-            case PENALTY_PLUSTWO:
-                return getElapsedTimeExcludingPenalties() + TWO_SECOND_PENALTY_MS;
-
-            default:
-                return getElapsedTimeExcludingPenalties();
-        }
+        if (mPenalty == PENALTY_DNF) return 0;
+        return getElapsedTimeExcludingPenalties() + 1000L * PuzzleUtils.penaltySeconds(mPenalty);
     }
 
     /**
@@ -334,40 +321,20 @@ public class ChronometerMilli extends AppCompatTextView {
         updateText();
     }
 
-    /** Restore an edited result. Stored times already include any two-second penalty. */
+    /** Restore an edited result. Stored times include their total time penalty. */
     public void showRecordedTime(int time, int penalty) {
         if (mIsStarted || mIsHoldingForStart) return;
         mStartedAt = 0L;
-        mStoppedAt = Math.max(0L, time - (penalty == PENALTY_PLUSTWO ? TWO_SECOND_PENALTY_MS : 0L));
+        mStoppedAt = Math.max(0L, time - 1000L * PuzzleUtils.penaltySeconds(penalty));
         setPenalty(penalty);
     }
 
-    /**
-     * Sets a penalty to be applied to the currently recorded elapsed time. If a 2-second penalty
-     * is applied, a "+" is appended to the display of the elapsed time to indicate that a penalty
-     * time has been added and {@link #getElapsedTime()} will include the extra penalty. If a
-     * did-not-finish penalty is set, "DNF" is displayed. Any previously set penalty is replaced
-     * by the new penalty. The {@code NO_PENALTY} value can also be set to remove a 2-second or
-     * DNF penalty and restore the elapsed time.
-     *
-     * @param penalty
-     *     The code for the penalty to be applied. Use only {@link PuzzleUtils#NO_PENALTY},
-     *     {@link PuzzleUtils#PENALTY_PLUSTWO} or {@link PuzzleUtils#PENALTY_DNF}.
-     *
-     * @throws IllegalArgumentException
-     *     If the penalty code is not one of those supported by this method.
-     */
+    /** Replace the current penalty with a time adjustment, DNF, or no penalty. */
     public void setPenalty(int penalty) {
-        switch (penalty) {
-            case NO_PENALTY:
-            case PENALTY_PLUSTWO:
-            case PENALTY_DNF:
-                mPenalty = penalty;
-                break;
-
-            default:
-                throw new IllegalArgumentException("Penalty code is not allowed.");
+        if (penalty != NO_PENALTY && penalty != PENALTY_DNF && PuzzleUtils.penaltySeconds(penalty) == 0) {
+            throw new IllegalArgumentException("Penalty code is not allowed.");
         }
+        mPenalty = penalty;
 
         // Show the new time with the included penalty and the "+" penalty indicator, if needed.
         updateText();
@@ -421,9 +388,9 @@ public class ChronometerMilli extends AppCompatTextView {
                 timeText = convertTimeToString(elapsedMS, isHiRes ? FORMAT_SMALL_MILLI : FORMAT_NO_MILLI);
             else
                 timeText = "0<small>.00</small>";
-            // If a "+2" penalty has been applied and the chronometer is not started or holding,
+            // If a time penalty has been applied and the chronometer is not started or holding,
             // append a small "+" to the time text to declare that a penalty has been added.
-            if (!mIsStarted && !mIsHoldingForStart && mPenalty == PENALTY_PLUSTWO) {
+            if (!mIsStarted && !mIsHoldingForStart && PuzzleUtils.penaltySeconds(mPenalty) > 0) {
                 timeText += " <small>+</small>";
             }
         }

@@ -180,11 +180,47 @@ public class MainActivity extends TimerActivity
     }
 
     @Override
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        if (!isTimerActiveForLink() && handleScrambleLink(intent)) {
+            setIntent(new Intent(this, MainActivity.class));
+            getSupportFragmentManager().beginTransaction()
+                    .replace(R.id.main_activity_container, TimerFragmentMain.newInstance(
+                            PuzzleUtils.TYPE_333, "Normal", TimerFragment.TIMER_MODE_TIMER,
+                            TrainerScrambler.TrainerSubset.OLL), "fragment_main").commit();
+        }
+    }
+
+    private int activeTheme;
+
+    private boolean isTimerActiveForLink() {
+        var main = getSupportFragmentManager().findFragmentByTag("fragment_main");
+        if (main != null) {
+            for (var fragment : main.getChildFragmentManager().getFragments())
+                if (fragment instanceof TimerFragment timer && timer.isBusy()) return true;
+        }
+        return false;
+    }
+
+    private boolean handleScrambleLink(Intent intent) {
+        if (!Intent.ACTION_VIEW.equals(intent.getAction())) return false;
+        var uri = intent.getData();
+        String moves = com.aricneto.twistytimer.puzzle.ScrambleQueue.validate(uri);
+        if (moves == null) return false;
+        String type = uri.getLastPathSegment();
+        Prefs.edit().putString(R.string.pk_last_used_puzzle, type).apply();
+        Prefs.getPrefs().edit().putString("sharedScramble." + type, moves).apply();
+        intent.setData(null);
+        return true;
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         if (DEBUG_ME) Log.d(TAG, "updateLocale(savedInstanceState="
                 + savedInstanceState + "): " + this);
 
-        int selectedTheme = ThemeUtils.getPreferredTheme();
+        activeTheme = ThemeUtils.getPreferredTheme();
+        int selectedTheme = activeTheme;
         setTheme(selectedTheme);
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             // Android draws the next cold-start window before it can read our preferences.
@@ -215,6 +251,7 @@ public class MainActivity extends TimerActivity
         fragmentManager = getSupportFragmentManager();
 
         if (savedInstanceState == null) {
+            handleScrambleLink(getIntent());
             fragmentManager
                 .beginTransaction()
                 .replace(R.id.main_activity_container, TimerFragmentMain.newInstance(PuzzleUtils.TYPE_333, "Normal", TimerFragment.TIMER_MODE_TIMER, TrainerScrambler.TrainerSubset.OLL), "fragment_main")
@@ -230,6 +267,10 @@ public class MainActivity extends TimerActivity
     protected void onResume() {
         if (DEBUG_ME) Log.d(TAG, "onResume(): " + this);
         super.onResume();
+        if (activeTheme != ThemeUtils.getPreferredTheme() && !isTimerActiveForLink()) {
+            recreate();
+            return;
+        }
     }
 
     @Override

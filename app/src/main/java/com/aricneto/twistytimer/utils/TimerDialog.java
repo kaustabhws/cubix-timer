@@ -28,6 +28,7 @@ public final class TimerDialog extends AlertDialog {
     }
 
     private EditText input;
+    private Integer pendingInputType;
     private View custom;
     private ProgressBar progress;
     private int minLength;
@@ -144,6 +145,7 @@ public final class TimerDialog extends AlertDialog {
 
     public TimerDialog input(String hint, String initial, boolean allowEmpty, InputCallback callback) {
         input = new AppCompatEditText(getContext());
+        if (pendingInputType != null) input.setInputType(pendingInputType);
         input.setHint(hint);
         input.setText(initial);
         input.setSelection(input.length());
@@ -162,8 +164,9 @@ public final class TimerDialog extends AlertDialog {
     }
 
     public TimerDialog inputType(int type) {
-        input.setInputType((type & android.text.InputType.TYPE_MASK_CLASS) == 0
-                ? type | android.text.InputType.TYPE_CLASS_TEXT : type);
+        pendingInputType = (type & android.text.InputType.TYPE_MASK_CLASS) == 0
+                ? type | android.text.InputType.TYPE_CLASS_TEXT : type;
+        if (input != null) input.setInputType(pendingInputType);
         return this;
     }
 

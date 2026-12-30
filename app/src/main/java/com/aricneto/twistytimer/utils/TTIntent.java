@@ -164,6 +164,7 @@ public final class TTIntent {
      * The user has chosen the action to delete all of the selected times. The receiver should
      * perform that operation and broadcast {@link #ACTION_TIMES_MODIFIED}.
      */
+    public static final String ACTION_MOVE_SELECTED = ACTION_PREFIX + "MOVE_SELECTED";
     public static final String ACTION_DELETE_SELECTED_TIMES
             = ACTION_PREFIX + "DELETE_SELECTED_TIMES";
 
@@ -253,6 +254,7 @@ public final class TTIntent {
         put(CATEGORY_UI_INTERACTIONS, new String[] {
                 ACTION_TIME_SELECTED,
                 ACTION_TIME_UNSELECTED,
+                ACTION_MOVE_SELECTED,
                 ACTION_DELETE_SELECTED_TIMES,
                 ACTION_SELECTION_MODE_ON,
                 ACTION_SELECTION_MODE_OFF,

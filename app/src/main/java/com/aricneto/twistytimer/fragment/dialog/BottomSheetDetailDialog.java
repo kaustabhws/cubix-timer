@@ -30,7 +30,20 @@ public class BottomSheetDetailDialog extends SynchronizedRecessedSheet {
 
     private String detailText;
     private String hintText;
-    private float detailTextSize;
+    private float detailTextSize = 1f;
+    private int cubeCount = 1;
+
+    public void setCubeCount(int count) {
+        cubeCount = count;
+    }
+
+    @Override
+    public void onSaveInstanceState(@NonNull Bundle state) {
+        super.onSaveInstanceState(state);
+        state.putString("detail", detailText);
+        state.putFloat("textScale", detailTextSize);
+        state.putInt("cubeCount", cubeCount);
+    }
 
     public static BottomSheetDetailDialog newInstance() {
         return new BottomSheetDetailDialog();
@@ -53,7 +66,28 @@ public class BottomSheetDetailDialog extends SynchronizedRecessedSheet {
     public void onViewCreated(@NonNull View view, @Nullable Bundle savedInstanceState) {
         super.onViewCreated(view, savedInstanceState);
 
-        detailTextView.setText(detailText);
+        if (savedInstanceState != null) {
+            detailText = savedInstanceState.getString("detail", detailText);
+            detailTextSize = savedInstanceState.getFloat("textScale", detailTextSize);
+            cubeCount = savedInstanceState.getInt("cubeCount", cubeCount);
+        }
+        if (cubeCount > 1 && detailText != null) {
+            android.widget.LinearLayout rows = view.findViewById(R.id.multi_scrambles);
+            rows.setVisibility(View.VISIBLE);
+            detailTextView.setVisibility(View.GONE);
+            String[] moves = detailText.split("\\n");
+            for (int i = 0; i < moves.length; i++) {
+                View row = getLayoutInflater().inflate(R.layout.item_multi_scramble, rows, false);
+                TextView label = row.findViewById(R.id.cube_number);
+                label.setText(getString(R.string.multi_cube_label, i + 1, moves.length));
+                TextView algorithm = row.findViewById(R.id.cube_moves);
+                algorithm.setText(moves[i].trim());
+                algorithm.setTextSize(TypedValue.COMPLEX_UNIT_PX, algorithm.getTextSize() * detailTextSize);
+                rows.addView(row);
+            }
+        } else {
+            detailTextView.setText(detailText);
+        }
         detailTextView.setTextSize(TypedValue.COMPLEX_UNIT_PX, detailTextView.getTextSize() * detailTextSize);
 
         if (!hasHints) {

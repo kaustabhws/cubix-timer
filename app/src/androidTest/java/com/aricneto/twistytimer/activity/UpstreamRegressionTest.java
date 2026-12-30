@@ -81,6 +81,198 @@ public class UpstreamRegressionTest {
     }
 
     @Test
+    public void chartOptionsRequireSingleFingerHold() {
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(activity ->
+                    ((ViewPager) activity.findViewById(R.id.pager)).setCurrentItem(2, false));
+            waitUi();
+            screen.onActivity(activity -> {
+                View chart = activity.findViewById(R.id.linechart);
+                long now = SystemClock.uptimeMillis();
+                chartTouch(chart, now, MotionEvent.ACTION_DOWN, 1);
+                chartTouch(chart, now, MotionEvent.ACTION_POINTER_DOWN |
+                        (1 << MotionEvent.ACTION_POINTER_INDEX_SHIFT), 2);
+            });
+            SystemClock.sleep(ViewConfiguration.getLongPressTimeout() + 250);
+            screen.onActivity(activity -> {
+                View chart = activity.findViewById(R.id.linechart);
+                assertTrue(chart.hasWindowFocus());
+                long now = SystemClock.uptimeMillis();
+                chartTouch(chart, now, MotionEvent.ACTION_CANCEL, 2);
+                chartTouch(chart, now, MotionEvent.ACTION_DOWN, 1);
+            });
+            SystemClock.sleep(ViewConfiguration.getLongPressTimeout() + 350);
+            screen.onActivity(activity -> assertFalse(activity.findViewById(R.id.linechart).hasWindowFocus()));
+        }
+    }
+
+    private static void chartTouch(View chart, long start, int action, int count) {
+        var ids = new MotionEvent.PointerProperties[count];
+        var points = new MotionEvent.PointerCoords[count];
+        for (int i = 0; i < count; i++) {
+            ids[i] = new MotionEvent.PointerProperties();
+            ids[i].id = i;
+            ids[i].toolType = MotionEvent.TOOL_TYPE_FINGER;
+            points[i] = new MotionEvent.PointerCoords();
+            points[i].x = chart.getWidth() * (0.4f + i * 0.2f);
+            points[i].y = chart.getHeight() / 2f;
+        }
+        MotionEvent event = MotionEvent.obtain(start, SystemClock.uptimeMillis(), action,
+                count, ids, points, 0, 0, 1, 1, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0);
+        chart.dispatchTouchEvent(event);
+        event.recycle();
+    }
+
+    @Test
+    public void manualEntryRejectsOversizedTimeAndSupportsQuickDismissal() {
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(activity -> {
+                var dialog = com.aricneto.twistytimer.fragment.dialog.AddTimeDialog.newInstance(
+                        "333", "manual-entry-test", "");
+                dialog.showNow(activity.getSupportFragmentManager(), "manual-entry");
+                View view = dialog.requireView();
+                EditText input = view.findViewById(R.id.edit_text_time);
+                input.setText("99999999999999");
+                view.findViewById(R.id.button_save).performClick();
+                assertNotNull(input.getError());
+                dialog.dismissNow();
+            });
+            waitUi();
+        }
+    }
+
+    @Test
+    public void multiBlindSwitchesBatchesAndNumbersEachCube() {
+        var prefs = Prefs.getPrefs();
+        String key = TwistyTimer.getAppContext().getString(R.string.pk_last_used_category) + "333";
+        String previous = prefs.getString(key, null);
+        String puzzle = Prefs.getString(R.string.pk_last_used_puzzle, null);
+        Prefs.edit().putString(R.string.pk_last_used_puzzle, "333").apply();
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            waitUi();
+            for (int count : new int[]{1, 5, 10, 3, 1}) {
+                String category = count == 1 ? "Normal" : "Multi-blind / " + count;
+                prefs.edit().putString(key, category).apply();
+                screen.onActivity(activity -> {
+                    var parent = (com.aricneto.twistytimer.fragment.TimerFragmentMain)
+                            find(activity.getSupportFragmentManager(), "TimerFragmentMain");
+                    parent.onUpdateDialog("333");
+                });
+                long deadline = SystemClock.uptimeMillis() + 20000;
+                String[] batch = {null};
+                do {
+                    waitUi();
+                    screen.onActivity(activity -> {
+                        var page = timer(activity);
+                        if (page != null && category.equals(get(page, "currentPuzzleCategory")))
+                            batch[0] = (String) get(page, "realScramble");
+                    });
+                } while (batch[0] == null && SystemClock.uptimeMillis() < deadline);
+                assertNotNull(category, batch[0]);
+                assertEquals(category, count, batch[0].split("\n").length);
+                if (count == 1) continue;
+                screen.onActivity(activity -> {
+                    var root = timer(activity).requireView();
+                    assertEquals(activity.getString(R.string.multi_open, count),
+                            ((TextView) root.findViewById(R.id.scramble_text)).getText().toString());
+                    assertTrue(root.findViewById(R.id.scramble_box).performClick());
+                });
+                waitUi();
+                screen.onActivity(activity -> {
+                    DialogFragment sheet = (DialogFragment) find(activity.getSupportFragmentManager(),
+                            "BottomSheetDetailDialog");
+                    LinearLayout rows = sheet.requireView().findViewById(R.id.multi_scrambles);
+                    assertEquals(count, rows.getChildCount());
+                    String[] scrambles = batch[0].split("\n");
+                    for (int i = 0; i < count; i++) {
+                        TextView number = rows.getChildAt(i).findViewById(R.id.cube_number);
+                        TextView moves = rows.getChildAt(i).findViewById(R.id.cube_moves);
+                        assertEquals(activity.getString(R.string.multi_cube_label, i + 1, count), number.getText());
+                        assertEquals(scrambles[i].trim(), moves.getText().toString());
+                    }
+                    sheet.dismissNow();
+                });
+                waitUi();
+            }
+        } finally {
+            prefs.edit().putString(key, previous).apply();
+            Prefs.edit().putString(R.string.pk_last_used_puzzle, puzzle).apply();
+        }
+    }
+
+    @Test
+    public void unarchiveHandlesEmptyArchiveAndInvalidCounts() {
+        org.junit.Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
+        var db = TwistyTimer.getDBHandler();
+        var connection = db.getReadableDatabase();
+        String category = "unarchive-test-" + UUID.randomUUID();
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(activity -> {
+                var list = com.aricneto.twistytimer.fragment.TimerListFragment.newInstance("333", category, false);
+                activity.getSupportFragmentManager().beginTransaction()
+                        .replace(R.id.main_activity_container, list).commitNow();
+                call(list, "showUnarchiveDialog");
+            });
+            waitUi();
+            screen.onActivity(activity -> {
+                assertTrue(connection.isOpen());
+                android.widget.Button ok = unarchiveButton();
+                assertEquals(activity.getText(android.R.string.ok), ok.getText());
+                ok.performClick();
+            });
+            waitUi();
+            long id = db.addSolve(new Solve(12340, "333", category,
+                    System.currentTimeMillis(), null, PuzzleUtils.NO_PENALTY, null, true));
+            try {
+                for (String amount : new String[]{"999999999999999999", "1"}) {
+                    screen.onActivity(activity ->
+                            call(find(activity.getSupportFragmentManager(), "TimerListFragment"), "showUnarchiveDialog"));
+                    waitUi();
+                    screen.onActivity(activity -> {
+                        var button = unarchiveButton();
+                        var input = dialogInput(button.getRootView());
+                        assertNotNull(input);
+                        assertEquals(android.text.InputType.TYPE_CLASS_NUMBER, input.getInputType());
+                        input.setText(amount);
+                        button.performClick();
+                    });
+                    waitUi();
+                    assertEquals(!amount.equals("1"), db.getSolve(id).isHistory());
+                }
+                screen.onActivity(activity -> {
+                    var fm = activity.getSupportFragmentManager();
+                    var dialog = com.aricneto.twistytimer.fragment.dialog.TimeDialog.newInstance(id);
+                    dialog.showNow(fm, "legacy-time");
+                    assertEquals(View.GONE, dialog.requireView().findViewById(R.id.scrambleText).getVisibility());
+                    dialog.dismissNow();
+                });
+            } finally {
+                db.deleteSolveByID(id);
+            }
+        }
+    }
+
+    @androidx.annotation.RequiresApi(29)
+    private static Button unarchiveButton() {
+        for (View root : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
+            Button button = root.findViewById(android.R.id.button1);
+            if (button != null && button.isShown()) return button;
+        }
+        throw new AssertionError("Unarchive dialog was not visible");
+    }
+
+    private static EditText dialogInput(View view) {
+        if (view instanceof EditText input) return input;
+        if (view instanceof ViewGroup group) {
+            for (int i = 0; i < group.getChildCount(); i++) {
+                EditText input = dialogInput(group.getChildAt(i));
+                if (input != null) return input;
+            }
+        }
+        return null;
+    }
+
+    @Test
     public void doubleTapShowsOnlyOnePicker() {
         try (var sc = ActivityScenario.launch(MainActivity.class)) {
             waitUi();
