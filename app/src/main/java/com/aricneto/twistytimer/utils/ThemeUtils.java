@@ -291,6 +291,13 @@ public final class ThemeUtils {
         return value.data;
     }
 
+    /** Neutral fills keep the loading tiles distinct from colorful puzzle stickers. */
+    public static int scrambleLoaderColor(Context context) {
+        int surface = androidx.core.graphics.ColorUtils.setAlphaComponent(
+                fetchAttrColor(context, R.attr.colorMainGradientEnd), 255);
+        return NavigationColors.readable(surface, Color.BLACK);
+    }
+
     /**
      * Gets a boolean from an attr resource value
      *

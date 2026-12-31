@@ -121,11 +121,11 @@ public final class PracticeAlgorithms {
     }
 
     public static void pick(Context context, DialogListenerMessage listener) {
-        new PracticeMenu(context).setTitle(R.string.practice_settings).setItems(SETS, (d, index) -> {
+        new PracticeMenu(context).setTitle(R.string.practice_algorithms).setItems(SETS, (d, index) -> {
             String set = SETS[index];
             TimerDialog dialog = ThemeUtils.roundDialog(context, new TimerDialog(context)
-                    .title(R.string.practice_settings)
-                    .input("Solutions, one per line", String.join("\n", active(set)), false, (picker, input) -> {
+                    .title(R.string.practice_algorithms)
+                    .input(context.getString(R.string.practice_algorithm_input), String.join("\n", active(set)), false, (picker, input) -> {
                         for (String line : input.toString().split("\n")) {
                             if (!line.trim().matches("(?:[URFDLB][2']? +)*[URFDLB][2']?")) {
                                 android.widget.Toast.makeText(context, "Use space-separated face turns", android.widget.Toast.LENGTH_SHORT).show();
@@ -133,8 +133,7 @@ public final class PracticeAlgorithms {
                             }
                         }
                         Prefs.getPrefs().edit().putString("algs." + set, input.toString()).apply();
-                        PracticeEvents.select(context, listener, set.startsWith("2x2") ? PuzzleUtils.TYPE_222
-                                : PuzzleUtils.TYPE_333, "Practice / " + set, false);
+                        PracticeEvents.select(context, listener, PuzzleUtils.TYPE_ALGORITHM_PRACTICE, "Practice / " + set);
                     }).positiveText(R.string.action_done).negativeText(R.string.action_cancel));
             dialog.getInputEditText().setSingleLine(false);
             dialog.getInputEditText().setLines(8);
@@ -143,6 +142,7 @@ public final class PracticeAlgorithms {
     }
 
     public static String[] scramble(String category) {
+        if (!category.startsWith("Practice / ")) return null;
         String set = category.substring("Practice / ".length());
         if (!java.util.Arrays.asList(SETS).contains(set)) return null;
         var options = active(set);

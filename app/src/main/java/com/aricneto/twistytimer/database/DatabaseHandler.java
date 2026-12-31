@@ -17,6 +17,7 @@ import com.aricneto.twistytimer.stats.Statistics;
 import com.aricneto.twistytimer.utils.AlgUtils;
 import com.aricneto.twistytimer.utils.Prefs;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
 
 import java.util.ArrayList;
 import java.util.Collection;
@@ -73,7 +74,7 @@ public class DatabaseHandler extends SQLiteOpenHelper {
     private static final String YEL                = "Y";
     private static final String NUL                = "N";
     // Database Version
-    private static final int    DATABASE_VERSION   = 10;
+    private static final int    DATABASE_VERSION   = 11;
     // Database Name
     private static final String DATABASE_NAME      = "databaseManager";
     private static final String CREATE_TABLE_TIMES =
@@ -117,9 +118,20 @@ public class DatabaseHandler extends SQLiteOpenHelper {
 
     public DatabaseHandler() {
         super(TwistyTimer.getAppContext(), DATABASE_NAME, null, DATABASE_VERSION);
+        // Keep history and chart reads available while a backup updates sync metadata.
+        setWriteAheadLoggingEnabled(true);
     }
 
     // Creating Tables
+    @Override
+    public void onOpen(SQLiteDatabase db) {
+        super.onOpen(db);
+        if (!db.isReadOnly()) {
+            db.execSQL("CREATE INDEX IF NOT EXISTS times_event_date ON times(type, subtype, date)");
+            db.execSQL("CREATE INDEX IF NOT EXISTS times_session_date ON times(type, subtype, history, date)");
+        }
+    }
+
     @Override
     public void onCreate(SQLiteDatabase db) {
         db.execSQL(CREATE_TABLE_TIMES);
@@ -130,7 +142,6 @@ public class DatabaseHandler extends SQLiteOpenHelper {
     // Upgrading database
     @Override
     public void onUpgrade(SQLiteDatabase db, int oldVersion, int newVersion) {
-        // Drop older tables if existed
         Log.d("Database upgrade", "Upgrading from"
             + Integer.toString(oldVersion) + " to " + Integer.toString(newVersion));
         switch (oldVersion) {
@@ -142,6 +153,37 @@ public class DatabaseHandler extends SQLiteOpenHelper {
                         .putInt(R.string.pk_timer_text_size,
                                 Prefs.getInt(R.string.pk_timer_text_size, 10) * 10)
                         .apply();
+        }
+        if (oldVersion < 11) migratePracticeEvents(db);
+    }
+
+    private void migratePracticeEvents(SQLiteDatabase db) {
+        var sessionTables = new ArrayList<String>();
+        try (Cursor tables = db.rawQuery("SELECT name FROM sqlite_master WHERE type='table' "
+                + "AND name IN ('sessions', 'active_sessions')", null)) {
+            while (tables.moveToNext()) sessionTables.add(tables.getString(0));
+        }
+
+        // Collect category keys before writing so updates cannot affect cursor iteration.
+        var categories = new java.util.HashSet<android.util.Pair<String, String>>();
+        try (Cursor rows = db.rawQuery("SELECT DISTINCT type, subtype FROM times "
+                + "WHERE type IN ('222', '333', '444', '555')", null)) {
+            while (rows.moveToNext()) categories.add(android.util.Pair.create(rows.getString(0), rows.getString(1)));
+        }
+        for (String table : sessionTables) {
+            try (Cursor rows = db.rawQuery("SELECT DISTINCT type, category FROM " + table, null)) {
+                while (rows.moveToNext()) categories.add(android.util.Pair.create(rows.getString(0), rows.getString(1)));
+            }
+        }
+
+        for (var category : categories) {
+            String type = PracticeEvents.legacyType(category.first, category.second);
+            if (java.util.Objects.equals(type, category.first)) continue;
+            Object[] args = {type, category.first, category.second};
+            db.execSQL("UPDATE times SET type=? WHERE type=? AND subtype=?", args);
+            for (String table : sessionTables) {
+                db.execSQL("UPDATE " + table + " SET type=? WHERE type=? AND category=?", args);
+            }
         }
     }
 
@@ -470,7 +512,7 @@ public class DatabaseHandler extends SQLiteOpenHelper {
         SQLiteDatabase db = this.getReadableDatabase();
 
         Cursor cursor = db.rawQuery("SELECT DISTINCT " + KEY_SUBTYPE + " FROM "
-            + TABLE_TIMES + " WHERE " + KEY_TYPE + " ='" + type + "' ORDER BY " + KEY_SUBTYPE + " ASC", null);
+            + TABLE_TIMES + " WHERE " + KEY_TYPE + " =? ORDER BY " + KEY_SUBTYPE + " ASC", new String[]{type});
 
         if (cursor.moveToFirst()) {
             do {

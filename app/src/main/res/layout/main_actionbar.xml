@@ -26,19 +26,26 @@
             android:tooltipText="@string/tooltip_choose_puzzle"
             android:layout_width="wrap_content"
             android:layout_height="match_parent"
-            android:layout_centerHorizontal="true"
+            android:layout_toRightOf="@+id/nav_button_settings"
+            android:layout_toLeftOf="@+id/nav_button_history"
             android:background="?selectableItemBackground"
             android:clickable="true"
             android:focusable="true"
             android:gravity="center_vertical"
-            android:paddingLeft="16dp"
-            android:paddingRight="16dp">
+            android:paddingLeft="2dp"
+            android:paddingRight="2dp">
 
             <TextView
                 android:id="@+id/puzzleName"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_centerHorizontal="true"
+                android:singleLine="true"
+                android:ellipsize="end"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="12sp"
+                app:autoSizeMaxTextSize="18sp"
+                app:autoSizeStepGranularity="1sp"
                 android:alpha="1"
                 android:text="Puzzle"
                 android:textColor="?colorActionBarText"
@@ -47,7 +54,12 @@
 
             <TextView
                 android:id="@+id/puzzleCategory"
-                android:layout_width="100dp"
+                android:layout_width="wrap_content"
+                android:maxWidth="160dp"
+                app:autoSizeTextType="uniform"
+                app:autoSizeMinTextSize="10sp"
+                app:autoSizeMaxTextSize="12sp"
+                app:autoSizeStepGranularity="1sp"
                 android:layout_height="wrap_content"
                 android:layout_below="@id/puzzleName"
                 android:layout_centerHorizontal="true"
@@ -61,12 +73,12 @@
 
             <ImageView
                 android:id="@+id/spinnerIcon"
-                android:layout_width="42dp"
+                android:layout_width="24dp"
                 android:layout_height="0dp"
                 android:layout_alignTop="@id/puzzleName"
                 android:layout_alignBottom="@id/puzzleCategory"
                 android:layout_centerVertical="true"
-                android:layout_marginLeft="8dp"
+                android:layout_marginLeft="0dp"
                 android:layout_toRightOf="@id/puzzleName"
                 android:alpha="0.90"
                 app:tint="?colorActionBarText"
@@ -94,6 +106,22 @@
             app:tint="?colorActionBarText"
             app:srcCompat="@drawable/ic_outline_category_24" />
 
+        <androidx.appcompat.widget.AppCompatTextView
+            android:id="@+id/nav_button_cube_count"
+            android:layout_width="44dp"
+            android:layout_height="44dp"
+            android:layout_centerVertical="true"
+            android:layout_toLeftOf="@id/nav_button_category"
+            android:clickable="true"
+            android:focusable="true"
+            android:gravity="center"
+            android:maxLines="1"
+            android:textColor="?colorActionBarText"
+            android:textSize="18sp"
+            android:textStyle="bold"
+            android:visibility="gone"
+            tools:text="30" />
+
         <ImageView
             android:id="@+id/nav_button_history"
             android:contentDescription="@string/tooltip_show_history"
@@ -102,7 +130,7 @@
             android:layout_height="wrap_content"
             android:layout_centerVertical="true"
             android:layout_marginRight="4dp"
-            android:layout_toLeftOf="@id/nav_button_category"
+            android:layout_toLeftOf="@id/nav_button_cube_count"
             android:alpha="1"
             android:background="?selectableItemBackgroundBorderless"
             android:clickable="true"

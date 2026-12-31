@@ -23,10 +23,10 @@ import static org.junit.Assert.*;
 
 @RunWith(AndroidJUnit4.class)
 public class FolderExchangeTest {
-    private static final Uri TREE = DocumentsContract.buildTreeDocumentUri("test.ticky", "folder");
+    static final Uri TREE = DocumentsContract.buildTreeDocumentUri("test.ticky", "folder");
 
     /** Exercise the platform DocumentsContract resolver, using an isolated local provider. */
-    private static final class Folder extends ContentProvider {
+    static final class Folder extends ContentProvider {
         private final File directory;
         Folder(File directory) { this.directory = directory; }
 
@@ -87,6 +87,15 @@ public class FolderExchangeTest {
                 assertEquals(1,cursor.getInt(0));
                 assertEquals("transfer test",cursor.getString(1));
             }
+            db.execSQL("UPDATE times SET comment='local edit', time=15000 WHERE date=12545111");
+            prefs.edit().putString("practiceDevice",a).apply();
+            assertEquals(0,PracticeExchange.sync(context));
+            assertEquals(1,android.database.DatabaseUtils.queryNumEntries(db, "times",
+                    "date=12545111 AND comment='local edit' AND time=15000", null));
+            db.execSQL("DELETE FROM times WHERE date=12545111");
+            prefs.edit().putString("practiceDevice",b).apply();
+            assertEquals(0,PracticeExchange.sync(context));
+            assertEquals(0,android.database.DatabaseUtils.queryNumEntries(db, "times", "date=12545111", null));
         } finally {
             db.endTransaction();
             var restore = prefs.edit();

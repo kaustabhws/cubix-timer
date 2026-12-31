@@ -54,6 +54,7 @@ import com.aricneto.twistytimer.puzzle.TrainerScrambler;
 import com.aricneto.twistytimer.utils.ExportImportUtils;
 import com.aricneto.twistytimer.utils.LocaleUtils;
 import com.aricneto.twistytimer.utils.Prefs;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
 import com.aricneto.twistytimer.utils.StoreUtils;
 import com.aricneto.twistytimer.utils.ThemeUtils;
@@ -111,6 +112,7 @@ public class MainActivity extends TimerActivity
     private static final int SETTINGS_ID      = 5;
     private static final int TRAINER_OLL_ID      = 14;
     private static final int TRAINER_PLL_ID      = 15;
+    private static final int ALGORITHM_PRACTICE_ID = 16;
 
 
     private static final int REQUEST_SETTING           = 42;
@@ -328,6 +330,7 @@ public class MainActivity extends TimerActivity
         bindSection(R.id.drawer_trainer_group, R.id.trainer_items, "trainerExpanded", savedInstanceState);
         bindDestination(R.id.drawer_trainer_oll_id, TRAINER_OLL_ID);
         bindDestination(R.id.drawer_trainer_pll_id, TRAINER_PLL_ID);
+        bindDestination(R.id.drawer_algorithm_practice, ALGORITHM_PRACTICE_ID);
         bindSection(R.id.drawer_algorithm_group, R.id.algorithms_items, "algorithmsExpanded", savedInstanceState);
         bindDestination(R.id.drawer_oll_id, OLL_ID);
         bindDestination(R.id.drawer_pll_id, PLL_ID);
@@ -411,19 +414,29 @@ public class MainActivity extends TimerActivity
         });
     }
 
+    private void showTimerPage() {
+        fragmentManager.beginTransaction()
+                .replace(R.id.main_activity_container, TimerFragmentMain.newInstance(
+                        PuzzleUtils.TYPE_333, "Normal", TimerFragment.TIMER_MODE_TIMER,
+                        TrainerScrambler.TrainerSubset.PLL), "fragment_main")
+                .commit();
+    }
+
     private void selectDestination(int id) {
         switch (id) {
             case TIMER_ID:
-                mDrawerToggle.runWhenIdle(new Runnable() {
-                    @Override
-                    public void run() {
-                        fragmentManager
-                                .beginTransaction()
-                                .replace(R.id.main_activity_container,
-                                         TimerFragmentMain.newInstance(PuzzleUtils.TYPE_333, "Normal", TimerFragment.TIMER_MODE_TIMER, TrainerScrambler.TrainerSubset.PLL), "fragment_main")
-                                .commit();
-                    }
-                });
+                mDrawerToggle.runWhenIdle(this::showTimerPage);
+                break;
+
+            case ALGORITHM_PRACTICE_ID:
+                mDrawerToggle.runWhenIdle(() -> PracticeEvents.open(this,
+                        PuzzleUtils.TYPE_ALGORITHM_PRACTICE, type -> {
+                            Prefs.edit().putString(R.string.pk_last_used_puzzle, type).apply();
+                            styleDrawerRow(destinationRows.get(drawerDestination), false);
+                            drawerDestination = TIMER_ID;
+                            styleDrawerRow(destinationRows.get(TIMER_ID), true);
+                            showTimerPage();
+                        }));
                 break;
 
             case TRAINER_OLL_ID:
@@ -840,8 +853,12 @@ public class MainActivity extends TimerActivity
                         publishProgress(0, cursor.getCount());
 
                         while (cursor.moveToNext()) {
+                            int value = cursor.getInt(IDX_TIME);
+                            String result = PuzzleUtils.TYPE_333_FMC.equals(mPuzzleType)
+                                    ? Integer.toString(value / 1000)
+                                    : PuzzleUtils.convertTimeToString(value, PuzzleUtils.FORMAT_DEFAULT);
                             String csvValues
-                                    = '"' + PuzzleUtils.convertTimeToString(cursor.getInt(IDX_TIME), PuzzleUtils.FORMAT_DEFAULT)
+                                    = '"' + result
                                     + "\";\"" + cursor.getString(IDX_SCRAMBLE)
                                     + "\";\"" + new DateTime(cursor.getLong(IDX_DATE)).toString()
                                     + '"';
@@ -1007,7 +1024,9 @@ public class MainActivity extends TimerActivity
                                 continue;
                             }
                             solveList.add(new Solve(
-                                Integer.parseInt(line[2]), line[0], line[1], Long.parseLong(line[3]),
+                                Integer.parseInt(line[2]),
+                                com.aricneto.twistytimer.puzzle.PracticeEvents.legacyType(line[0], line[1]),
+                                line[1], Long.parseLong(line[3]),
                                 line[4], Integer.parseInt(line[5]), line[6], true));
                         } catch (Exception e) {
                             parseErrors++;
@@ -1021,7 +1040,13 @@ public class MainActivity extends TimerActivity
                             try {
                                 Log.d("IMPORTING EXTERNAL", "time: " + line[0]);
 
-                                int time = PuzzleUtils.parseTime(line[0]);
+                                int time;
+                                if (PuzzleUtils.TYPE_333_FMC.equals(mPuzzleType)) {
+                                    time = line.length == 4 && "DNF".equals(line[3]) && "0".equals(line[0])
+                                            ? 0 : com.aricneto.twistytimer.utils.MoveCount.parse(line[0]);
+                                } else {
+                                    time = PuzzleUtils.parseTime(line[0]);
+                                }
                                 String scramble = "";
                                 long date = now;
                                 int penalty = PuzzleUtils.NO_PENALTY;

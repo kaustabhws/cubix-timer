@@ -127,18 +127,19 @@
         android:scaleType="fitCenter"
         tools:background="@color/red_material" />
 
-    <me.zhanghai.android.materialprogressbar.MaterialProgressBar
+    <com.airbnb.lottie.LottieAnimationView
         android:id="@+id/progressSpinner"
-        app:mpb_progressStyle="circular"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
+        android:layout_width="84dp"
+        android:layout_height="68dp"
         android:layout_alignParentBottom="true"
         android:layout_toRightOf="@id/sessionDetailTextOther"
-        android:layout_marginRight="16dp"
-        android:layout_marginLeft="16dp"
         android:layout_marginBottom="?tabBarPadding"
-        android:indeterminate="true"
+        android:contentDescription="@string/generating_scramble"
+        android:scaleType="centerCrop"
         android:visibility="invisible"
+        app:lottie_rawRes="@raw/scramble_loading"
+        app:lottie_autoPlay="true"
+        app:lottie_loop="true"
         tools:visibility="visible" />
 
     <TextView

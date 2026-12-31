@@ -91,7 +91,6 @@ import static com.aricneto.twistytimer.utils.PuzzleUtils.NO_PENALTY;
 import static com.aricneto.twistytimer.utils.PuzzleUtils.PENALTY_DNF;
 import static com.aricneto.twistytimer.utils.PuzzleUtils.PENALTY_PLUSTWO;
 import static com.aricneto.twistytimer.utils.PuzzleUtils.TYPE_333;
-import static com.aricneto.twistytimer.utils.PuzzleUtils.convertTimeToString;
 import static com.aricneto.twistytimer.utils.TTIntent.ACTION_COMMENT_ADDED;
 import static com.aricneto.twistytimer.utils.TTIntent.ACTION_GENERATE_SCRAMBLE;
 import static com.aricneto.twistytimer.utils.TTIntent.ACTION_SCRAMBLE_MODIFIED;
@@ -233,7 +232,7 @@ public class                                                                    
     ImageView scrambleImg;
     ImageView expandedImageView;
     TextView inspectionText;
-    MaterialProgressBar progressSpinner;
+    com.airbnb.lottie.LottieAnimationView progressSpinner;
     MaterialProgressBar scrambleProgress;
 
     AppCompatImageView scrambleButtonHint;
@@ -310,13 +309,15 @@ public class                                                                    
         if (updated == null || updated.isHistory()) {
             currentSolve = null;
             chronometer.reset();
+            if (isFmc()) chronometer.setText(R.string.enter_moves);
             hideButtons(true, true);
         } else {
             boolean penaltyChanged = updated.getPenalty() != currentSolve.getPenalty();
             boolean timeChanged = updated.getTime() / 10 != currentSolve.getTime() / 10;
             currentSolve = updated;
             if (!penaltyChanged && !timeChanged) return;
-            chronometer.showRecordedTime(updated.getTime(), updated.getPenalty());
+            if (isFmc()) showMoveCount(updated);
+            else chronometer.showRecordedTime(updated.getTime(), updated.getPenalty());
             hideButtons(true, true);
         }
         congratsText.setVisibility(View.GONE);
@@ -339,7 +340,8 @@ public class                                                                    
                 case ACTION_TIME_ADDED_MANUALLY:
                     currentSolve = TTIntent.getSolve(intent);
                     if (currentSolve != null) {
-                        chronometer.setText(Html.fromHtml(PuzzleUtils.convertTimeToString(currentSolve.getTime(), PuzzleUtils.FORMAT_SMALL_MILLI)));
+                        if (isFmc()) showMoveCount(currentSolve);
+                        else chronometer.setText(Html.fromHtml(formatResult(currentSolve.getTime(), PuzzleUtils.FORMAT_SMALL_MILLI)));
                         hideButtons(true, true);
                         broadcastNewSolve();
                         declareRecordTimes(currentSolve);
@@ -483,13 +485,13 @@ public class                                                                    
 
                                 String moves = input.toString().trim();
                                 if (moves.isEmpty()) return;
-                                int batchSize = PracticeEvents.count(currentPuzzleCategory);
+                                int batchSize = PracticeEvents.count(currentPuzzle, currentPuzzleCategory);
                                 if (moves.split("\\s*\\n\\s*").length % batchSize != 0) {
                                     Toast.makeText(mContext, getString(R.string.multi_input, batchSize),
                                             Toast.LENGTH_SHORT).show();
                                     return;
                                 }
-                                if (!PracticeEvents.isManual(currentPuzzleCategory)) {
+                                if (!PracticeEvents.isManual(currentPuzzle)) {
                                       for (String line : moves.split("\\s*\\n\\s*")) {
                                           if (ScrambleQueue.validate(android.net.Uri.parse(ScrambleQueue.link(currentPuzzle, line))) == null) {
                                               android.widget.Toast.makeText(mContext, "Invalid scramble: " + line, android.widget.Toast.LENGTH_SHORT).show();
@@ -517,14 +519,36 @@ public class                                                                    
                     editScrambleDialog.show();
                     break;
                 case R.id.scramble_button_manual_entry:
-                    AddTimeDialog addTimeDialog = AddTimeDialog.newInstance(currentPuzzle, currentPuzzleCategory, realScramble);
-                    FragmentManager manager = getFragmentManager();
-                    if (manager != null)
-                        addTimeDialog.show(manager, "dialog_add_time");
+                    openManualEntry();
                     break;
             }
         }
     };
+
+    private boolean isFmc() {
+        return PuzzleUtils.TYPE_333_FMC.equals(currentPuzzle);
+    }
+
+    private String formatResult(long value, int format) {
+        return PuzzleUtils.formatResult(currentPuzzle, value, format);
+    }
+
+    private void showMoveCount(Solve solve) {
+        if (solve.getPenalty() == PuzzleUtils.PENALTY_DNF) {
+            chronometer.setText("DNF");
+        } else {
+            int moves = solve.getTime() / 1000;
+            chronometer.setText(getResources().getQuantityString(R.plurals.fmc_moves, moves, moves));
+        }
+    }
+
+    private void openManualEntry() {
+        FragmentManager manager = getParentFragmentManager();
+        if (!manager.isStateSaved() && manager.findFragmentByTag("dialog_add_time") == null) {
+            AddTimeDialog.newInstance(currentPuzzle, currentPuzzleCategory, realScramble)
+                    .showNow(manager, "dialog_add_time");
+        }
+    }
 
     /**
      * Hides (or shows) the delete/dnf/plus-two quick action buttons and the undo button.
@@ -578,7 +602,7 @@ public class                                                                    
 
         mAnimationDuration = Prefs.getInt(R.string.pk_timer_animation_duration, mContext.getResources().getInteger(R.integer.defaultAnimationDuration));
 
-        generator = new ScrambleGenerator(currentPuzzle);
+        generator = new ScrambleGenerator(currentPuzzle, currentPuzzleCategory);
         // Register a receiver to update if something has changed
         registerReceiver(mUIInteractionReceiver);
         registerReceiver(solveChanges);
@@ -602,6 +626,10 @@ public class                                                                    
         this.expandedImageView = root.findViewById(R.id.expanded_image);
         this.inspectionText = root.findViewById(R.id.inspection_text);
         this.progressSpinner = root.findViewById(R.id.progressSpinner);
+        // Override the vector fills since the exported layer effect is unsupported on Android.
+        progressSpinner.addValueCallback(new com.airbnb.lottie.model.KeyPath("**", "Fill 1"),
+                com.airbnb.lottie.LottieProperty.COLOR,
+                new com.airbnb.lottie.value.LottieValueCallback<>(ThemeUtils.scrambleLoaderColor(root.getContext())));
         this.scrambleProgress = root.findViewById(R.id.scramble_progress);
         this.scrambleButtonHint = root.findViewById(R.id.scramble_button_hint);
         this.scrambleButtonReset = root.findViewById(R.id.scramble_button_reset);
@@ -714,7 +742,7 @@ public class                                                                    
 
         // Preferences //
         final boolean inspectionEnabled = Prefs.getBoolean(R.string.pk_inspection_enabled, false)
-                && !PracticeEvents.blindfolded(currentPuzzle, currentPuzzleCategory);
+                && !PracticeEvents.blindfolded(currentPuzzle);
         final int inspectionTime = Prefs.getInt(R.string.pk_inspection_time, 15);
         final float timerTextSize = Prefs.getInt(R.string.pk_timer_text_size, 100) / 100f;
         float scrambleImageSize = Prefs.getInt(R.string.pk_scramble_image_size, 100) / 100f;
@@ -755,16 +783,15 @@ public class                                                                    
         worstSolveEnabled = Prefs.getBoolean(R.string.pk_show_worst_time, false);
 
         scrambleEnabled = Prefs.getBoolean(R.string.pk_scramble_enabled, true)
-                || TIMER_MODE_TRAINER.equals(currentTimerMode) || currentPuzzleCategory.startsWith("Practice / ")
-                || currentPuzzleCategory.startsWith("Custom / ") || PracticeEvents.count(currentPuzzleCategory) > 1;
+                || TIMER_MODE_TRAINER.equals(currentTimerMode) || PracticeEvents.needsSetup(currentPuzzle) || isFmc();
         scrambleImgEnabled = Prefs.getBoolean(R.string.pk_show_scramble_image, true)
-                && PracticeEvents.count(currentPuzzleCategory) == 1 && !PracticeEvents.isManual(currentPuzzleCategory)
-                && !PracticeEvents.blindfolded(currentPuzzle, currentPuzzleCategory);
+                && PracticeEvents.count(currentPuzzle, currentPuzzleCategory) == 1 && !PracticeEvents.isManual(currentPuzzle)
+                && !PracticeEvents.blindfolded(currentPuzzle);
         showHintsEnabled = Prefs.getBoolean(R.string.pk_show_scramble_hints, true)
-                && !PracticeEvents.blindfolded(currentPuzzle, currentPuzzleCategory);
+                && !PracticeEvents.blindfolded(currentPuzzle);
         showHintsXCrossEnabled = Prefs.getBoolean(R.string.pk_show_scramble_x_cross_hints, false);
 
-        manualEntryEnabled = Prefs.getBoolean(R.string.pk_enable_manual_entry, false);
+        manualEntryEnabled = isFmc() || Prefs.getBoolean(R.string.pk_enable_manual_entry, false);
 
         scrambleBackgroundEnabled = Prefs.getBoolean(R.string.pk_show_scramble_background, false);
 
@@ -836,6 +863,11 @@ public class                                                                    
         if (manualEntryEnabled) {
             scrambleButtonManualEntry.setVisibility(View.VISIBLE);
             scrambleButtonManualEntry.setOnClickListener(buttonClickListener);
+            if (isFmc()) {
+                String label = getString(R.string.enter_moves);
+                scrambleButtonManualEntry.setContentDescription(label);
+                androidx.appcompat.widget.TooltipCompat.setTooltipText(scrambleButtonManualEntry, label);
+            }
         }
 
         // Inspection timer
@@ -927,6 +959,14 @@ public class                                                                    
         }
 
         detailAverageRecordMesssage.setBackground(ThemeUtils.createSquareDrawableAttr(mContext, 0, R.attr.colorTimerText, 20, 1.6f));
+
+        if (isFmc()) {
+            androidx.core.widget.TextViewCompat.setAutoSizeTextTypeWithDefaults(chronometer, TextView.AUTO_SIZE_TEXT_TYPE_NONE);
+            chronometer.setTextSize(34);
+            chronometer.setText(R.string.enter_moves);
+            chronometer.setOnClickListener(v -> openManualEntry());
+            return;
+        }
 
         // Chronometer
         startTimerLayout.setOnTouchListener(new View.OnTouchListener() {
@@ -1165,7 +1205,7 @@ public class                                                                    
      * @return the height in px
      */
     private float calculateScrambleImageHeightMultiplier(float multiplier) {
-        switch (currentPuzzle) {
+        switch (PracticeEvents.cubeType(currentPuzzle, currentPuzzleCategory)) {
             case PuzzleUtils.TYPE_777:
             case PuzzleUtils.TYPE_666:
             case PuzzleUtils.TYPE_555:
@@ -1206,10 +1246,10 @@ public class                                                                    
         }
 
         currentSolve.setId(TwistyTimer.getDBHandler().addSolve(currentSolve));
-        if (currentPuzzleCategory.startsWith("Practice / ") && solvingCase.startsWith("Case: ")) {
+        if (PuzzleUtils.TYPE_ALGORITHM_PRACTICE.equals(currentPuzzle) && solvingCase.startsWith("Case: ")) {
             android.widget.Toast.makeText(mContext, solvingCase.substring(6), android.widget.Toast.LENGTH_SHORT).show();
         }
-        if (PracticeEvents.count(currentPuzzleCategory) > 1) {
+        if (PracticeEvents.count(currentPuzzle, currentPuzzleCategory) > 1) {
             PracticeEvents.recordResult(requireContext(), currentSolve);
         }
         currentPenalty = NO_PENALTY;
@@ -1262,12 +1302,12 @@ public class                                                                    
             if (newTime < previousBestTime ) {
                 rippleBackground.startRippleAnimation();
                 congratsText.setText(getString(R.string.personal_best_message,
-                        PuzzleUtils.convertTimeToString(previousBestTime - newTime, PuzzleUtils.FORMAT_DEFAULT)));
+                        formatResult(previousBestTime - newTime, PuzzleUtils.FORMAT_DEFAULT)));
                 congratsText.setVisibility(View.VISIBLE);
                 congratsText.setOnClickListener(v -> {
                     BottomSheetDetailDialog pb = new BottomSheetDetailDialog();
                     pb.setDetailText(solve.getScramble());
-                    pb.setCubeCount(PracticeEvents.count(solve.getSubtype()));
+                    pb.setCubeCount(PracticeEvents.count(solve.getPuzzle(), solve.getSubtype()));
                     pb.setDetailTextSize(scrambleTextSize);
                     pb.show(getParentFragmentManager(), "pb_scramble");
                 });
@@ -1287,7 +1327,7 @@ public class                                                                    
             if (previousWorstTime > 0 && newTime > previousWorstTime) {
                 congratsText.setOnClickListener(null);
                 congratsText.setText(getString(R.string.personal_worst_message,
-                        PuzzleUtils.convertTimeToString(newTime - previousWorstTime, PuzzleUtils.FORMAT_DEFAULT)));
+                        formatResult(newTime - previousWorstTime, PuzzleUtils.FORMAT_DEFAULT)));
 
                 congratsText.setCompoundDrawablesWithIntrinsicBounds(
                             poopDrawable, null,
@@ -1323,11 +1363,11 @@ public class                                                                    
             return;
         }
 
-        String sessionDeviation = convertTimeToString(tr(stats.getSessionStdDeviation()), PuzzleUtils
+        String sessionDeviation = formatResult(tr(stats.getSessionStdDeviation()), PuzzleUtils
                 .FORMAT_DEFAULT);
         String sessionCount = String.format(Locale.getDefault(), "%,d", stats.getSessionNumSolves());
-        String sessionBestTime = convertTimeToString(tr(stats.getSessionBestTime()), PuzzleUtils.FORMAT_DEFAULT);
-        String sessionMean = convertTimeToString(tr(stats.getSessionMeanTime()), PuzzleUtils.FORMAT_DEFAULT);
+        String sessionBestTime = formatResult(tr(stats.getSessionBestTime()), PuzzleUtils.FORMAT_DEFAULT);
+        String sessionMean = formatResult(tr(stats.getSessionMeanTime()), PuzzleUtils.FORMAT_DEFAULT);
 
         long allTimeBestAvg[] = new long[4];
         long sessionCurrentAvg[] = new long[4];
@@ -1367,7 +1407,7 @@ public class                                                                    
             if (sessionStatsEnabled && averageRecordsEnabled && hasStoppedTimerOnce &&
                     sessionCurrentAvg[i] > 0 && sessionCurrentAvg[i] <= allTimeBestAvg[i]) {
                 // Create string.
-                stringDetailAvg.append("<u><b>").append(detailTextNamesArray[i]).append(avgNums[i]).append(": ").append(convertTimeToString(sessionCurrentAvg[i], FORMAT_DEFAULT)).append("</b></u>");
+                stringDetailAvg.append("<u><b>").append(detailTextNamesArray[i]).append(avgNums[i]).append(": ").append(formatResult(sessionCurrentAvg[i], FORMAT_DEFAULT)).append("</b></u>");
 
                 // Show record message, if it was not shown before
                 if (!hasShownRecordMessage && !isRunning && !countingDown) {
@@ -1379,7 +1419,7 @@ public class                                                                    
                     hasShownRecordMessage = true;
                 }
             } else if (sessionStatsEnabled) {
-                stringDetailAvg.append(detailTextNamesArray[i]).append(avgNums[i]).append(": ").append(convertTimeToString(sessionCurrentAvg[i], FORMAT_DEFAULT));
+                stringDetailAvg.append(detailTextNamesArray[i]).append(avgNums[i]).append(": ").append(formatResult(sessionCurrentAvg[i], FORMAT_DEFAULT));
             }
             // append newline to every line but the last
             if (i < 3) {
@@ -1564,6 +1604,7 @@ public class                                                                    
         // during a solve, since generateNewScramble checks if isRunning is false before setting
         // the spinner to visible.
         isRunning = true;
+        if (progressSpinner != null) progressSpinner.setVisibility(View.INVISIBLE);
 
         if (scrambleEnabled || TIMER_MODE_TRAINER.equals(currentTimerMode)) {
             currentScramble = realScramble == null ? "" : realScramble;
@@ -1719,7 +1760,7 @@ public class                                                                    
                 setScramble(queued);
                 return;
             }
-            if (currentPuzzleCategory.startsWith("Practice / ")) {
+            if (PuzzleUtils.TYPE_ALGORITHM_PRACTICE.equals(currentPuzzle)) {
                 String[] training = PracticeAlgorithms.scramble(currentPuzzleCategory);
                 if (training != null) {
                     upcomingCase = "Case: " + currentPuzzleCategory + " / " + training[0];
@@ -1821,7 +1862,7 @@ public class                                                                    
             scrambleProgress.setVisibility(View.VISIBLE);
 
             hideImage();
-            if (! isRunning)
+            if (!isRunning && scrambleImgEnabled)
                 progressSpinner.setVisibility(View.VISIBLE);
             isLocked = true;
         }
@@ -1829,9 +1870,9 @@ public class                                                                    
         @Override
         protected String doInBackground(String... params) {
             try {
-                if (PracticeEvents.isManual(currentPuzzleCategory)) return "";
+                if (PracticeEvents.isManual(currentPuzzle)) return "";
                 StringBuilder sequence = new StringBuilder();
-                for (int i = 0; i < PracticeEvents.count(currentPuzzleCategory); i++) {
+                for (int i = 0; i < PracticeEvents.count(currentPuzzle, currentPuzzleCategory); i++) {
                     if (isCancelled()) return "";
                     if (i != 0) sequence.append("\n");
                     sequence.append(PuzzleUtils.TYPE_FTO.equals(currentPuzzle)
@@ -1870,7 +1911,7 @@ public class                                                                    
      */
     private void setScramble(final String scramble) {
         if (scrambleText == null || scramble == null) return;
-        int cubes = PracticeEvents.count(currentPuzzleCategory);
+        int cubes = PracticeEvents.count(currentPuzzle, currentPuzzleCategory);
         if (cubes > 1 && scramble.split("\\n").length != cubes) {
             generateNewScramble();
             return;
@@ -1891,7 +1932,7 @@ public class                                                                    
                     names[faces.indexOf(orientation.front)]) + "\n" + scramble);
         } else {
             scrambleText.setText(cubes > 1 ? getString(R.string.multi_open, cubes)
-                    : currentPuzzleCategory.startsWith("Custom / ") && scramble.isEmpty()
+                    : PracticeEvents.isManual(currentPuzzle) && scramble.isEmpty()
                     ? getString(R.string.edit_scramble) : scramble);
         }
         View currentView = getView();
@@ -1966,7 +2007,7 @@ public class                                                                    
                     || mFragManager.findFragmentByTag("fragment_dialog_scramble_detail") != null) return;
             scrambleDialog = new BottomSheetDetailDialog();
             scrambleDialog.setDetailText(realScramble);
-            scrambleDialog.setCubeCount(PracticeEvents.count(currentPuzzleCategory));
+            scrambleDialog.setCubeCount(PracticeEvents.count(currentPuzzle, currentPuzzleCategory));
             if (!upcomingCase.isEmpty() && currentTimerMode.equals(TIMER_MODE_TIMER)) {
                 scrambleDialog.setDetailText(upcomingCase + "\n" + realScramble);
             }

@@ -50,7 +50,8 @@ public class StatGridAdapter extends BaseAdapter {
 
     @Override
     public View getView(int position, View convertView, ViewGroup parent) {
-        TextView textView = new TextView(mContext, null, R.attr.statTextStyle);
+        TextView textView = convertView instanceof TextView existing ? existing
+                : new androidx.appcompat.widget.AppCompatTextView(mContext, null, R.attr.statTextStyle);
 
         // alternate colors between rows to make viewing easier
         if (getItemId(position) % 2 == 0)

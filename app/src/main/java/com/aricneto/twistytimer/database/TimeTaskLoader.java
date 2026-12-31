@@ -32,7 +32,9 @@ public class TimeTaskLoader extends CursorLoader {
 
     @Override
     public Cursor loadInBackground() {
-        return TwistyTimer.getReadableDB().query(DatabaseHandler.TABLE_TIMES, null,
+        // Keep the adapter's column positions, without loading scrambles into the UI cursor.
+        Cursor rows = TwistyTimer.getReadableDB().query(DatabaseHandler.TABLE_TIMES,
+                new String[]{"_id", "NULL", "NULL", "time", "date", "NULL", "penalty", "comment"},
                 DatabaseHandler.KEY_PENALTY + "!=" + PuzzleUtils.PENALTY_HIDETIME + " AND "
                         + DatabaseHandler.KEY_TYPE + "=?" + " AND "
                         + DatabaseHandler.KEY_SUBTYPE + "=?" + " AND "
@@ -40,5 +42,12 @@ public class TimeTaskLoader extends CursorLoader {
                         + DatabaseHandler.KEY_HISTORY + "=" + (history ? 1 : 0),
                 new String[]{puzzleType, puzzleSubtype, "%" + comment + "%"}, null, null,
                 orderByKey + " " + orderByDir, null);
+        try {
+            rows.getCount(); // Run the query here, before the adapter receives the cursor.
+            return rows;
+        } catch (RuntimeException failure) {
+            rows.close();
+            throw failure;
+        }
     }
 }

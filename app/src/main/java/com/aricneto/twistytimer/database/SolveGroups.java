@@ -1,6 +1,7 @@
 package com.aricneto.twistytimer.database;
 
 import com.aricneto.twistytimer.utils.PracticeMenu;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
 
 import android.content.Context;
 import android.database.sqlite.SQLiteDatabase;
@@ -19,8 +20,11 @@ public final class SolveGroups {
         if (ids.isEmpty()) return;
         List<String> types = new ArrayList<>();
         List<String> names = new ArrayList<>();
-        for (int i = 0; i < 12; i++) {
-            String type = PuzzleUtils.getPuzzleInPosition(i);
+        boolean moves = PuzzleUtils.TYPE_333_FMC.equals(current);
+        for (String type : PuzzleUtils.PUZZLE_TYPES) {
+            if (moves != PuzzleUtils.TYPE_333_FMC.equals(type)) continue;
+            if (PracticeEvents.needsSetup(type) && TwistyTimer.getDBHandler().getAllSubtypesFromType(type).isEmpty())
+                continue;
             types.add(type);
             names.add(context.getString(PuzzleUtils.getPuzzleNameFromType(type)));
         }
@@ -32,10 +36,12 @@ public final class SolveGroups {
                 .setItems(names.toArray(new String[0]), (dialog, index) -> {
                     String type = types.get(index);
                     List<String> categories = TwistyTimer.getDBHandler().getAllSubtypesFromType(type);
-                    categories.add("+ New category");
+                    var labels = new ArrayList<String>();
+                    for (String category : categories) labels.add(PracticeEvents.categoryLabel(context, type, category));
+                    if (!PracticeEvents.needsSetup(type)) labels.add("+ New category");
                     new PracticeMenu(context).setTitle(R.string.target_category)
-                            .setItems(categories.toArray(new String[0]), (picker, position) -> {
-                                if (position < categories.size() - 1) {
+                            .setItems(labels.toArray(new String[0]), (picker, position) -> {
+                                if (position < categories.size()) {
                                     moveTo(ids, type, categories.get(position));
                                     changed.run();
                                 } else {

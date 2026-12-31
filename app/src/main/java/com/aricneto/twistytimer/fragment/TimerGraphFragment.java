@@ -52,7 +52,6 @@ import androidx.loader.app.LoaderManager;
 import androidx.loader.content.Loader;
 
 import static com.aricneto.twistytimer.stats.AverageCalculator.tr;
-import static com.aricneto.twistytimer.utils.PuzzleUtils.convertTimeToString;
 
 /**
  * A simple {@link Fragment} subclass.
@@ -184,6 +183,7 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         if (DEBUG_ME) Log.d(TAG, "onCreateView(savedInstanceState=" + savedInstanceState + ")");
         final View root = inflater.inflate(R.layout.fragment_timer_graph, container, false);
         this.lineChartView = root.findViewById(R.id.linechart);
+        lineChartView.setRenderer(new com.aricneto.twistytimer.stats.HistoryRenderer(lineChartView));
         this.statsTabFavorite = root.findViewById(R.id.stats_tab_improvement);
         this.statsTabAverage = root.findViewById(R.id.stats_tab_average);
         this.statsTabOther = root.findViewById(R.id.stats_tab_other);
@@ -292,7 +292,14 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         axisLeft.setDrawAxisLineEnabled(false);
         axisLeft.setGridColor(gridColor);
         axisLeft.enableGridDashedLine(10, 8f, 0);
-        axisLeft.setValueFormatter(new TimeFormatter());
+        if (PuzzleUtils.TYPE_333_FMC.equals(currentPuzzle)) {
+            axisLeft.setValueFormatter((value, axis) -> com.aricneto.twistytimer.utils.MoveCount.format(value));
+            lineChartView.getDescription().setText(getString(R.string.fmc_moves_label));
+            lineChartView.getDescription().setTextColor(chartTextColor);
+            lineChartView.getDescription().setEnabled(true);
+        } else {
+            axisLeft.setValueFormatter(new TimeFormatter());
+        }
         axisLeft.setDrawLimitLinesBehindDataEnabled(true);
 
 
@@ -348,32 +355,12 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
             return false;
         });
         statsTabOther.setContentDescription("Other statistics. Hold for chart options and median.");
+        view.findViewById(R.id.chart_options).setOnClickListener(v -> showChartOptions());
         statsTabOther.setOnLongClickListener(v -> {
-            new PracticeMenu(requireContext()).setTitle("Chart and statistics")
-                    .setItems(new String[]{"Switch daily / per solve", "Median and trimmed average",
-                            "Average line 1", "Average line 2", "Average line 3"}, (dialog, option) -> {
-                        var preferences = com.aricneto.twistytimer.utils.Prefs.getPrefs();
-                        if (option == 1) {
-                            showDistribution();
-                            return;
-                        }
-                        if (option == 0) {
-                            preferences.edit().putBoolean("dailyChart", !preferences.getBoolean("dailyChart", false)).apply();
-                            requireActivity().recreate();
-                            return;
-                        }
-                        String[] colors = {"Theme", "Red", "Blue", "Teal", "Amber", "Violet"};
-                        int[] values = {0, 0xffef5350, 0xff4285f4, 0xff009688, 0xffffb300, 0xffab47bc};
-                        new PracticeMenu(requireContext())
-                                .setItems(colors, (picker, index) -> {
-                                    String key = "chartColor." + (option - 2);
-                                    if (index == 0) preferences.edit().remove(key).apply();
-                                    else preferences.edit().putInt(key, values[index]).apply();
-                                    requireActivity().recreate();
-                                }).show();
-                    }).show();
+            showChartOptions();
             return true;
         });
+
 
         highlightStatTab(statsTabFavorite);
         fadeStatTab(statsTabOther);
@@ -473,10 +460,44 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         int row = 0;
 
         for (String label : getResources().getStringArray(stringArrayRes)) {
+            if (PuzzleUtils.TYPE_333_FMC.equals(currentPuzzle)
+                    && label.equals(getString(R.string.graph_stats_label_total_time))) {
+                label = getString(R.string.fmc_total_moves);
+            }
             statList.add(new Stat(label, row));
             row++;
         }
         return statList;
+    }
+
+    private String formatResult(long value, int format) {
+        return PuzzleUtils.formatResult(currentPuzzle, value, format);
+    }
+
+    private void showChartOptions() {
+        new PracticeMenu(requireContext()).setTitle(R.string.chart_options)
+                .setItems(new String[]{"Switch daily / per solve", "Median and trimmed average",
+                        "Average line 1", "Average line 2", "Average line 3"}, (dialog, option) -> {
+                    var preferences = com.aricneto.twistytimer.utils.Prefs.getPrefs();
+                    if (option == 1) {
+                        showDistribution();
+                        return;
+                    }
+                    if (option == 0) {
+                        preferences.edit().putBoolean("dailyChart", !preferences.getBoolean("dailyChart", false)).apply();
+                        requireActivity().recreate();
+                        return;
+                    }
+                    String[] colors = {"Theme", "Red", "Blue", "Teal", "Amber", "Violet"};
+                    int[] values = {0, 0xffef5350, 0xff4285f4, 0xff009688, 0xffffb300, 0xffab47bc};
+                    new PracticeMenu(requireContext())
+                            .setItems(colors, (picker, index) -> {
+                                String key = "chartColor." + (option - 2);
+                                if (index == 0) preferences.edit().remove(key).apply();
+                                else preferences.edit().putInt(key, values[index]).apply();
+                                requireActivity().recreate();
+                            }).show();
+                }).show();
     }
 
     private void highlightStatTab(TextView tab) {
@@ -573,7 +594,11 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         chartStats.applyTo(lineChartView);
 
         // Animate and refresh the chart.
-        lineChartView.animateY(700, Easing.INSTANCE.getEaseInOutSine());
+        if (lineChartView.getData().getEntryCount() < 5000) {
+            lineChartView.animateY(700, Easing.INSTANCE.getEaseInOutSine());
+        } else {
+            lineChartView.invalidate();
+        }
     }
 
     /**
@@ -624,51 +649,51 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         // The adapter adds views in the list order, left -> right, top -> bottom, so if the order
         // is changed, times will be placed in the wrong spots on the grid!
 
-        statsList.add(new Stat(convertTimeToString(tr(stats.getAllTimeStdDeviation()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getAllTimeStdDeviation()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_GLOBAL, 0));
-        statsList.add(new Stat(convertTimeToString(tr(stats.getSessionStdDeviation()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getSessionStdDeviation()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_SESSION, 0));
 
         // Ao12
         // all time best
-        statsList.add(new Stat(convertTimeToString(
+        statsList.add(new Stat(formatResult(
                 tr(stats.getAverageOf(12, false)
                         .getBestAverage()), PuzzleUtils.FORMAT_DEFAULT),
                 Stat.SCOPE_GLOBAL, 1));
         // session best
-        statsList.add(new Stat(convertTimeToString(
+        statsList.add(new Stat(formatResult(
                 tr(stats.getAverageOf(12, true)
                         .getBestAverage()), PuzzleUtils.FORMAT_DEFAULT),
                 Stat.SCOPE_GLOBAL, 1));
 
         // Ao50
         // all time best
-        statsList.add(new Stat(convertTimeToString(
+        statsList.add(new Stat(formatResult(
                 tr(stats.getAverageOf(50, false)
                         .getBestAverage()), PuzzleUtils.FORMAT_DEFAULT),
                 Stat.SCOPE_GLOBAL, 2));
         // session best
-        statsList.add(new Stat(convertTimeToString(
+        statsList.add(new Stat(formatResult(
                 tr(stats.getAverageOf(50, true)
                         .getBestAverage()), PuzzleUtils.FORMAT_DEFAULT),
                 Stat.SCOPE_GLOBAL, 2));
 
         // Ao100
         // all time best
-        statsList.add(new Stat(convertTimeToString(
+        statsList.add(new Stat(formatResult(
                 tr(stats.getAverageOf(100, false)
                         .getBestAverage()), PuzzleUtils.FORMAT_DEFAULT),
                 Stat.SCOPE_GLOBAL, 3));
         // session best
-        statsList.add(new Stat(convertTimeToString(
+        statsList.add(new Stat(formatResult(
                 tr(stats.getAverageOf(100, true)
                         .getBestAverage()), PuzzleUtils.FORMAT_DEFAULT),
                 Stat.SCOPE_GLOBAL, 3));
 
         // Best time
-        statsList.add(new Stat(convertTimeToString(tr(stats.getAllTimeBestTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getAllTimeBestTime()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_GLOBAL, 4));
-        statsList.add(new Stat(convertTimeToString(tr(stats.getSessionBestTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getSessionBestTime()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_SESSION, 4));
 
         // Num solves
@@ -689,9 +714,9 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         for (boolean session : new boolean[]{true, false}) {
             var distribution = stats.distribution(session);
             text.append(session ? "Session" : "All-time").append("\nMedian   ")
-                    .append(convertTimeToString(tr(distribution.median()), PuzzleUtils.FORMAT_DEFAULT))
+                    .append(formatResult(tr(distribution.median()), PuzzleUtils.FORMAT_DEFAULT))
                     .append("\nTrimmed average   ")
-                    .append(convertTimeToString(tr(distribution.trimmed(trim)), PuzzleUtils.FORMAT_DEFAULT))
+                    .append(formatResult(tr(distribution.trimmed(trim)), PuzzleUtils.FORMAT_DEFAULT))
                     .append("\n\n");
         }
         text.append("Median is the middle successful time. Trimmed averages remove ")
@@ -710,29 +735,29 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         // DO NOT CHANGE THE ORDER!
         // The adapter adds views in the list order, left -> right, top -> bottom, so if the order
         // is changed, times will be placed in the wrong spots on the grid!
-        statsList.add(new Stat(convertTimeToString(tr(stats.getAllTimeBestTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getAllTimeBestTime()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_GLOBAL, 0));
-        statsList.add(new Stat(convertTimeToString(tr(stats.getSessionBestTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getSessionBestTime()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_SESSION, 0));
 
-        statsList.add(new Stat(convertTimeToString(tr(stats.getAllTimeWorstTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getAllTimeWorstTime()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_GLOBAL, 1));
-        statsList.add(new Stat(convertTimeToString(tr(stats.getSessionWorstTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getSessionWorstTime()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_SESSION, 1));
 
-        statsList.add(new Stat(convertTimeToString(tr(stats.getAllTimeStdDeviation()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getAllTimeStdDeviation()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_GLOBAL, 2));
-        statsList.add(new Stat(convertTimeToString(tr(stats.getSessionStdDeviation()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getSessionStdDeviation()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_SESSION, 2));
 
-        statsList.add(new Stat(convertTimeToString(tr(stats.getAllTimeMeanTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getAllTimeMeanTime()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_GLOBAL, 3));
-        statsList.add(new Stat(convertTimeToString(tr(stats.getSessionMeanTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getSessionMeanTime()), PuzzleUtils
                 .FORMAT_DEFAULT), Stat.SCOPE_SESSION, 3));
 
-        statsList.add(new Stat(convertTimeToString(tr(stats.getAllTimeTotalTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getAllTimeTotalTime()), PuzzleUtils
                 .FORMAT_LARGE), Stat.SCOPE_GLOBAL, 4));
-        statsList.add(new Stat(convertTimeToString(tr(stats.getSessionTotalTime()), PuzzleUtils
+        statsList.add(new Stat(formatResult(tr(stats.getSessionTotalTime()), PuzzleUtils
                 .FORMAT_LARGE), Stat.SCOPE_SESSION, 4));
 
         statsList.add(new Stat(String.format(Locale.getDefault(), "%,d", stats.getAllTimeNumSolves()),
@@ -758,17 +783,17 @@ public class TimerGraphFragment extends Fragment implements StatisticsCache.Stat
         ArrayList<Stat> statsList = new ArrayList<>(3 * 6);
         for (int row = 0; row < 6; row++) {
             // best all time
-            statsList.add(new Stat(convertTimeToString(
+            statsList.add(new Stat(formatResult(
                     tr(stats.getAverageOf(averageNumbers[row], false)
                             .getBestAverage()), PuzzleUtils.FORMAT_DEFAULT),
                     Stat.SCOPE_GLOBAL, row));
             // session best
-            statsList.add(new Stat(convertTimeToString(
+            statsList.add(new Stat(formatResult(
                     tr(stats.getAverageOf(averageNumbers[row], true)
                             .getBestAverage()), PuzzleUtils.FORMAT_DEFAULT),
                     Stat.SCOPE_GLOBAL, row));
             // current
-            statsList.add(new Stat(convertTimeToString(
+            statsList.add(new Stat(formatResult(
                     tr(stats.getAverageOf(averageNumbers[row], true)
                             .getCurrentAverage()), PuzzleUtils.FORMAT_DEFAULT),
                     Stat.SCOPE_CURRENT, row));

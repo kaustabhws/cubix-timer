@@ -35,6 +35,8 @@ import com.aricneto.twistytimer.items.Solve;
 import com.aricneto.twistytimer.listener.DialogListener;
 import com.aricneto.twistytimer.utils.AnimUtils;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
+import com.aricneto.twistytimer.utils.MoveCount;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
 import com.aricneto.twistytimer.utils.ScrambleGenerator;
 import com.aricneto.twistytimer.utils.TTIntent;
 import com.aricneto.twistytimer.utils.ThemeUtils;
@@ -70,7 +72,7 @@ public class TimeDialog extends DialogFragment {
 
             switch (view.getId()) {
                 case R.id.overflowButton:
-                    ActionMenu popupMenu = new ActionMenu(overflowButton, solve.isHistory() ? R.menu.menu_list_detail_history : R.menu.menu_list_detail);
+                    ActionMenu popupMenu = new ActionMenu(overflowButton, solve.isHistory() ? R.menu.menu_list_detail_history : R.menu.menu_list_detail, android.graphics.Color.WHITE);
                     popupMenu.setOnMenuItemClickListener(new androidx.appcompat.widget.PopupMenu.OnMenuItemClickListener() {
                         @Override
                         public boolean onMenuItemClick(MenuItem item) {
@@ -88,9 +90,17 @@ public class TimeDialog extends DialogFragment {
                                 case R.id.share:
                                     Intent shareIntent = new Intent();
                                     shareIntent.setAction(Intent.ACTION_SEND);
-                                    shareIntent.putExtra(Intent.EXTRA_TEXT, PuzzleUtils.convertTimeToString(solve.getTime(), PuzzleUtils.FORMAT_DEFAULT) + "s.\n" + solve.getComment() + "\n" + solve.getScramble()
-                                            + (PuzzleUtils.isSupportedPuzzle(solve.getPuzzle()) && !android.text.TextUtils.isEmpty(solve.getScramble())
-                                            ? "\n" + com.aricneto.twistytimer.puzzle.ScrambleQueue.link(solve.getPuzzle(), solve.getScramble()) : ""));
+                                    String type = solve.getPuzzle();
+                                    if (PuzzleUtils.TYPE_ALGORITHM_PRACTICE.equals(type)) {
+                                        type = PracticeEvents.cubeType(type, solve.getSubtype());
+                                    }
+                                    String result = PuzzleUtils.TYPE_333_FMC.equals(solve.getPuzzle())
+                                            ? moveCountLabel()
+                                            : PuzzleUtils.convertTimeToString(solve.getTime(), PuzzleUtils.FORMAT_DEFAULT) + "s.";
+                                    shareIntent.putExtra(Intent.EXTRA_TEXT, result + "\n" + solve.getComment() + "\n" + solve.getScramble()
+                                            + (PuzzleUtils.isSupportedPuzzle(type) && !PracticeEvents.needsSetup(type)
+                                            && !android.text.TextUtils.isEmpty(solve.getScramble())
+                                            ? "\n" + com.aricneto.twistytimer.puzzle.ScrambleQueue.link(type, solve.getScramble()) : ""));
                                     shareIntent.setType("text/plain");
                                     getContext().startActivity(shareIntent);
                                     break;
@@ -119,6 +129,10 @@ public class TimeDialog extends DialogFragment {
                     popupMenu.show();
                     break;
                 case R.id.editButton:
+                    if (PuzzleUtils.TYPE_333_FMC.equals(solve.getPuzzle())) {
+                        editMoveCount();
+                        break;
+                    }
                     ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                             .title(R.string.select_penalty)
                             .singleChoice(R.array.array_penalties, solve.getPenalty(), which -> {
@@ -170,6 +184,41 @@ public class TimeDialog extends DialogFragment {
         }
     };
     private Context mContext;
+
+    private String moveCountLabel() {
+        if (solve.getPenalty() == PuzzleUtils.PENALTY_DNF) return "DNF";
+        int moves = solve.getTime() / 1000;
+        return getResources().getQuantityString(R.plurals.fmc_moves, moves, moves);
+    }
+
+    private void editMoveCount() {
+        int moves = solve.getTime() / 1000;
+        TimerDialog dialog = ThemeUtils.roundDialog(mContext, new TimerDialog(mContext)
+                .title(R.string.edit_move_count)
+                .input(getString(R.string.fmc_moves_label), moves > 0 ? String.valueOf(moves) : "",
+                        false, (ignored, input) -> {})
+                .inputType(InputType.TYPE_CLASS_NUMBER)
+                .neutralText(R.string.fmc_mark_dnf)
+                .onNeutral((d, which) -> {
+                    solve.setPenalty(PuzzleUtils.PENALTY_DNF);
+                    TwistyTimer.getDBHandler().updateSolve(solve);
+                    updateList();
+                }));
+        dialog.show();
+        var input = dialog.getInputEditText();
+        dialog.getButton(TimerDialog.BUTTON_POSITIVE).setOnClickListener(v -> {
+            try {
+                solve.setTime(MoveCount.parse(input.getText().toString()));
+            } catch (NumberFormatException invalid) {
+                input.setError(getString(R.string.invalid_move_count));
+                return;
+            }
+            solve.setPenalty(PuzzleUtils.NO_PENALTY);
+            TwistyTimer.getDBHandler().updateSolve(solve);
+            updateList();
+            dialog.dismiss();
+        });
+    }
 
     public static TimeDialog newInstance(long id) {
         TimeDialog timeDialog = new TimeDialog();
@@ -223,10 +272,16 @@ public class TimeDialog extends DialogFragment {
         if (matchedSolve != null) {
             solve = matchedSolve;
 
-            timeText.setText(Html.fromHtml(PuzzleUtils.convertTimeToString(solve.getTime(), PuzzleUtils.FORMAT_SMALL_MILLI)));
+            boolean fmc = PuzzleUtils.TYPE_333_FMC.equals(solve.getPuzzle());
+            timeText.setText(fmc ? moveCountLabel()
+                    : Html.fromHtml(PuzzleUtils.convertTimeToString(solve.getTime(), PuzzleUtils.FORMAT_SMALL_MILLI)));
+            if (fmc) {
+                editButton.setContentDescription(getText(R.string.edit_move_count));
+                androidx.appcompat.widget.TooltipCompat.setTooltipText(editButton, getText(R.string.edit_move_count));
+            }
             dateText.setText(new DateTime(solve.getDate()).toString("d MMM y'\n'H':'mm"));
 
-            int cubes = com.aricneto.twistytimer.puzzle.PracticeEvents.count(solve.getSubtype());
+            int cubes = PracticeEvents.count(solve.getPuzzle(), solve.getSubtype());
             boolean multi = cubes > 1 && !android.text.TextUtils.isEmpty(solve.getScramble());
             if (multi) {
                 scrambleText.setText(getString(R.string.multi_open, solve.getScramble().split("\\n").length));
@@ -242,7 +297,9 @@ public class TimeDialog extends DialogFragment {
                 scrambleText.setOnClickListener(clickListener);
             }
 
-            if (solve.getPenalty() == PuzzleUtils.PENALTY_DNF)
+            if (fmc)
+                penaltyText.setVisibility(View.GONE);
+            else if (solve.getPenalty() == PuzzleUtils.PENALTY_DNF)
                 penaltyText.setText("DNF");
             else if (PuzzleUtils.penaltySeconds(solve.getPenalty()) > 0)
                 penaltyText.setText("+" + PuzzleUtils.penaltySeconds(solve.getPenalty()));
@@ -274,7 +331,7 @@ public class TimeDialog extends DialogFragment {
         super.onViewCreated(view, savedInstanceState);
         if (solve == null) {
             dismiss();
-        } else if (com.aricneto.twistytimer.puzzle.PracticeEvents.count(solve.getSubtype()) == 1
+        } else if (PracticeEvents.count(solve.getPuzzle(), solve.getSubtype()) == 1
                 && !android.text.TextUtils.isEmpty(solve.getScramble())) {
             new GenerateScrambleImage().execute();
         }
@@ -313,7 +370,7 @@ public class TimeDialog extends DialogFragment {
 
         @Override
         protected Drawable doInBackground(Void... voids) {
-            ScrambleGenerator generator = new ScrambleGenerator(solve.getPuzzle());
+            ScrambleGenerator generator = new ScrambleGenerator(solve.getPuzzle(), solve.getSubtype());
             return generator.generateImageFromScramble(
                     PreferenceManager.getDefaultSharedPreferences(TwistyTimer.getAppContext()),
                     solve.getScramble());

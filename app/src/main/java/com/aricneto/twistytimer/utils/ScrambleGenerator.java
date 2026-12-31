@@ -8,6 +8,7 @@ import java.util.Map;
 import org.worldcubeassociation.tnoodle.svglite.Color;
 
 import com.aricneto.twistytimer.puzzle.NbyNCubePuzzle;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
 import com.caverock.androidsvg.SVG;
 import com.caverock.androidsvg.SVGParseException;
 
@@ -18,10 +19,14 @@ import org.worldcubeassociation.tnoodle.puzzle.ClockPuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.FaceTurningOctahedronPuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.FourByFourCubePuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.MegaminxPuzzle;
+import org.worldcubeassociation.tnoodle.puzzle.NoInspectionFiveByFiveCubePuzzle;
+import org.worldcubeassociation.tnoodle.puzzle.NoInspectionFourByFourCubePuzzle;
+import org.worldcubeassociation.tnoodle.puzzle.NoInspectionThreeByThreeCubePuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.PyraminxPuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.SkewbPuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.SquareOnePuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.ThreeByThreeCubePuzzle;
+import org.worldcubeassociation.tnoodle.puzzle.ThreeByThreeCubeFewestMovesPuzzle;
 import org.worldcubeassociation.tnoodle.puzzle.TwoByTwoCubePuzzle;
 
 /**
@@ -32,13 +37,35 @@ public class ScrambleGenerator {
     private String puzzleType;
 
     public ScrambleGenerator(String type) {
-        puzzleType = type;
+        this(type, "");
+    }
+
+    public ScrambleGenerator(String type, String category) {
+        puzzleType = PracticeEvents.cubeType(type, category);
         switch (type) {
+            case PuzzleUtils.TYPE_333_FMC:
+                puzzle = new ThreeByThreeCubeFewestMovesPuzzle();
+                break;
+            case PuzzleUtils.TYPE_333_BLD:
+            case PuzzleUtils.TYPE_MULTI_BLD:
+                puzzle = new NoInspectionThreeByThreeCubePuzzle();
+                break;
+            case PuzzleUtils.TYPE_444_BLD:
+                puzzle = new NoInspectionFourByFourCubePuzzle();
+                break;
+            case PuzzleUtils.TYPE_555_BLD:
+                puzzle = new NoInspectionFiveByFiveCubePuzzle();
+                break;
+            case PuzzleUtils.TYPE_ALGORITHM_PRACTICE:
+                puzzle = PuzzleUtils.TYPE_222.equals(puzzleType)
+                        ? new TwoByTwoCubePuzzle() : new ThreeByThreeCubePuzzle();
+                break;
             case PuzzleUtils.TYPE_222:
                 puzzle = new TwoByTwoCubePuzzle();
                 break;
             case "OLL":
             case "PLL":
+            case PuzzleUtils.TYPE_333_OH:
             case PuzzleUtils.TYPE_333:
                 puzzle = new ThreeByThreeCubePuzzle();
                 break;

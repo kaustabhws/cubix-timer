@@ -320,19 +320,57 @@ public class PracticeTest {
     }
 
     @Test public void eventSettings() {
-        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.blindfolded("333","3x3 blindfolded"));
-        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.blindfolded("444","4x4 blindfolded"));
-        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.blindfolded("555","5x5 blindfolded"));
-        assertEquals(10,com.aricneto.twistytimer.puzzle.PracticeEvents.count("Multi-blind / 10"));
-        assertEquals(1,com.aricneto.twistytimer.puzzle.PracticeEvents.count("Multi-blind / 99999"));
-        assertEquals(1,com.aricneto.twistytimer.puzzle.PracticeEvents.count("Normal"));
-        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.isManual("Custom / Test"));
+        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.blindfolded("333bf"));
+        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.blindfolded("444bf"));
+        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.blindfolded("555bf"));
+        assertFalse(com.aricneto.twistytimer.puzzle.PracticeEvents.blindfolded("333oh"));
+        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.blindfolded("333mbf"));
+        assertEquals(10,com.aricneto.twistytimer.puzzle.PracticeEvents.count("333mbf", "Multi-blind / 10"));
+        assertEquals(1,com.aricneto.twistytimer.puzzle.PracticeEvents.count("333mbf", "Multi-blind / 99999"));
+        assertEquals(1,com.aricneto.twistytimer.puzzle.PracticeEvents.count("333mbf", "Normal"));
+        assertTrue(com.aricneto.twistytimer.puzzle.PracticeEvents.isManual("custom"));
         for (String name : new String[]{"2x2 OLL", "2x2 PBL"}) {
             for (String solution : com.aricneto.twistytimer.puzzle.PracticeAlgorithms.cases(name)) {
                 assertNotNull(new ScrambleGenerator("222").generateImageFromScramble(Prefs.getPrefs(),
                         com.aricneto.twistytimer.puzzle.PracticeAlgorithms.inverse(solution)));
             }
         }
+    }
+
+    @Test public void legacyPracticeMovesWithNamedSessions() throws Exception {
+        var handler = TwistyTimer.getDBHandler();
+        try (var db = android.database.sqlite.SQLiteDatabase.create(null)) {
+            handler.onCreate(db);
+            db.execSQL("INSERT INTO times VALUES "
+                    + "(1,'333','Normal',15000,10,'U F',0,'regular',0),"
+                    + "(2,'333','3x3 blindfolded',25000,11,'U2 F2',0,'blindfolded',1),"
+                    + "(3,'333','Multi-blind / 3',35000,12,'R U',0,'multi',0),"
+                    + "(4,'222','Practice / 2x2 OLL',5000,13,'R2 U2',0,'case',0),"
+                    + "(5,'333','Custom / Mirror',5000,14,'L2 U2',0,'custom',1),"
+                    + "(6,'444','4x4 blindfolded',5000,15,'L2 U2',0,'blind',1),"
+                    + "(7,'555','5x5 blindfolded',5000,16,'L2 U2',0,'blind',1)");
+            com.aricneto.twistytimer.database.SolveGroups.changeSession(db, "333", "Multi-blind / 3", "Batch", true);
+            com.aricneto.twistytimer.database.SolveGroups.changeSession(db, "333", "Multi-blind / 3", "Batch", false);
+            handler.onUpgrade(db, 10, 11);
+            try (var rows = db.rawQuery("SELECT type, comment, history FROM times ORDER BY _id", null)) {
+                for (String type : new String[]{"333", "333bf", "333mbf", "alg-practice", "custom", "444bf", "555bf"}) {
+                    assertTrue(rows.moveToNext());
+                    assertEquals(type, rows.getString(0));
+                    if (type.equals("333mbf")) {
+                        assertEquals("multi", rows.getString(1));
+                        assertEquals(0, rows.getInt(2));
+                    }
+                }
+                assertFalse(rows.moveToNext());
+            }
+            assertEquals(1, android.database.DatabaseUtils.queryNumEntries(db, "sessions",
+                    "type='333mbf' AND name='Batch' AND category='Multi-blind / 3'"));
+            assertEquals(1, android.database.DatabaseUtils.queryNumEntries(db, "active_sessions",
+                    "type='333mbf' AND category='Multi-blind / 3'"));
+            assertEquals(1, android.database.DatabaseUtils.queryNumEntries(db, "members", "solve=3 AND stamp=12"));
+        }
+        var snapshot = new org.json.JSONObject("{\"version\":1,\"times\":[[\"333\",\"Custom / Mirror\",5000,11,\"R U\",0,\"\",0]]}");
+        assertEquals("custom", com.aricneto.twistytimer.database.PracticeExchange.decode(snapshot).get(0).getPuzzle());
     }
 
     @Test public void switchToFto() {

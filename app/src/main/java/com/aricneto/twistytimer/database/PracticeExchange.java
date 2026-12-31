@@ -5,6 +5,7 @@ import android.net.Uri;
 import android.provider.DocumentsContract;
 import com.aricneto.twistytimer.TwistyTimer;
 import com.aricneto.twistytimer.items.Solve;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
 import com.aricneto.twistytimer.utils.Prefs;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
 import org.json.JSONArray;
@@ -36,8 +37,8 @@ public final class PracticeExchange {
             String event = options == null ? "333" : options.optString("scrType","333");
             String type = puzzle(event);
             if (type == null) {
-                type = PuzzleUtils.TYPE_333;
-                name = "Custom / " + event + " / " + name;
+                type = PuzzleUtils.TYPE_CUSTOM;
+                name = PracticeEvents.customCategory(event + " / " + name);
             }
             JSONArray entries = data.getJSONArray(key);
             for (int i = 0; i < entries.length(); i++) {
@@ -72,27 +73,53 @@ public final class PracticeExchange {
             case "clkwca": return PuzzleUtils.TYPE_CLOCK;
             case "mgmp": return PuzzleUtils.TYPE_MEGA;
             case "sqrs": return PuzzleUtils.TYPE_SQUARE1;
-            case "333oh": case "333ni": return PuzzleUtils.TYPE_333;
+            case "333ni": return PuzzleUtils.TYPE_333_BLD;
+            case "444bld": return PuzzleUtils.TYPE_444_BLD;
+            case "555bld": return PuzzleUtils.TYPE_555_BLD;
             default: return PuzzleUtils.isSupportedPuzzle(event) ? event : null;
         }
     }
 
+    private static final String SYNC_SCHEMA = "CREATE TABLE IF NOT EXISTS synced_solves("
+            + "device TEXT, date INTEGER, scramble TEXT, PRIMARY KEY(device,date,scramble)) WITHOUT ROWID";
+
     public static int merge(List<Solve> solves) {
+        return merge(solves, null);
+    }
+
+    // Folder sync is additive. Explicit imports may restore a deleted solve, but an older
+    // snapshot uploaded by a peer must never silently undo a local deletion.
+    private static int merge(List<Solve> solves, String device) {
         var handler = TwistyTimer.getDBHandler();
         var db = handler.getWritableDatabase();
         db.beginTransaction();
         int inserted = 0;
         try {
             db.execSQL("CREATE INDEX IF NOT EXISTS practice_date ON times(date)");
-            for (Solve solve : solves) {
-                // A time edit, penalty change or category move must not resurrect the old
-                // copy from a remote snapshot. Use the immutable timestamp and scramble.
-                try (var same = db.rawQuery("SELECT 1 FROM times WHERE date=? AND scramble=? AND penalty!=? LIMIT 1",
-                        new String[]{String.valueOf(solve.getDate()), solve.getScramble(),
-                                String.valueOf(PuzzleUtils.PENALTY_HIDETIME)})) {
-                    if (same.moveToFirst() && !solve.getScramble().isEmpty()) continue;
-                }
-                if (!handler.solveExists(solve)) {
+            if (device != null) {
+                db.execSQL(SYNC_SCHEMA);
+            }
+            // One indexed lookup per record, with no per-row CursorWindow allocation.
+            String existing = "SELECT EXISTS(SELECT 1 FROM times WHERE date=? AND "
+                    + "((type=? AND subtype=? AND time=?) OR (? != '' AND scramble=? AND penalty!=?)))";
+            String previouslySynced = " OR EXISTS(SELECT 1 FROM synced_solves WHERE device=? AND date=? AND scramble=?)";
+            try (var exists = db.compileStatement(existing + (device == null ? "" : previouslySynced))) {
+                for (Solve solve : solves) {
+                    String scramble = solve.getScramble() == null ? "" : solve.getScramble();
+                    exists.bindLong(1, solve.getDate());
+                    exists.bindString(2, solve.getPuzzle());
+                    exists.bindString(3, solve.getSubtype());
+                    exists.bindLong(4, solve.getTime() / 10 * 10);
+                    exists.bindString(5, scramble);
+                    exists.bindString(6, scramble);
+                    exists.bindLong(7, PuzzleUtils.PENALTY_HIDETIME);
+                    if (device != null) {
+                        exists.bindString(8, device);
+                        exists.bindLong(9, solve.getDate());
+                        exists.bindString(10, scramble);
+                    }
+                    if (exists.simpleQueryForLong() != 0) continue;
+                    if (device != null) solve.setHistory(true);
                     if (handler.addSolve(solve) < 0) throw new android.database.SQLException();
                     inserted++;
                 }
@@ -124,13 +151,14 @@ public final class PracticeExchange {
         List<Solve> result = new ArrayList<>();
         for (int i = 0; i < records.length(); i++) {
             JSONArray row = records.getJSONArray(i);
-            String type = row.getString(0);
+            String category = row.getString(1);
+            String type = PracticeEvents.legacyType(row.getString(0), category);
             int penalty = row.getInt(5);
             if (!(PuzzleUtils.isSupportedPuzzle(type) || type.equals("OLL") || type.equals("PLL"))
                     || row.getInt(2) < 0 || penalty < 0 || penalty >= PuzzleUtils.PENALTY_HIDETIME)
                 throw new JSONException("Invalid solve");
-            result.add(new Solve(row.getInt(2), type, row.getString(1), row.getLong(3), row.optString(4, ""),
-                    penalty, row.optString(6, ""), true));
+            result.add(new Solve(row.getInt(2), type, category, row.getLong(3), row.optString(4, ""),
+                    penalty, row.optString(6, ""), row.optInt(7, 1) != 0));
         }
         return result;
     }
@@ -239,12 +267,13 @@ public final class PracticeExchange {
         for (String file : latest.values()) {
             if (Thread.currentThread().isInterrupted()) throw new InterruptedException();
             if (!file.startsWith(prefix) && !prefs.getBoolean("merged." + file, false)) {
-                added += merge(decode(read(context, files.get(file))));
+                added += merge(decode(read(context, files.get(file))), device);
                 prefs.edit().putBoolean("merged." + file, true).apply();
             }
         }
         if (Thread.currentThread().isInterrupted() || !path.equals(prefs.getString("practiceFolder", null)))
             throw new InterruptedException();
+        var db = TwistyTimer.getDBHandler().getWritableDatabase();
         JSONObject data = snapshot();
         String json = data.toString();
         if (json.length() > 64000000) throw new IOException("Snapshot too large");
@@ -255,10 +284,41 @@ public final class PracticeExchange {
             try (var writer = new OutputStreamWriter(java.util.Objects.requireNonNull(resolver.openOutputStream(uri)), "UTF-8")) {
                 writer.write(json);
             }
-            if (!json.equals(read(context, uri).toString())) throw new IOException("Incomplete backup");
+            try (var reader = new InputStreamReader(java.util.Objects.requireNonNull(
+                    resolver.openInputStream(uri)), "UTF-8")) {
+                char[] buffer = new char[8192];
+                int offset = 0;
+                int read;
+                while ((read = reader.read(buffer)) != -1) {
+                    for (int i = 0; i < read; i++) {
+                        if (offset >= json.length() || buffer[i] != json.charAt(offset++))
+                            throw new IOException("Incomplete backup");
+                    }
+                }
+                if (offset != json.length()) throw new IOException("Incomplete backup");
+            }
         } catch (Exception failure) {
             try { DocumentsContract.deleteDocument(resolver, uri); } catch (Exception ignored) {}
             throw failure;
+        }
+        // Remember exactly the exported identities, even if a solve changed during I/O.
+        db.beginTransactionNonExclusive();
+        try {
+            db.execSQL(SYNC_SCHEMA);
+            try (var remember = db.compileStatement(
+                    "INSERT OR IGNORE INTO synced_solves(device,date,scramble) VALUES(?,?,?)")) {
+                remember.bindString(1, device);
+                JSONArray rows = data.getJSONArray("times");
+                for (int i = 0; i < rows.length(); i++) {
+                    JSONArray row = rows.getJSONArray(i);
+                    remember.bindLong(2, row.getLong(3));
+                    remember.bindString(3, row.getString(4));
+                    remember.executeInsert();
+                }
+            }
+            db.setTransactionSuccessful();
+        } finally {
+            db.endTransaction();
         }
         prefs.edit().putLong("lastPracticeSync", System.currentTimeMillis()).apply();
         return added;

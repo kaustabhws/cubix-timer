@@ -35,19 +35,22 @@ public final class ActionMenu extends BaseAdapter {
     private PopupMenu.OnMenuItemClickListener listener;
 
     public ActionMenu(View anchor, int menuId) {
+        this(anchor, menuId, ThemeUtils.fetchAttrColor(anchor.getContext(), R.attr.colorActionBar));
+    }
+
+    public ActionMenu(View anchor, int menuId, int background) {
         this.anchor = anchor;
         Context context = anchor.getContext();
         PopupMenu model = new PopupMenu(context, anchor);
         model.inflate(menuId);
         root = model.getMenu();
         current = root;
-        int base =
-                ColorUtils.setAlphaComponent(
-                        ThemeUtils.fetchAttrColor(context, R.attr.colorMainGradientEnd), 255);
-        boolean dark = ColorUtils.calculateLuminance(base) < 0.38;
-        surface = ColorUtils.blendARGB(dark ? 0xff202229 : 0xfff7f8fc, base, 0.09f);
-        ink = dark ? 0xfff5f6ff : 0xff191c25;
-        accent = ColorUtils.blendARGB(ink, base, 0.22f);
+        surface = ColorUtils.setAlphaComponent(background, 255);
+        int themedText = ThemeUtils.fetchAttrColor(context, R.attr.colorActionBarText);
+        int fallback = ColorUtils.calculateLuminance(surface) > 0.179 ? Color.BLACK : Color.WHITE;
+        ink = ColorUtils.calculateContrast(themedText, surface) >= 4.5 ? themedText : fallback;
+        int muted = ColorUtils.blendARGB(ink, surface, 0.16f);
+        accent = ColorUtils.calculateContrast(muted, surface) >= 4.5 ? muted : ink;
         GradientDrawable card = new GradientDrawable();
         card.setColor(surface);
         card.setCornerRadius(dp(22));

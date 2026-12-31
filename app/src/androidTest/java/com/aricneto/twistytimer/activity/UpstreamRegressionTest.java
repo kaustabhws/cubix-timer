@@ -81,12 +81,48 @@ public class UpstreamRegressionTest {
     }
 
     @Test
+    public void backgroundAndRapidRestartKeepTimerAccurate() {
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            waitUi();
+            long[] started = {0};
+            screen.onActivity(a -> {
+                started[0] = SystemClock.elapsedRealtime();
+                call(timer(a), "startChronometer");
+            });
+            screen.moveToState(androidx.lifecycle.Lifecycle.State.CREATED);
+            SystemClock.sleep(500);
+            screen.moveToState(androidx.lifecycle.Lifecycle.State.RESUMED);
+            screen.onActivity(a -> {
+                var fragment = timer(a);
+                var clock = (com.aricneto.twistytimer.layout.ChronometerMilli) get(fragment, "chronometer");
+                call(fragment, "stopChronometer");
+                assertEquals(SystemClock.elapsedRealtime() - started[0], clock.getElapsedTime(), 100);
+                for (int i = 0; i < 10; i++) {
+                    long before = SystemClock.elapsedRealtime();
+                    call(fragment, "startChronometer");
+                    SystemClock.sleep(90);
+                    call(fragment, "stopChronometer");
+                    assertEquals(SystemClock.elapsedRealtime() - before, clock.getElapsedTime(), 50);
+                }
+            });
+        }
+    }
+
+    @Test
     public void chartOptionsRequireSingleFingerHold() {
         try (var screen = ActivityScenario.launch(MainActivity.class)) {
             screen.onActivity(activity ->
                     ((ViewPager) activity.findViewById(R.id.pager)).setCurrentItem(2, false));
             waitUi();
             screen.onActivity(activity -> {
+                View button = activity.findViewById(R.id.chart_options);
+                assertTrue(button.isShown() && button.isClickable());
+                var tab = (TextView) activity.findViewById(R.id.stats_tab_improvement);
+                int original = tab.getCurrentTextColor();
+                activity.findViewById(R.id.stats_tab_average).performClick();
+                tab.performClick();
+                assertEquals(original, tab.getCurrentTextColor());
+                assertTrue(tab.getRight() + ((View) tab.getParent()).getLeft() <= button.getLeft());
                 View chart = activity.findViewById(R.id.linechart);
                 long now = SystemClock.uptimeMillis();
                 chartTouch(chart, now, MotionEvent.ACTION_DOWN, 1);
@@ -142,21 +178,223 @@ public class UpstreamRegressionTest {
     }
 
     @Test
+    public void scrambleAnimationFitsDiagramAndStopsWhenHidden() {
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            waitUi();
+            long deadline = SystemClock.elapsedRealtime() + 15000;
+            boolean[] loaded = {false};
+            do {
+                screen.onActivity(a -> {
+                    var loader = (com.airbnb.lottie.LottieAnimationView) a.findViewById(R.id.progressSpinner);
+                    if (loader == null || loader.getComposition() == null || loader.isShown()) return;
+                    View diagram = a.findViewById(R.id.scramble_img);
+                    assertEquals(diagram.getWidth(), loader.getWidth());
+                    assertEquals(diagram.getHeight(), loader.getHeight());
+                    assertTrue(loader.getComposition().getDuration() > 1000);
+                    assertFalse(loader.isAnimating());
+                    diagram.setVisibility(View.INVISIBLE);
+                    loader.setVisibility(View.VISIBLE);
+                    loaded[0] = true;
+                });
+                SystemClock.sleep(100);
+            } while (!loaded[0] && SystemClock.elapsedRealtime() < deadline);
+            assertTrue(loaded[0]);
+            waitUi();
+            screen.onActivity(a -> {
+                var loader = (com.airbnb.lottie.LottieAnimationView) a.findViewById(R.id.progressSpinner);
+                if (android.os.Build.VERSION.SDK_INT >= 26 && android.animation.ValueAnimator.areAnimatorsEnabled()) assertTrue(loader.isAnimating());
+                loader.setVisibility(View.INVISIBLE);
+                a.findViewById(R.id.scramble_img).setVisibility(View.VISIBLE);
+            });
+            waitUi();
+            screen.onActivity(a -> assertFalse(((com.airbnb.lottie.LottieAnimationView)
+                    a.findViewById(R.id.progressSpinner)).isAnimating()));
+        }
+    }
+
+    @Test
+    public void coldClockAndFtoUseCurrentDiagramAndSaveTheirOwnScramble() {
+        String previous = Prefs.getString(R.string.pk_last_used_puzzle, null);
+        Prefs.edit().putString(R.string.pk_last_used_puzzle, PuzzleUtils.TYPE_CLOCK).apply();
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            for (String type : new String[]{PuzzleUtils.TYPE_CLOCK, PuzzleUtils.TYPE_FTO,
+                    PuzzleUtils.TYPE_333, PuzzleUtils.TYPE_CLOCK, PuzzleUtils.TYPE_FTO}) {
+                screen.onActivity(a -> {
+                    var main = (com.aricneto.twistytimer.fragment.TimerFragmentMain)
+                            find(a.getSupportFragmentManager(), "TimerFragmentMain");
+                    main.onUpdateDialog(type);
+                });
+                long limit = SystemClock.uptimeMillis() + 25000;
+                String[] moves = {null};
+                do {
+                    waitUi();
+                    screen.onActivity(a -> {
+                        var page = timer(a);
+                        if (page == null || !type.equals(get(page, "currentPuzzle"))) return;
+                        String scramble = (String) get(page, "realScramble");
+                        if (scramble != null && !scramble.isEmpty()) moves[0] = scramble;
+                    });
+                } while (moves[0] == null && SystemClock.uptimeMillis() < limit);
+                assertNotNull(type, moves[0]);
+                screen.onActivity(a -> {
+                    var generator = new com.aricneto.twistytimer.utils.ScrambleGenerator(type);
+                    assertNotNull(type, generator.generateImageFromScramble(Prefs.getPrefs(), moves[0]));
+                    var page = timer(a);
+                    call(page, "startChronometer");
+                    SystemClock.sleep(105);
+                    call(page, "stopChronometer");
+                    call(page, "addNewSolve");
+                    Solve solve = (Solve) get(page, "currentSolve");
+                    var db = TwistyTimer.getDBHandler();
+                    try {
+                        assertEquals(type, db.getSolve(solve.getId()).getPuzzle());
+                        assertEquals(moves[0], db.getSolve(solve.getId()).getScramble());
+                    } finally {
+                        db.deleteSolveByID(solve.getId());
+                    }
+                });
+                waitUi();
+            }
+        } finally {
+            Prefs.edit().putString(R.string.pk_last_used_puzzle, previous).apply();
+        }
+    }
+
+    @Test
+    public void multiBlindTileOpensTimerAndShowsTheCountTipOnce() {
+        org.junit.Assume.assumeTrue(Build.VERSION.SDK_INT >= 29);
+        var prefs = Prefs.getPrefs();
+        String previousPuzzle = Prefs.getString(R.string.pk_last_used_puzzle, null);
+        String countKey = TwistyTimer.getAppContext().getString(R.string.pk_last_used_category) + PuzzleUtils.TYPE_MULTI_BLD;
+        String previousCount = prefs.getString(countKey, null);
+        String tipKey = "multiBlindCountTipSeen";
+        boolean seen = prefs.getBoolean(tipKey, false);
+        var db = TwistyTimer.getDBHandler();
+        String category = "Multi-blind / 12";
+        long fixture = db.getAllSubtypesFromType(PuzzleUtils.TYPE_MULTI_BLD).contains(category) ? -1 :
+                db.addSolve(new Solve(1, PuzzleUtils.TYPE_MULTI_BLD, category, 0, "",
+                        PuzzleUtils.PENALTY_HIDETIME, "", true));
+        prefs.edit().putString(countKey, category).remove(tipKey).apply();
+        Prefs.edit().putString(R.string.pk_last_used_puzzle, PuzzleUtils.TYPE_333).apply();
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            waitUi();
+            screen.onActivity(activity -> {
+                assertTrue(activity.findViewById(R.id.puzzleSpinner).performClick());
+                var picker = find(activity.getSupportFragmentManager(), "PuzzleSelectDialog");
+                var grid = (RecyclerView) picker.requireView().findViewById(R.id.list);
+                grid.scrollToPosition(PuzzleUtils.PUZZLE_TYPES.indexOf(PuzzleUtils.TYPE_MULTI_BLD));
+            });
+            waitUi();
+            screen.onActivity(activity -> {
+                var picker = find(activity.getSupportFragmentManager(), "PuzzleSelectDialog");
+                var grid = (RecyclerView) picker.requireView().findViewById(R.id.list);
+                assertTrue(grid.findViewHolderForAdapterPosition(
+                        PuzzleUtils.PUZZLE_TYPES.indexOf(PuzzleUtils.TYPE_MULTI_BLD)).itemView.performClick());
+            });
+            waitUi();
+            screen.onActivity(activity -> {
+                var count = (TextView) activity.findViewById(R.id.nav_button_cube_count);
+                assertEquals(12, Integer.parseInt(count.getText().toString()));
+                assertTrue(count.isShown());
+                assertTrue(count.getRight() <= activity.findViewById(R.id.nav_button_category).getLeft());
+                assertTrue(prefs.getBoolean(tipKey, false));
+                assertTrue(hasMultiBlindCountTip(activity));
+                var parent = (com.aricneto.twistytimer.fragment.TimerFragmentMain)
+                        find(activity.getSupportFragmentManager(), "TimerFragmentMain");
+                parent.onUpdateDialog(PuzzleUtils.TYPE_333);
+                parent.onUpdateDialog(PuzzleUtils.TYPE_MULTI_BLD);
+            });
+            waitUi();
+            screen.onActivity(activity -> assertFalse(hasMultiBlindCountTip(activity)));
+        } finally {
+            if (fixture >= 0) db.deleteSolveByID(fixture);
+            prefs.edit().putString(countKey, previousCount).putBoolean(tipKey, seen).apply();
+            Prefs.edit().putString(R.string.pk_last_used_puzzle, previousPuzzle).apply();
+        }
+    }
+
+    private static boolean hasMultiBlindCountTip(MainActivity activity) {
+        var matches = new java.util.ArrayList<View>();
+        for (View window : android.view.inspector.WindowInspector.getGlobalWindowViews()) {
+            window.findViewsWithText(matches, activity.getString(R.string.multi_count_tip), View.FIND_VIEWS_WITH_TEXT);
+        }
+        return matches.stream().anyMatch(View::isShown);
+    }
+
+    @Test
+    public void fmcStoresWholeMovesAndShowsMovesOnTimerAndHistory() {
+        String previousPuzzle = Prefs.getString(R.string.pk_last_used_puzzle, null);
+        long[] id = {-1};
+        var db = TwistyTimer.getDBHandler();
+        Prefs.edit().putString(R.string.pk_last_used_puzzle, PuzzleUtils.TYPE_333_FMC).apply();
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            waitUi();
+            screen.onActivity(activity -> {
+                View display = timer(activity).requireView().findViewById(R.id.chronometer);
+                assertEquals(activity.getString(R.string.enter_moves), ((TextView) display).getText().toString());
+                assertTrue(display.performClick());
+                var dialog = (DialogFragment) find(activity.getSupportFragmentManager(), "AddTimeDialog");
+                assertNotNull(dialog);
+                EditText input = dialog.requireView().findViewById(R.id.edit_text_time);
+                View save = dialog.requireView().findViewById(R.id.button_save);
+                input.setText("0");
+                assertTrue(save.performClick());
+                assertNotNull(input.getError());
+                input.setText("37");
+                assertTrue(save.performClick());
+            });
+            waitUi();
+            screen.onActivity(activity -> {
+                var timer = timer(activity);
+                var solve = (Solve) get(timer, "currentSolve");
+                assertNotNull(solve);
+                id[0] = solve.getId();
+                assertEquals(PuzzleUtils.TYPE_333_FMC, db.getSolve(id[0]).getPuzzle());
+                assertEquals(37000, db.getSolve(id[0]).getTime());
+                assertEquals(activity.getResources().getQuantityString(R.plurals.fmc_moves, 37, 37),
+                        ((TextView) timer.requireView().findViewById(R.id.chronometer)).getText().toString());
+                ((ViewPager) activity.findViewById(R.id.pager)).setCurrentItem(1, false);
+            });
+            waitUi();
+            screen.onActivity(activity -> {
+                RecyclerView list = activity.findViewById(R.id.list);
+                assertTrue(list.getAdapter().getItemCount() > 0);
+                var details = com.aricneto.twistytimer.fragment.dialog.TimeDialog.newInstance(id[0]);
+                details.showNow(activity.getSupportFragmentManager(), "fmc_details");
+                assertTrue(details.requireView().findViewById(R.id.timeText) instanceof TextView text
+                        && activity.getResources().getQuantityString(R.plurals.fmc_moves, 37, 37)
+                                .contentEquals(text.getText()));
+                details.dismissNow();
+            });
+        } finally {
+            if (id[0] >= 0) db.deleteSolveByID(id[0]);
+            Prefs.edit().putString(R.string.pk_last_used_puzzle, previousPuzzle).apply();
+        }
+    }
+
+    @Test
     public void multiBlindSwitchesBatchesAndNumbersEachCube() {
         var prefs = Prefs.getPrefs();
-        String key = TwistyTimer.getAppContext().getString(R.string.pk_last_used_category) + "333";
+        String key = TwistyTimer.getAppContext().getString(R.string.pk_last_used_category) + PuzzleUtils.TYPE_MULTI_BLD;
         String previous = prefs.getString(key, null);
         String puzzle = Prefs.getString(R.string.pk_last_used_puzzle, null);
         Prefs.edit().putString(R.string.pk_last_used_puzzle, "333").apply();
+        var db = TwistyTimer.getDBHandler();
+        var categories = new java.util.ArrayList<Long>();
         try (var screen = ActivityScenario.launch(MainActivity.class)) {
             waitUi();
             for (int count : new int[]{1, 5, 10, 3, 1}) {
                 String category = count == 1 ? "Normal" : "Multi-blind / " + count;
-                prefs.edit().putString(key, category).apply();
+                String type = count == 1 ? PuzzleUtils.TYPE_333 : PuzzleUtils.TYPE_MULTI_BLD;
+                if (count > 1) {
+                    categories.add(db.addSolve(new Solve(1, type, category, 0L, "",
+                            PuzzleUtils.PENALTY_HIDETIME, "", true)));
+                    prefs.edit().putString(key, category).apply();
+                }
                 screen.onActivity(activity -> {
                     var parent = (com.aricneto.twistytimer.fragment.TimerFragmentMain)
                             find(activity.getSupportFragmentManager(), "TimerFragmentMain");
-                    parent.onUpdateDialog("333");
+                    parent.onUpdateDialog(type);
                 });
                 long deadline = SystemClock.uptimeMillis() + 20000;
                 String[] batch = {null};
@@ -164,7 +402,8 @@ public class UpstreamRegressionTest {
                     waitUi();
                     screen.onActivity(activity -> {
                         var page = timer(activity);
-                        if (page != null && category.equals(get(page, "currentPuzzleCategory")))
+                        if (page != null && type.equals(get(page, "currentPuzzle"))
+                                && (count == 1 || category.equals(get(page, "currentPuzzleCategory"))))
                             batch[0] = (String) get(page, "realScramble");
                     });
                 } while (batch[0] == null && SystemClock.uptimeMillis() < deadline);
@@ -195,6 +434,7 @@ public class UpstreamRegressionTest {
                 waitUi();
             }
         } finally {
+            for (long category : categories) db.deleteSolveByID(category);
             prefs.edit().putString(key, previous).apply();
             Prefs.edit().putString(R.string.pk_last_used_puzzle, puzzle).apply();
         }

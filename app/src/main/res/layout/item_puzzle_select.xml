@@ -3,17 +3,21 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:background="?selectableItemBackgroundBorderless"
+    android:background="?selectableItemBackground"
+    android:focusable="true"
     android:gravity="center"
     android:orientation="vertical"
-    android:layout_margin="6dp"
-    android:padding="8dp">
+    android:minHeight="60dp"
+    android:layout_marginBottom="10dp"
+    android:paddingHorizontal="4dp"
+    android:paddingVertical="6dp">
 
     <ImageView
         android:id="@+id/icon"
-        android:layout_width="32dp"
-        android:layout_height="32dp"
-        android:layout_marginBottom="4dp"
+        android:layout_width="30dp"
+        android:layout_height="30dp"
+        android:layout_marginBottom="3dp"
+        android:importantForAccessibility="no"
         app:srcCompat="@drawable/ic_outline_megaminx" />
 
     <TextView
@@ -21,8 +25,10 @@
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
         android:gravity="center"
-        android:lines="1"
-        android:text="Megaminx"
+        android:maxLines="2"
+        android:ellipsize="end"
+        android:importantForAccessibility="no"
+        android:textColor="#202124"
         android:textSize="12sp" />
 
 </LinearLayout>

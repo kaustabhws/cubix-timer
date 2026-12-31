@@ -21,6 +21,14 @@
         <item>@string/cube_sq1</item>
         <item>@string/cube_clock</item>
         <item>@string/cube_fto</item>
+        <item>@string/puzzle_tile_333_oh</item>
+        <item>@string/puzzle_tile_333_bld</item>
+        <item>@string/puzzle_tile_444_bld</item>
+        <item>@string/puzzle_tile_555_bld</item>
+        <item>@string/puzzle_tile_333_mbld</item>
+        <item>@string/cube_333_fmc</item>
+        <item>@string/practice_manual</item>
+        <item>@string/practice_algorithms</item>
     </string-array>
 
     <string-array name="stats_column_average">

@@ -15,6 +15,7 @@ public final class BackupJob extends JobService {
         JobScheduler scheduler = (JobScheduler) context.getSystemService(Context.JOB_SCHEDULER_SERVICE);
         if (enabled) {
             scheduler.schedule(new JobInfo.Builder(JOB, new ComponentName(context, BackupJob.class))
+                    .setRequiresDeviceIdle(true)
                     .setPeriodic(86400000L).setPersisted(true).build());
         } else {
             scheduler.cancel(JOB);

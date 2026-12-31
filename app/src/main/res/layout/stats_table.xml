@@ -5,14 +5,27 @@
     android:layout_width="match_parent"
     android:layout_height="wrap_content">
 
+    <ImageButton
+        android:id="@+id/chart_options"
+        android:layout_width="48dp"
+        android:layout_height="48dp"
+        android:background="?graph_stats_card_background_faded"
+        android:contentDescription="@string/chart_options"
+        android:tooltipText="@string/chart_options"
+        android:src="@drawable/ic_filter_list_24dp"
+        app:tint="?graph_stats_card_text_color"
+        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintTop_toTopOf="parent" />
+
     <LinearLayout
         android:id="@+id/stats_tab_layout"
+        android:minHeight="48dp"
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:orientation="horizontal"
         android:background="?graph_stats_card_background_faded"
         app:layout_constraintBottom_toTopOf="@+id/stats_table_viewflipper"
-        app:layout_constraintEnd_toEndOf="parent"
+        app:layout_constraintEnd_toStartOf="@+id/chart_options"
         app:layout_constraintStart_toStartOf="parent"
         app:layout_constraintTop_toTopOf="parent">
 
@@ -23,7 +36,7 @@
             style="@style/StatTabTextStyle"
             android:layout_width="0dp"
             android:layout_height="match_parent"
-            android:layout_weight="1"
+            android:layout_weight="1.45"
             android:layout_margin="4dp"
             android:text="@string/graph_stats_tab_title_improvement"
             android:textColor="?graph_stats_card_text_color" />

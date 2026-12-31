@@ -58,6 +58,12 @@
                         style="@style/DrawerRow.Child"
                         android:drawableStart="@drawable/ic_pll_black_24dp"
                         android:text="@string/drawer_title_pll" />
+
+                    <TextView
+                        android:id="@+id/drawer_algorithm_practice"
+                        style="@style/DrawerRow.Child"
+                        android:drawableStart="@drawable/ic_outline_library_books_24px"
+                        android:text="@string/practice_algorithms" />
                 </LinearLayout>
 
                 <TextView

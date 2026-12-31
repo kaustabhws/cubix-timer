@@ -20,6 +20,7 @@ import org.joda.time.format.PeriodFormatter;
 import org.joda.time.format.PeriodFormatterBuilder;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -42,6 +43,21 @@ public class PuzzleUtils {
     public static final String TYPE_CLOCK   = "clock";
     public static final String TYPE_FTO     = "fto";
     public static final String TYPE_SQUARE1 = "sq1";
+    public static final String TYPE_333_OH = "333oh";
+    public static final String TYPE_333_BLD = "333bf";
+    public static final String TYPE_444_BLD = "444bf";
+    public static final String TYPE_555_BLD = "555bf";
+    public static final String TYPE_MULTI_BLD = "333mbf";
+    public static final String TYPE_333_FMC = "333fm";
+    public static final String TYPE_CUSTOM = "custom";
+    public static final String TYPE_ALGORITHM_PRACTICE = "alg-practice";
+
+    // Keep the order in sync with the import/export spinner in R.array.puzzles.
+    public static final List<String> PUZZLE_TYPES = List.of(
+            TYPE_222, TYPE_333, TYPE_444, TYPE_555, TYPE_666, TYPE_777,
+            TYPE_SKEWB, TYPE_MEGA, TYPE_PYRA, TYPE_SQUARE1, TYPE_CLOCK, TYPE_FTO,
+            TYPE_333_OH, TYPE_333_BLD, TYPE_444_BLD, TYPE_555_BLD, TYPE_MULTI_BLD,
+            TYPE_333_FMC, TYPE_CUSTOM, TYPE_ALGORITHM_PRACTICE);
 
     public static final int NO_PENALTY       = 0;
     public static final int PENALTY_PLUSTWO  = 1;
@@ -64,54 +80,11 @@ public class PuzzleUtils {
     }
 
     public static String getPuzzleInPosition(int position) {
-        // IMPORTANT: Keep this in sync with the order in "R.array.puzzles".
-        switch (position) {
-            default:
-            case  0: return TYPE_222;
-            case  1: return TYPE_333;
-            case  2: return TYPE_444;
-            case  3: return TYPE_555;
-            case  4: return TYPE_666;
-            case  5: return TYPE_777;
-            case  6: return TYPE_SKEWB;
-            case  7: return TYPE_MEGA;
-            case  8: return TYPE_PYRA;
-            case  9: return TYPE_SQUARE1;
-            case 10: return TYPE_CLOCK;
-            case 11: return TYPE_FTO;
-        }
+        return position >= 0 && position < PUZZLE_TYPES.size() ? PUZZLE_TYPES.get(position) : TYPE_222;
     }
 
-    /**
-     * Gets the position of the given puzzle type when presented in a spinner or other list. This
-     * is the inverse of {@link #getPuzzleInPosition(int)}.
-     *
-     * @param puzzleType The name of the type of puzzle.
-     *
-     * @return The position (zero-based) of the puzzle within a list.
-     */
-    public static int getPositionOfPuzzle(String puzzleType) {
-        // IMPORTANT: Keep this in sync with the order in "R.array.puzzles".
-        switch (puzzleType) {
-            default:
-            case TYPE_222:     return  0;
-            case TYPE_333:     return  1;
-            case TYPE_444:     return  2;
-            case TYPE_555:     return  3;
-            case TYPE_666:     return  4;
-            case TYPE_777:     return  5;
-            case TYPE_SKEWB:   return  6;
-            case TYPE_MEGA:    return  7;
-            case TYPE_PYRA:    return  8;
-            case TYPE_SQUARE1: return  9;
-            case TYPE_CLOCK:   return 10;
-            case TYPE_FTO:     return 11;
-        }
-    }
-
-    /** Unknown types default to position zero, so validate by round-tripping the ID. */
     public static boolean isSupportedPuzzle(String type) {
-        return type != null && type.equals(getPuzzleInPosition(getPositionOfPuzzle(type)));
+        return type != null && PUZZLE_TYPES.contains(type);
     }
 
     /**
@@ -137,7 +110,7 @@ public class PuzzleUtils {
             case TYPE_PYRA:    return R.string.cube_pyra;
             case TYPE_SKEWB:   return R.string.cube_skewb;
             case TYPE_SQUARE1: return R.string.cube_sq1;
-            default:           return 0;
+            default:           return getPuzzleNameFromType(puzzle);
         }
     }
 
@@ -153,11 +126,24 @@ public class PuzzleUtils {
             case TYPE_777:     return R.string.cube_777;
             case TYPE_CLOCK:   return R.string.cube_clock;
             case TYPE_FTO:     return R.string.cube_fto;
+            case TYPE_333_OH:  return R.string.puzzle_tile_333_oh;
+            case TYPE_333_BLD: return R.string.puzzle_tile_333_bld;
+            case TYPE_444_BLD: return R.string.puzzle_tile_444_bld;
+            case TYPE_555_BLD: return R.string.puzzle_tile_555_bld;
+            case TYPE_MULTI_BLD: return R.string.puzzle_tile_333_mbld;
+            case TYPE_333_FMC: return R.string.cube_333_fmc;
+            case TYPE_CUSTOM: return R.string.practice_manual;
+            case TYPE_ALGORITHM_PRACTICE: return R.string.practice_algorithms;
             case TYPE_MEGA:    return R.string.cube_mega;
             case TYPE_PYRA:    return R.string.cube_pyra;
             case TYPE_SKEWB:   return R.string.cube_skewb;
             case TYPE_SQUARE1: return R.string.cube_sq1;
         }
+    }
+
+    public static String formatResult(String puzzle, long value, int format) {
+        if (TYPE_333_FMC.equals(puzzle) && value > 0) return MoveCount.format(value / 1000.0);
+        return convertTimeToString(value, format);
     }
 
     /**
@@ -355,7 +341,7 @@ public class PuzzleUtils {
      *     that value of "N", or if insufficient (less than "N") times have been recorded in the
      *     current session, of if {@code stats} is {@code null}.
      */
-    private static String formatAverageOfN(int n, Statistics stats) {
+    private static String formatAverageOfN(String puzzle, int n, Statistics stats) {
         if (stats == null || stats.getAverageOf(n, true) == null) {
             return null;
         }
@@ -368,12 +354,12 @@ public class PuzzleUtils {
             return null;
         }
 
-        final StringBuilder s = new StringBuilder(convertTimeToString(tr(average), PuzzleUtils.FORMAT_DEFAULT));
+        final StringBuilder s = new StringBuilder(formatResult(puzzle, tr(average), PuzzleUtils.FORMAT_DEFAULT));
 
         s.append(" = ");
 
         for (int i = 0; i < n; i++) {
-            final String time = convertTimeToString(tr(times[i]), PuzzleUtils.FORMAT_DEFAULT);
+            final String time = formatResult(puzzle, tr(times[i]), PuzzleUtils.FORMAT_DEFAULT);
 
             // The best and worst indices may be -1, but that is OK: they just will not be marked.
             if (i == aoN.getBestTimeIndex() || i == aoN.getWorstTimeIndex()) {
@@ -461,7 +447,7 @@ public class PuzzleUtils {
          */
     public static boolean shareAverageOf(
             int n, String puzzleType, Statistics stats, Activity activityContext) {
-        final String averageOfN = formatAverageOfN(n, stats);
+        final String averageOfN = formatAverageOfN(puzzleType, n, stats);
 
         if (averageOfN != null) {
             final Intent shareIntent = new Intent();
@@ -469,7 +455,7 @@ public class PuzzleUtils {
             shareIntent.setAction(Intent.ACTION_SEND);
             shareIntent.putExtra(Intent.EXTRA_TEXT,
                     activityContext.getString(getPuzzleName(puzzleType))
-                            + ": " + formatAverageOfN(n, stats));
+                            + ": " + averageOfN);
             shareIntent.setType("text/plain");
             activityContext.startActivity(shareIntent);
 
@@ -490,7 +476,7 @@ public class PuzzleUtils {
      *     A multi-line string presenting the histogram using "ASCII art"; or an empty string if
      *     the statistics are {@code null}, or if no times have been recorded.
      */
-    public static String createHistogramOf(Statistics stats) {
+    private static String createHistogramOf(String puzzle, Statistics stats) {
         final StringBuilder histogram = new StringBuilder(1_000);
 
         if (stats != null) {
@@ -500,7 +486,7 @@ public class PuzzleUtils {
             for (Long time : timeFreqs.keySet()) {
                 histogram
                         .append('\n')
-                        .append(convertTimeToString(tr(time), FORMAT_NO_MILLI))
+                        .append(formatResult(puzzle, tr(time), FORMAT_NO_MILLI))
                         .append(": ")
                         .append(convertToBars(timeFreqs.get(time))); // frequency value.
             }
@@ -535,7 +521,7 @@ public class PuzzleUtils {
             shareIntent.putExtra(Intent.EXTRA_TEXT,
                 activityContext.getString(R.string.fab_share_histogram_solvecount,
                     activityContext.getString(getPuzzleName(puzzleType)), solveCount) + ":" +
-                    createHistogramOf(stats));
+                    createHistogramOf(puzzleType, stats));
             shareIntent.setType("text/plain");
             activityContext.startActivity(shareIntent);
 

@@ -369,6 +369,11 @@ public class TimerListFragment extends BaseFragment
         this.clearButton = rootView.findViewById(R.id.clear_button);
         this.archiveButton = rootView.findViewById(R.id.archive_button);
         this.addTimeButton = rootView.findViewById(R.id.add_time_button);
+        if (PuzzleUtils.TYPE_333_FMC.equals(currentPuzzle)) {
+            String label = getString(R.string.enter_moves);
+            addTimeButton.setContentDescription(label);
+            androidx.appcompat.widget.TooltipCompat.setTooltipText(addTimeButton, label);
+        }
         this.searchEditText = rootView.findViewById(R.id.search_box);
         this.moreButton = rootView.findViewById(R.id.more_button);
 
@@ -531,7 +536,7 @@ public class TimerListFragment extends BaseFragment
     private void setupRecyclerView() {
         Activity parentActivity = getActivity();
 
-        timeCursorAdapter = new TimeCursorAdapter(getActivity(), null, this);
+        timeCursorAdapter = new TimeCursorAdapter(getActivity(), null, this, currentPuzzle);
 
         // Set different managers to support different orientations
         StaggeredGridLayoutManager gridLayoutManagerHorizontal =

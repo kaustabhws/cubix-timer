@@ -47,6 +47,7 @@ public class TwistyTimer extends Application {
         com.aricneto.twistytimer.puzzle.FtoScrambles.prepare();
 
         LocaleUtils.updateLocale(getAppContext());
+        com.aricneto.twistytimer.puzzle.PracticeEvents.migrateSelections(getAppContext());
     }
 
     /**

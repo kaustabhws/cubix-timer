@@ -54,6 +54,8 @@ import com.aricneto.twistytimer.stats.Statistics;
 import com.aricneto.twistytimer.stats.StatisticsCache;
 import com.aricneto.twistytimer.stats.StatisticsLoader;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
+import com.aricneto.twistytimer.layout.MultiBlindCountTip;
 import com.aricneto.twistytimer.utils.Wrapper;
 import androidx.fragment.app.FragmentStatePagerAdapter;
 import android.util.SparseArray;
@@ -133,6 +135,8 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
 
     View navButtonSettings;
     View navButtonCategory;
+    private TextView cubeCountButton;
+    private MultiBlindCountTip cubeCountTip;
     ImageView navButtonHistory;
 
     TextView puzzleCategoryText;
@@ -185,6 +189,10 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     private DialogListenerMessage categoryDialogListener = new DialogListenerMessage() {
         @Override
         public void onUpdateDialog(String text) {
+            if (PracticeEvents.needsSetup(currentPuzzle) && "Normal".equals(text)) {
+                TimerFragmentMain.this.onUpdateDialog(PuzzleUtils.TYPE_333);
+                return;
+            }
             currentPuzzleCategory = text;
             broadcast(CATEGORY_UI_INTERACTIONS, ACTION_CHANGED_CATEGORY);
         }
@@ -275,6 +283,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
                     } catch (Exception e) {}
                     break;
                 case ACTION_TIMER_STARTED:
+                    cubeCountTip.dismiss();
                     getMainActivity().setDrawerLock(DrawerLayout.LOCK_MODE_LOCKED_CLOSED);
                     viewPager.setPagingEnabled(false);
                     activateTabLayout(false);
@@ -363,12 +372,20 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     @SuppressLint("StringFormatInvalid")
     private void updatePuzzleSpinnerHeader() {
         updateHistorySwitchItem();
-        puzzleCategoryText.setText(currentPuzzleCategory.toLowerCase());
+        boolean multiBlind = PuzzleUtils.TYPE_MULTI_BLD.equals(currentPuzzle);
+        cubeCountButton.setVisibility(multiBlind ? View.VISIBLE : View.GONE);
+        if (multiBlind) {
+            int cubes = PracticeEvents.count(currentPuzzle, currentPuzzleCategory);
+            cubeCountButton.setText(String.format(java.util.Locale.getDefault(), "%d", cubes));
+            cubeCountButton.setContentDescription(getString(R.string.multi_count_button, cubes));
+        } else {
+            cubeCountTip.dismiss();
+        }
+        puzzleCategoryText.setText(PracticeEvents.categoryLabel(requireContext(), currentPuzzle, currentPuzzleCategory));
         if (currentTimerMode.equals(TIMER_MODE_TRAINER))
             puzzleNameText.setText(getString(R.string.title_trainer, currentPuzzleSubset.name()));
         else
-            puzzleNameText.setText(currentPuzzleCategory.startsWith("Custom / ")
-                    ? currentPuzzleCategory.substring("Custom / ".length()) : getString(PuzzleUtils.getPuzzleNameFromType(currentPuzzle)));
+            puzzleNameText.setText(PuzzleUtils.getPuzzleNameFromType(currentPuzzle));
     }
 
     public TimerFragmentMain() {
@@ -451,6 +468,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         this.puzzleSpinnerLayout = root.findViewById(R.id.puzzleSpinner);
         this.navButtonSettings = root.findViewById(R.id.nav_button_settings);
         this.navButtonCategory = root.findViewById(R.id.nav_button_category);
+        this.cubeCountButton = root.findViewById(R.id.nav_button_cube_count);
         this.navButtonHistory = root.findViewById(R.id.nav_button_history);
         this.puzzleCategoryText = root.findViewById(R.id.puzzleCategory);
         this.puzzleNameText = root.findViewById(R.id.puzzleName);
@@ -463,6 +481,20 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         super.onViewCreated(view, savedInstanceState);
 
         navButtonCategory.setOnClickListener(clickListener);
+        cubeCountTip = new MultiBlindCountTip(cubeCountButton);
+        var ink = ThemeUtils.fetchAttrColor(requireContext(), R.attr.colorActionBarText);
+        cubeCountButton.setBackground(com.aricneto.twistytimer.utils.NavigationColors.rounded(
+                androidx.core.graphics.ColorUtils.setAlphaComponent(ink, 28),
+                ThemeUtils.dpToPix(requireContext(), 12)));
+        androidx.appcompat.widget.TooltipCompat.setTooltipText(cubeCountButton, getText(R.string.multi_choose_count));
+        cubeCountButton.setOnClickListener(v -> {
+            cubeCountTip.dismiss();
+            PracticeEvents.configure(requireContext(), PuzzleUtils.TYPE_MULTI_BLD, type -> {
+                String key = getString(R.string.pk_last_used_category) + type;
+                String category = Prefs.getPrefs().getString(key, currentPuzzleCategory);
+                if (!category.equals(currentPuzzleCategory)) categoryDialogListener.onUpdateDialog(category);
+            });
+        });
         navButtonHistory.setOnClickListener(clickListener);
         navButtonSettings.setOnClickListener(clickListener);
 
@@ -620,6 +652,9 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         puzzleSpinnerLayout = null;
         navButtonSettings = null;
         navButtonCategory = null;
+        cubeCountTip.close();
+        cubeCountTip = null;
+        cubeCountButton = null;
         navButtonHistory = null;
         puzzleCategoryText = null;
         puzzleNameText = null;
@@ -696,17 +731,21 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
      * the last subtype when it's changed, and to set the subtipe.
      */
     private void updateCurrentCategory() {
-        SharedPreferences        sharedPreferences = PreferenceManager.getDefaultSharedPreferences(TwistyTimer.getAppContext());
-        SharedPreferences.Editor editor            = sharedPreferences.edit();
-        final List<String> subtypeList
-                = TwistyTimer.getDBHandler().getAllSubtypesFromType(currentPuzzle);
-        if (subtypeList.size() == 0) {
-            currentPuzzleCategory = "Normal";
-            editor.putString(getString(R.string.pk_last_used_category) + currentPuzzle, "Normal");
-            editor.apply();
-        } else {
-            currentPuzzleCategory = sharedPreferences.getString(getString(R.string.pk_last_used_category) + currentPuzzle, "Normal");
+        var prefs = Prefs.getPrefs();
+        String key = getString(R.string.pk_last_used_category) + currentPuzzle;
+        List<String> categories = TwistyTimer.getDBHandler().getAllSubtypesFromType(currentPuzzle);
+        String saved = prefs.getString(key, "Normal");
+        if (PuzzleUtils.TYPE_MULTI_BLD.equals(currentPuzzle)) {
+            currentPuzzleCategory = PracticeEvents.restoreMultiBlindCategory(requireContext(), saved, categories);
+            return;
         }
+        if (categories.contains(saved)) {
+            currentPuzzleCategory = saved;
+        } else {
+            currentPuzzleCategory = categories.isEmpty() || categories.contains("Normal")
+                    ? "Normal" : categories.get(0);
+        }
+        prefs.edit().putString(key, currentPuzzleCategory).apply();
     }
 
     private void handleHeaderSpinner() {
@@ -747,10 +786,11 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         history = false;
         Prefs.edit().putString(R.string.pk_last_used_puzzle, currentPuzzle).apply();
         updateCurrentCategory();
+        PuzzleSelectDialog selectDialog = (PuzzleSelectDialog) mFragmentManager.findFragmentByTag(TAG_PUZZLE_DIALOG);
+        if (selectDialog != null && PuzzleUtils.TYPE_MULTI_BLD.equals(text)) currentPage = TIMER_PAGE;
         resetPuzzlePages();
         viewPager.setCurrentItem(currentPage);
 
-        PuzzleSelectDialog selectDialog = (PuzzleSelectDialog) mFragmentManager.findFragmentByTag(TAG_PUZZLE_DIALOG);
         if (selectDialog != null)
             selectDialog.dismiss();
 

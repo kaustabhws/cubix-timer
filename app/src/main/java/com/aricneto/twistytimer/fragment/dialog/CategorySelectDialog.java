@@ -24,6 +24,8 @@ import com.aricneto.twistytimer.fragment.TimerFragment;
 import com.aricneto.twistytimer.items.Solve;
 import com.aricneto.twistytimer.listener.DialogListenerMessage;
 import com.aricneto.twistytimer.puzzle.TrainerScrambler;
+import com.aricneto.twistytimer.puzzle.PracticeEvents;
+import com.aricneto.twistytimer.utils.Prefs;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
 import com.aricneto.twistytimer.utils.ThemeUtils;
 
@@ -103,7 +105,7 @@ public class CategorySelectDialog extends DialogFragment {
         // get a list of all subtypes
         subtypeList = dbHandler.getAllSubtypesFromType(currentPuzzle);
 
-        if (subtypeList.size() == 0) {
+        if (subtypeList.isEmpty() && !PracticeEvents.needsSetup(currentPuzzle)) {
             // if subtype list is empty, create a new entry
             dbHandler.addSolve(new Solve(1, currentPuzzle, "Normal", 0L, "", PuzzleUtils.PENALTY_HIDETIME, "", true));
         } else if (subtypeList.size() == 1) {
@@ -144,7 +146,10 @@ public class CategorySelectDialog extends DialogFragment {
 
         listView.setOnItemLongClickListener((parent, view12, position, id) -> {
             // Create a popup menu for each entry
-            ActionMenu popupMenu = new ActionMenu(view12, R.menu.menu_category_options);
+            boolean fixedCategories = PuzzleUtils.TYPE_MULTI_BLD.equals(currentPuzzle)
+                    || PuzzleUtils.TYPE_ALGORITHM_PRACTICE.equals(currentPuzzle);
+            ActionMenu popupMenu = new ActionMenu(view12, fixedCategories ? R.menu.menu_category_remove
+                    : R.menu.menu_category_options, Color.WHITE);
             popupMenu.setOnMenuItemClickListener(item -> {
                     switch (item.getItemId()) {
                         case R.id.rename:
@@ -153,8 +158,11 @@ public class CategorySelectDialog extends DialogFragment {
                             ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                     .title(R.string.enter_new_name_dialog)
                                     .input("", "", false, (dialog, input) -> {
-                                        dbHandler.renameSubtype(currentPuzzle, currentEditSubtype, input.toString());
-                                        currentSubtype = input.toString();
+                                        String name = input.toString().trim();
+                                        if (name.isEmpty()) return;
+                                        currentSubtype = PuzzleUtils.TYPE_CUSTOM.equals(currentPuzzle)
+                                                ? PracticeEvents.customCategory(name) : name;
+                                        dbHandler.renameSubtype(currentPuzzle, currentEditSubtype, currentSubtype);
                                         updateList(dbHandler);
 
                                         editor.putString(KEY_SAVEDSUBTYPE + currentPuzzle, currentSubtype);
@@ -172,7 +180,7 @@ public class CategorySelectDialog extends DialogFragment {
                             // Remove Subtype dialog
                             ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                     .title(R.string.remove_subtype_confirmation)
-                                    .content(getString(R.string.remove_subtype_confirmation_content) + " \"" + currentEditSubtype + "\"?\n" + getString(R.string.remove_subtype_confirmation_content_continuation))
+                                    .content(getString(R.string.remove_subtype_confirmation_content) + " \"" + PracticeEvents.categoryLabel(mContext, currentPuzzle, currentEditSubtype) + "\"?\n" + getString(R.string.remove_subtype_confirmation_content_continuation))
                                     .positiveText(R.string.action_remove)
                                     .negativeText(R.string.action_cancel)
                                     .onPositive((dialog, which) -> {
@@ -197,13 +205,26 @@ public class CategorySelectDialog extends DialogFragment {
             popupMenu.show();
             return true;
         });
-        addCategoryButton.setOnClickListener(v -> createSubtypeDialog.show());
+        addCategoryButton.setOnClickListener(v -> {
+            if (PracticeEvents.needsSetup(currentPuzzle)) {
+                PracticeEvents.configure(mContext, currentPuzzle, type -> {
+                    String category = Prefs.getPrefs().getString(KEY_SAVEDSUBTYPE + type, currentSubtype);
+                    dialogListenerMessage.onUpdateDialog(category);
+                    dismiss();
+                });
+            } else {
+                createSubtypeDialog.show();
+            }
+        });
     }
 
     private void updateList(DatabaseHandler dbHandler) {
         subtypeList = dbHandler.getAllSubtypesFromType(currentPuzzle);
         int[] icons = {};
-        mAdapter = new BottomSheetSpinnerAdapter(getContext(), subtypeList.toArray(new String[0]), icons);
+        String[] labels = subtypeList.stream()
+                .map(category -> PracticeEvents.categoryLabel(mContext, currentPuzzle, category))
+                .toArray(String[]::new);
+        mAdapter = new BottomSheetSpinnerAdapter(getContext(), labels, icons);
         listView.setAdapter(mAdapter);
     }
 

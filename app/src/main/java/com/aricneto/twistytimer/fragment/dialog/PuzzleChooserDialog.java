@@ -140,7 +140,7 @@ public class PuzzleChooserDialog extends DialogFragment {
         puzzleSpinner.setAdapter(puzzleAdapter);
 
         // Be flexible with the initial value, as it depends on what is first in "R.array.puzzle".
-        mSelectedPuzzleType = (String) puzzleSpinner.getSelectedItem();
+        mSelectedPuzzleType = PuzzleUtils.getPuzzleInPosition(puzzleSpinner.getSelectedItemPosition());
         mSelectedPuzzleCategory = CURRENT_CATEGORY;
 
         updateCategoriesForType(mSelectedPuzzleType);
@@ -187,11 +187,13 @@ public class PuzzleChooserDialog extends DialogFragment {
         final DatabaseHandler dbHandler = TwistyTimer.getDBHandler();
         final List<String> subtypeList = dbHandler.getAllSubtypesFromType(puzzleType);
 
-        if (subtypeList.size() == 0) {
+        boolean requiresSetup = com.aricneto.twistytimer.puzzle.PracticeEvents.needsSetup(puzzleType);
+        if (subtypeList.isEmpty() && !requiresSetup) {
             subtypeList.add(CURRENT_CATEGORY);
             dbHandler.addSolve(new Solve(1, puzzleType, CURRENT_CATEGORY,
                     0L, "", PuzzleUtils.PENALTY_HIDETIME, "", true));
         }
+        selectButton.setEnabled(!subtypeList.isEmpty());
         categoryAdapter = new ArrayAdapter<>(
                 getContext(), android.R.layout.simple_spinner_dropdown_item, subtypeList);
         categorySpinner.setAdapter(categoryAdapter);

@@ -159,6 +159,30 @@ public class NavigationTest {
     }
 
     @Test
+    public void menusMatchTheirHostAndMaintainContrast() {
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            screen.onActivity(activity -> {
+                for (var theme : ThemeUtils.getAllThemes()) {
+                    var context = new android.view.ContextThemeWrapper(activity, theme.getResId());
+                    var anchor = new View(context);
+                    var session = new com.aricneto.twistytimer.layout.ActionMenu(anchor, R.menu.menu_list_more);
+                    var details = new com.aricneto.twistytimer.layout.ActionMenu(
+                            anchor, R.menu.menu_list_detail, android.graphics.Color.WHITE);
+                    for (var menu : new com.aricneto.twistytimer.layout.ActionMenu[]{session, details}) {
+                        int surface = (int) UpstreamRegressionTest.get(menu, "surface");
+                        assertEquals(theme.getName(), menu == details ? android.graphics.Color.WHITE
+                                : ThemeUtils.fetchAttrColor(context, R.attr.colorActionBar), surface);
+                        for (String field : new String[]{"ink", "accent"}) {
+                            assertTrue(theme.getName(), ColorUtils.calculateContrast(
+                                    (int) UpstreamRegressionTest.get(menu, field), surface) >= 4.5);
+                        }
+                    }
+                }
+            });
+        }
+    }
+
+    @Test
     public void everyThemeProvidesReadableSurfaceAndSelectionColors() {
         try (ActivityScenario<MainActivity> screen = ActivityScenario.launch(MainActivity.class)) {
             screen.onActivity(
@@ -168,6 +192,11 @@ public class NavigationTest {
                                     new android.view.ContextThemeWrapper(
                                             activity, theme.getResId());
                             NavigationColors colors = new NavigationColors(themed);
+                            int loader = ThemeUtils.scrambleLoaderColor(themed);
+                            int end = ThemeUtils.fetchAttrColor(themed, R.attr.colorMainGradientEnd);
+                            assertTrue(theme.getName(), loader == android.graphics.Color.WHITE
+                                    || loader == android.graphics.Color.BLACK);
+                            assertTrue(theme.getName(), ColorUtils.calculateContrast(loader, end) >= 4.5);
                             assertTrue(
                                     theme.getName(),
                                     ColorUtils.calculateContrast(colors.foreground, colors.surface)
@@ -257,12 +286,12 @@ public class NavigationTest {
                         panel.layout(0, 0, panel.getMeasuredWidth(), panel.getMeasuredHeight());
                         View title = panel.findViewById(R.id.title);
                         View grid = panel.findViewById(R.id.list);
-                        View practice = panel.findViewById(R.id.practice_events);
                         assertTrue(title.getBottom() <= grid.getTop());
                         assertTrue(grid.getHeight() > 0);
-                        assertTrue(grid.getBottom() <= practice.getTop());
-                        assertTrue(practice.getBottom() <= panel.getHeight());
-                        assertTrue(practice.isClickable());
+                        assertEquals(2, ((android.view.ViewGroup) panel).getChildCount());
+                        assertTrue(grid.getBottom() <= panel.getHeight());
+                        var recycler = (androidx.recyclerview.widget.RecyclerView) grid;
+                        assertEquals(19, recycler.getAdapter().getItemCount());
                         picker.dismissNow();
                         return;
                     }
@@ -270,6 +299,41 @@ public class NavigationTest {
                 throw new AssertionError("Puzzle picker did not open");
             });
             waitForScale(screen, android.R.id.content, 1f);
+        }
+    }
+
+    @Test
+    public void eventTilesSelectAnIndependentPuzzle() {
+        var prefs = com.aricneto.twistytimer.utils.Prefs.getPrefs();
+        android.content.Context context = com.aricneto.twistytimer.TwistyTimer.getAppContext();
+        String last = context.getString(R.string.pk_last_used_puzzle);
+        String previous = prefs.getString(last, null);
+        try (var screen = ActivityScenario.launch(MainActivity.class)) {
+            for (String type : new String[]{"333oh", "333bf", "444bf", "555bf"}) {
+                screen.onActivity(activity -> activity.findViewById(R.id.puzzleSpinner).performClick());
+                int position = com.aricneto.twistytimer.utils.PuzzleUtils.PUZZLE_TYPES.indexOf(type);
+                screen.onActivity(activity -> {
+                    var picker = UpstreamRegressionTest.find(activity.getSupportFragmentManager(), "PuzzleSelectDialog");
+                    ((androidx.recyclerview.widget.RecyclerView) picker.requireView().findViewById(R.id.list))
+                            .scrollToPosition(position);
+                });
+                UpstreamRegressionTest.waitUi();
+                screen.onActivity(activity -> {
+                    var picker = UpstreamRegressionTest.find(activity.getSupportFragmentManager(), "PuzzleSelectDialog");
+                    var grid = (androidx.recyclerview.widget.RecyclerView) picker.requireView().findViewById(R.id.list);
+                    var tile = grid.findViewHolderForAdapterPosition(position);
+                    assertNotNull(tile);
+                    assertNotNull(((android.widget.ImageView) tile.itemView.findViewById(R.id.icon)).getDrawable());
+                    assertTrue(tile.itemView.performClick());
+                    assertEquals(type, prefs.getString(last, null));
+                    int label = com.aricneto.twistytimer.utils.PuzzleUtils.getPuzzleNameFromType(type);
+                    assertEquals(activity.getString(label),
+                            ((android.widget.TextView) activity.findViewById(R.id.puzzleName)).getText().toString());
+                });
+                UpstreamRegressionTest.waitUi();
+            }
+        } finally {
+            prefs.edit().putString(last, previous).apply();
         }
     }
 

@@ -32,6 +32,8 @@ import com.aricneto.twistytimer.TwistyTimer;
 import com.aricneto.twistytimer.items.Solve;
 import com.aricneto.twistytimer.listener.DialogListener;
 import com.aricneto.twistytimer.utils.PuzzleUtils;
+import com.aricneto.twistytimer.utils.MoveCount;
+import com.aricneto.twistytimer.utils.PracticeMenu;
 import com.aricneto.twistytimer.utils.TTIntent;
 import com.aricneto.twistytimer.utils.ThemeUtils;
 import com.aricneto.twistytimer.watcher.SolveTimeNumberTextWatcher;
@@ -78,16 +80,20 @@ public class AddTimeDialog extends DialogFragment {
 
             switch (view.getId()) {
                 case R.id.button_save:
-                    if (timeEditText.getText().toString().length() > 0) {
+                    boolean fmc = PuzzleUtils.TYPE_333_FMC.equals(currentPuzzle);
+                    String entry = timeEditText.getText().toString();
+                    if (!entry.isEmpty() || fmc && mCurrentPenalty == PuzzleUtils.PENALTY_DNF) {
                         final long time;
                         try {
-                            time = PuzzleUtils.parseAddedTime(timeEditText.getText().toString());
+                            time = fmc ? (entry.isEmpty() ? 0 : MoveCount.parse(entry))
+                                    : PuzzleUtils.parseAddedTime(entry);
                         } catch (NumberFormatException invalid) {
-                            timeEditText.setError(getString(R.string.invalid_time));
+                            timeEditText.setError(getString(fmc ? R.string.invalid_move_count : R.string.invalid_time));
                             break;
                         }
                         int penalty = 1000 * PuzzleUtils.penaltySeconds(mCurrentPenalty);
-                        if (time <= 0 || time > Integer.MAX_VALUE - penalty) {
+                        if ((time <= 0 && !(fmc && mCurrentPenalty == PuzzleUtils.PENALTY_DNF))
+                                || time > Integer.MAX_VALUE - penalty) {
                             timeEditText.setError(getString(R.string.invalid_time));
                             break;
                         }
@@ -101,7 +107,7 @@ public class AddTimeDialog extends DialogFragment {
                                 mCurrentComment,
                                 false);
 
-                        TwistyTimer.getDBHandler().addSolve(solve);
+                        solve.setId(TwistyTimer.getDBHandler().addSolve(solve));
                         // The receiver might be able to use the new solve and avoid
                         // accessing the database.
                         new TTIntent.BroadcastBuilder(CATEGORY_UI_INTERACTIONS, ACTION_TIME_ADDED_MANUALLY)
@@ -125,10 +131,21 @@ public class AddTimeDialog extends DialogFragment {
                     }
                     break;
                 case R.id.button_more:
-                    ActionMenu popupMenu = new ActionMenu(moreButton, R.menu.menu_add_time_options);
+                    ActionMenu popupMenu = new ActionMenu(moreButton, R.menu.menu_add_time_options, android.graphics.Color.WHITE);
                     popupMenu.setOnMenuItemClickListener(item -> {
                         switch (item.getItemId()) {
                             case R.id.penalty:
+                                if (PuzzleUtils.TYPE_333_FMC.equals(currentPuzzle)) {
+                                    new PracticeMenu(mContext).setTitle(R.string.select_penalty)
+                                            .setSingleChoiceItems(R.array.fmc_penalties,
+                                                    mCurrentPenalty == PuzzleUtils.PENALTY_DNF ? 1 : 0,
+                                                    (dialog, which) -> {
+                                                        mCurrentPenalty = which == 1 ? PuzzleUtils.PENALTY_DNF
+                                                                : PuzzleUtils.NO_PENALTY;
+                                                        dialog.dismiss();
+                                                    }).show();
+                                    break;
+                                }
                                 ThemeUtils.roundAndShowDialog(mContext, new TimerDialog(mContext)
                                         .title(R.string.select_penalty)
                                         .singleChoice(R.array.array_penalties, mCurrentPenalty, which -> {
@@ -209,7 +226,12 @@ public class AddTimeDialog extends DialogFragment {
 
         saveButton.setOnClickListener(clickListener);
         moreButton.setOnClickListener(clickListener);
-        timeEditText.addTextChangedListener(new SolveTimeNumberTextWatcher());
+        if (PuzzleUtils.TYPE_333_FMC.equals(currentPuzzle)) {
+            ((android.widget.TextView) dialogView.findViewById(R.id.nameText)).setText(R.string.enter_moves);
+            timeEditText.setHint(R.string.fmc_moves_label);
+        } else {
+            timeEditText.addTextChangedListener(new SolveTimeNumberTextWatcher());
+        }
 
         // Focus on editText and request keyboard
         timeEditText.requestFocus();

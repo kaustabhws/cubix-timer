@@ -8,7 +8,7 @@
     android:baselineAligned="true">
 
     <ImageView
-        app:layout_constraintHorizontal_weight="2"
+        app:layout_constraintHorizontal_weight="2.6"
         android:id="@+id/stats_label"
         android:layout_width="0dp"
         android:layout_height="wrap_content"

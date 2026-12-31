@@ -53,8 +53,11 @@ public class TimeCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHo
     // Locks opening new windows until the last one is dismissed
     private boolean isLocked;
 
-    public TimeCursorAdapter(Context context, Cursor cursor, TimerListFragment listFragment) {
+    private final String puzzle;
+
+    public TimeCursorAdapter(Context context, Cursor cursor, TimerListFragment listFragment, String puzzle) {
         super(cursor);
+        this.puzzle = puzzle;
         this.mContext = context;
         this.mFragmentManager = listFragment.getFragmentManager();
 
@@ -189,7 +192,9 @@ public class TimeCursorAdapter extends CursorRecyclerAdapter<RecyclerView.ViewHo
             }
         });
 
-        holder.timeText.setText(Html.fromHtml(PuzzleUtils.convertTimeToString(pTime, PuzzleUtils.FORMAT_SMALL_MILLI)));
+        holder.timeText.setText(Html.fromHtml(PuzzleUtils.formatResult(puzzle,
+                pPenalty == PuzzleUtils.PENALTY_DNF && PuzzleUtils.TYPE_333_FMC.equals(puzzle)
+                        ? PuzzleUtils.TIME_DNF : pTime, PuzzleUtils.FORMAT_SMALL_MILLI)));
         holder.penaltyText.setTextColor(ContextCompat.getColor(mContext, R.color.red_material));
 
         switch (pPenalty) {

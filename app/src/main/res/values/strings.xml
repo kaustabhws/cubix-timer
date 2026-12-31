@@ -496,9 +496,46 @@
     <string name="pause_hold">Show pause and resume during practice</string>
     <string name="practice_settings">Practice settings</string>
     <string name="scramble_queue">Scramble queue</string>
-    <string name="blind_333">3x3 blindfolded</string>
-    <string name="blind_444">4x4 blindfolded</string>
-    <string name="blind_555">5x5 blindfolded</string>
+    <string name="blind_333">3×3 Blindfolded</string>
+    <string name="blind_444">4×4 Blindfolded</string>
+    <string name="blind_555">5×5 Blindfolded</string>
+    <string name="cube_333_fmc">3×3 FMC</string>
+    <string name="fmc_accessibility_label">3×3 Fewest Moves</string>
+    <string name="enter_moves">Enter moves</string>
+    <string name="invalid_move_count">Enter a positive whole number of moves.</string>
+    <string name="fmc_mark_dnf">Mark DNF</string>
+    <string name="edit_move_count">Edit move count</string>
+    <string-array name="fmc_penalties">
+        <item>No penalty</item>
+        <item>DNF</item>
+    </string-array>
+    <string name="fmc_moves_label">Moves</string>
+    <string name="fmc_total_moves">Total moves</string>
+    <plurals name="fmc_moves">
+        <item quantity="one">%d move</item>
+        <item quantity="other">%d moves</item>
+    </plurals>
+    <string name="puzzle_tile_333_oh">3×3 OH</string>
+    <string name="puzzle_tile_333_bld">3×3 BLD</string>
+    <string name="puzzle_tile_444_bld">4×4 BLD</string>
+    <string name="puzzle_tile_555_bld">5×5 BLD</string>
+    <string name="puzzle_tile_333_mbld">3×3 MBLD</string>
+    <string name="cube_333_oh">3×3 One-handed</string>
+    <string name="cube_333_multi_blind">3×3 Multi-blind</string>
+    <string name="practice_cube_count">Number of cubes (2–99)</string>
+    <string name="practice_invalid_cube_count">Enter a cube count from 2 to 99.</string>
+    <string name="practice_custom_name">Puzzle name (manual scrambles)</string>
+    <string name="multi_choose_count">Choose cube count</string>
+    <string name="multi_custom_count">Custom count</string>
+    <string name="multi_count_button">Change cube count, currently %1$d</string>
+    <string name="multi_count_tip">Tap this number to change how many cubes you’ll solve.</string>
+    <string name="practice_configure_custom">Add a custom puzzle</string>
+    <string name="practice_configure_algorithms">Choose or edit an algorithm set</string>
+    <string name="practice_algorithm_input">Solutions, one per line</string>
+    <plurals name="practice_cubes">
+        <item quantity="one">%d cube</item>
+        <item quantity="other">%d cubes</item>
+    </plurals>
     <string name="multi_blind">Multi-blind</string>
     <string name="case_times">Case times</string>
     <string name="practice_paused">Paused</string>
@@ -518,4 +555,6 @@
     <string name="multi_cube_label">Cube %1$d of %2$d</string>
     <string name="multi_input">Enter groups of %1$d scrambles, one per line.</string>
     <string name="scramble_retry">Could not generate a scramble. Tap refresh to retry.</string>
+    <string name="chart_options">Chart and statistics</string>
+    <string name="multi_mode_label">Multi-blind · %1$d cubes</string>
 </resources>

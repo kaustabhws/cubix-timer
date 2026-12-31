@@ -58,7 +58,7 @@ final class PracticePreferences {
             String path = prefs.getString("practiceFolder", null);
             long last = prefs.getLong("lastPracticeSync", 0);
             String summary = (path == null ? "Choose a dedicated folder shared between devices." : Uri.decode(path))
-                    + "\nDaily snapshots include times, comments and algorithm edits. Other devices add missing solves "
+                    + "\nDaily snapshots run when the device is idle. They include times, comments and algorithm edits. Other devices add missing solves "
                     + "to history. Edits and deletions stay local. Files are readable by everyone with access to the folder."
                     + (last > 0 ? "\nLast backup: " + new java.util.Date(last) : "");
             new PracticeMenu(context).setTitle("Backups and sync").setMessage(summary)
@@ -154,8 +154,8 @@ final class PracticePreferences {
                 android.widget.Toast.makeText(context, "Choose a writable folder", android.widget.Toast.LENGTH_LONG).show();
             }
         } else {
-            new PracticeMenu(context).setTitle("Import solves into history?")
-                    .setMessage("Existing solves are kept. Matching times or matching scrambles at the same timestamp are skipped.")
+            new PracticeMenu(context).setTitle("Import solves?")
+                    .setMessage("Snapshots preserve sessions and archives. csTimer solves enter history. Existing solves are kept. Matching times or matching scrambles at the same timestamp are skipped.")
                     .setNeutralButton("Also restore algorithms", (d,i) ->
                             new PracticeMenu(context).setTitle("Replace local algorithm edits and progress?")
                                     .setMessage("Use only with a TickyTimer snapshot.")

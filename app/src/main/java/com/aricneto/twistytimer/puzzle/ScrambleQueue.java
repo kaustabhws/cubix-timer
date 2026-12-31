@@ -18,7 +18,7 @@ public final class ScrambleQueue {
                 || uri.getPathSegments().size() != 1) return null;
         String type = uri.getLastPathSegment();
         String moves = uri.getQueryParameter("moves");
-        if (!PuzzleUtils.isSupportedPuzzle(type) || moves == null || moves.length() > 2048
+        if (!PuzzleUtils.isSupportedPuzzle(type) || PracticeEvents.needsSetup(type) || moves == null || moves.length() > 2048
                 || moves.trim().isEmpty() || moves.contains("\n")) return null;
         try {
             new ScrambleGenerator(type).getPuzzle().getSolvedState().applyAlgorithm(moves);
@@ -39,7 +39,7 @@ public final class ScrambleQueue {
     public static synchronized String take(String type, String category) {
         String text = Prefs.getPrefs().getString(key(type, category), "");
         if (text.isEmpty()) return null;
-        int count = PracticeEvents.count(category);
+        int count = PracticeEvents.count(type, category);
         String[] entries = text.split("\\s*\\n\\s*", count + 1);
         if (entries.length < count) return null;
         replace(type, category, entries.length > count ? entries[count] : "");
