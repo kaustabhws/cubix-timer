@@ -126,7 +126,7 @@
     <string name="pagerEnabledSummary">Jeśli to ustawienie jest wyłączone, będziesz musiał dotykać kart aby przełączać między nimi.</string>
     <string name="pagerEnabledTitle">Umożliw przesuwanie między kartami</string>
     <string name="panel_swipe_down_to_hide">Przeciągnij w dół, aby ukryć</string>
-    <string name="permission_denied_explanation">Aby funkcje eksportowania i importowania działały poprawnie musisz przyznać TickyTimer pozwolenie na dostęp do pamięci zewnętrznej.</string>
+    <string name="permission_denied_explanation">Aby funkcje eksportowania i importowania działały poprawnie musisz przyznać CubiX Timer pozwolenie na dostęp do pamięci zewnętrznej.</string>
     <string name="personal_best_message">Gratulacje!\n Właśnie pobiłeś swój rekord o %1$s</string>
     <string name="personal_worst_message">Gratulacje! \nTo Twój najgorszy czas dotychczas, gorszy o %1$s</string>
     <string name="pref_category_title_advanced">Zaawansowane</string>

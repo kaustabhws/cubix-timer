@@ -126,7 +126,7 @@
     <string name="pagerEnabledSummary">Wenn diese Einstellung deaktiviert ist, müssen Sie auf die Registerkarten tippen, um zwischen ihnen zu wechseln.</string>
     <string name="pagerEnabledTitle">Wischen zwischen Tabs erlauben</string>
     <string name="panel_swipe_down_to_hide">Streichen Sie abwärts zum ausblenden</string>
-    <string name="permission_denied_explanation">Damit der Export/Import funktioniert, müssen Sie TickyTimer Zugriff auf den externen Speicher geben.</string>
+    <string name="permission_denied_explanation">Damit der Export/Import funktioniert, müssen Sie CubiX Timer Zugriff auf den externen Speicher geben.</string>
     <string name="personal_best_message">Herzlichen Glückwunsch!\nDu hast deine bisherige persönliche Bestzeit um %1$s geschlagen</string>
     <string name="personal_worst_message">Herzlichen Glückwunsch!\n Sie haben ihren langsamsten Rekord von %1$s geschlagen</string>
     <string name="pref_category_title_advanced">Fortgeschritten</string>

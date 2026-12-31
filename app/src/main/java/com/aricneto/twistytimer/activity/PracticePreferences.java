@@ -158,7 +158,7 @@ final class PracticePreferences {
                     .setMessage("Snapshots preserve sessions and archives. csTimer solves enter history. Existing solves are kept. Matching times or matching scrambles at the same timestamp are skipped.")
                     .setNeutralButton("Also restore algorithms", (d,i) ->
                             new PracticeMenu(context).setTitle("Replace local algorithm edits and progress?")
-                                    .setMessage("Use only with a TickyTimer snapshot.")
+                                    .setMessage("Use only with a CubiX Timer snapshot.")
                                     .setPositiveButton(android.R.string.ok,(confirm,which) -> run(screen, uri, true))
                                     .setNegativeButton(android.R.string.cancel,null).show())
                     .setPositiveButton(android.R.string.ok, (d,i) -> run(screen, uri))

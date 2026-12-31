@@ -121,7 +121,7 @@
     <string name="pagerEnabledSummary">Jei šis nustatymas išjungtas, jūs turėsite paliesti kortėlę, kad ją perjungtūte.</string>
     <string name="pagerEnabledTitle">Leisti braukti tarp kortų</string>
     <string name="panel_swipe_down_to_hide">Braukite žemyn, kad paslėptumėte</string>
-    <string name="permission_denied_explanation">Kad eksportavimas/importavimas veiktų, jums reikia suteikti TickyTimer leidimą pasiekti išorinę saugyklą (SD kortą).</string>
+    <string name="permission_denied_explanation">Kad eksportavimas/importavimas veiktų, jums reikia suteikti CubiX Timer leidimą pasiekti išorinę saugyklą (SD kortą).</string>
     <string name="personal_best_message">Sveikinimai!\nJūs įveikėte savo asmeninį rekordą %1$s</string>
     <string name="personal_worst_message">Sveikinimai!\nTai prasčiausis jūsų sprendimas kol kas, įveikiant jūsų rekordą %1$s</string>
     <string name="pref_category_title_advanced">Plačiau</string>

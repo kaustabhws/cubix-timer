@@ -128,7 +128,7 @@
     <string name="pagerEnabledSummary">אם האפשרות הזאת מושבתת, תצטרך להקיש על הטאבים בכדי לעבור ביניהם.</string>
     <string name="pagerEnabledTitle">אפשר החלקה בין הטאבים</string>
     <string name="panel_swipe_down_to_hide">החלק למטה בכדי להסתיר</string>
-    <string name="permission_denied_explanation">בשביל שאפשרות ייבוא\ייצוא תעבוד, תצטרך לתת ל TickyTimer הרשאות גישה לאחסון חיצוני.</string>
+    <string name="permission_denied_explanation">בשביל שאפשרות ייבוא\ייצוא תעבוד, תצטרך לתת ל CubiX Timer הרשאות גישה לאחסון חיצוני.</string>
     <string name="personal_best_message">ברכות!\nהרגע שברת את השיא האישי הקודם שלך ב %1$s</string>
     <string name="personal_worst_message">ברכות!\nזה הפתרון הכי גרוע שעשית עד כה, שברת את השיא שלך ב %1$s</string>
     <string name="pref_category_title_advanced">מתקדם</string>

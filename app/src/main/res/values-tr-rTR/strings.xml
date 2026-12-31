@@ -129,7 +129,7 @@
     <string name="pagerEnabledSummary">Eğer bu ayar devre dışı bırakılırsa, sekmeler arasında dokunarak geçiş yapmak zorunda kalırsın.</string>
     <string name="pagerEnabledTitle">Sekmeler arasında kaydırarak geçişe izin ver</string>
     <string name="panel_swipe_down_to_hide">Gizlemek için aşağı kaydır</string>
-    <string name="permission_denied_explanation">İçe aktarma/dışa aktarma işleminin çalışması için TickyTimer uygulamasının depolama alanınıza ulaşabilmesine izin vermeniz gerekir.</string>
+    <string name="permission_denied_explanation">İçe aktarma/dışa aktarma işleminin çalışması için CubiX Timer uygulamasının depolama alanınıza ulaşabilmesine izin vermeniz gerekir.</string>
     <string name="personal_best_message">Tebrikler!\nBir önceki rekorunuzu %1$s ile kırdınız</string>
     <string name="personal_worst_message">Tebrikler!\nBu şuana kadar yaptığın en kötü çözüm, eski en kötü çözümünden %1$s fazla</string>
     <string name="pref_category_title_advanced">İleri düzey</string>

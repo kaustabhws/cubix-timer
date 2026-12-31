@@ -129,7 +129,7 @@
     <string name="pagerEnabledSummary">Ukoliko je ova postavka isključena, treba dotaknuti kartice za mijenjanje istih.</string>
     <string name="pagerEnabledTitle">Dopusti mijenjanje između kartica</string>
     <string name="panel_swipe_down_to_hide">Povuci prema dolje za skrivanje</string>
-    <string name="permission_denied_explanation">Za izvoz/uvoz postavku potrebno je dati pristup TickyTimeru za pristup pohrani mobitela.</string>
+    <string name="permission_denied_explanation">Za izvoz/uvoz postavku potrebno je dati pristup CubiX Timeru za pristup pohrani mobitela.</string>
     <string name="personal_best_message">Čestitke!\nUspješno oboren prošli osobni rekord za %1$s</string>
     <string name="personal_worst_message">Čestitke!\nOvo je zasad najgore slaganje koje je gore od prijašnjeg za %1$s</string>
     <string name="pref_category_title_advanced">Napredno</string>

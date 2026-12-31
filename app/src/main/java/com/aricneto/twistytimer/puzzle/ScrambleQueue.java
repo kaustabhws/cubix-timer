@@ -6,15 +6,21 @@ import com.aricneto.twistytimer.utils.PuzzleUtils;
 import com.aricneto.twistytimer.utils.ScrambleGenerator;
 
 public final class ScrambleQueue {
+    private static final String LINK_SCHEME = "cubixtimer";
+    private static final String LEGACY_LINK_SCHEME = "tickytimer";
+
     private ScrambleQueue() {}
 
     public static String link(String type, String moves) {
-        return new Uri.Builder().scheme("tickytimer").authority("scramble")
+        return new Uri.Builder().scheme(LINK_SCHEME).authority("scramble")
                 .appendPath(type).appendQueryParameter("moves", moves).build().toString();
     }
 
     public static String validate(Uri uri) {
-        if (uri == null || !"tickytimer".equals(uri.getScheme()) || !"scramble".equals(uri.getHost())
+        if (uri == null) return null;
+        String scheme = uri.getScheme();
+        if ((!LINK_SCHEME.equals(scheme) && !LEGACY_LINK_SCHEME.equals(scheme))
+                || !"scramble".equals(uri.getHost())
                 || uri.getPathSegments().size() != 1) return null;
         String type = uri.getLastPathSegment();
         String moves = uri.getQueryParameter("moves");

@@ -126,7 +126,7 @@
     <string name="pagerEnabledSummary">Se esta preferência estiver desativada, você terá que tocar nas abas para navegar entre elas</string>
     <string name="pagerEnabledTitle">Deslizamento entre abas</string>
     <string name="panel_swipe_down_to_hide">Deslize para baixo para esconder</string>
-    <string name="permission_denied_explanation">Para a função de exportar/importar funcionar, você precisa garantir ao TickyTimer o acesso ao seu armazenamento externo.</string>
+    <string name="permission_denied_explanation">Para a função de exportar/importar funcionar, você precisa garantir ao CubiX Timer o acesso ao seu armazenamento externo.</string>
     <string name="personal_best_message">Parabéns!\nVocê acaba de bater seu recorde pessoal por %1$s</string>
     <string name="personal_worst_message">Parabéns!\nEsse é o pior tempo que você já fez, quebrando seu recorde por %1$s</string>
     <string name="pref_category_title_advanced">Avançado</string>

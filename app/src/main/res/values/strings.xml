@@ -213,7 +213,7 @@
 
     <string name="panel_swipe_down_to_hide">Swipe down to hide</string>
 
-    <string name="permission_denied_explanation">For the export/import feature to work, you need to grant TickyTimer permission to access your external storage.</string>
+    <string name="permission_denied_explanation">For the export/import feature to work, you need to grant CubiX Timer permission to access your external storage.</string>
 
     <string name="personal_best_message">Congratulations!\nYou\'ve just beaten your previous personal best by %1$s</string>
     <string name="personal_worst_message">Congratulations!\nThat\'s the worst solve you\'ve done so far, beating your record by %1$s</string>
@@ -437,7 +437,7 @@
     <string name="list_sort_ascending">Ascending</string>
     <string name="list_sort_descending">Descending</string>
 
-    <string name="fork_notice">Based on TwistyTimer by Ariovaldo Neto and contributors.\nCopyright © 2016 Ariovaldo Neto\n\nModified on 29 December 2026 for TickyTimer with separate app identity, updated dependencies and revised credits.\n\nYou may modify and redistribute this app under GPL v3 or later. It comes without warranty. See License for terms.</string>
+    <string name="fork_notice">Based on TwistyTimer by Ariovaldo Neto and contributors.\nCopyright © 2016 Ariovaldo Neto\n\nModified on 29 December 2026 for TickyTimer with separate app identity, updated dependencies and revised credits. The app is now named CubiX Timer.\n\nYou may modify and redistribute this app under GPL v3 or later. It comes without warranty. See License for terms.</string>
     <string name="upstream_source">TwistyTimer source on GitHub</string>
     <string name="upstream_translations">TwistyTimer translators</string>
     <string name="nav_solves">Solves</string>

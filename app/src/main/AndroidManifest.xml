@@ -33,6 +33,7 @@
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="cubixtimer" android:host="scramble" />
                 <data android:scheme="tickytimer" android:host="scramble" />
             </intent-filter>
         </activity>

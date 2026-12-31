@@ -126,7 +126,7 @@
     <string name="pagerEnabledSummary">Si esta opció està desactivada, deuràs esgolar les pàgines per a canviar entre elles.</string>
     <string name="pagerEnabledTitle">Permetre esgolar entre pàgines</string>
     <string name="panel_swipe_down_to_hide">Esgolar cap avall per a amagar</string>
-    <string name="permission_denied_explanation">Per a que la funció d\'exportar/importar funcione, es necessari otorgar a TickyTimer permissos d\'accés a l\'almagacenament extern.</string>
+    <string name="permission_denied_explanation">Per a que la funció d\'exportar/importar funcione, es necessari otorgar a CubiX Timer permissos d\'accés a l\'almagacenament extern.</string>
     <string name="personal_best_message">¡Felicitats!\nHas batut el teu anterior millor temps per %1$s</string>
     <string name="personal_worst_message">¡Felicitats!\nEste és el pijor temps resolt que has fet fins ara, batent el récort per %1$s</string>
     <string name="pref_category_title_advanced">Alvançat</string>

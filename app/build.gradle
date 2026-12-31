@@ -9,7 +9,7 @@ android {
     }
     defaultConfig {
         testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
-        applicationId "com.tickytimer.android"
+        applicationId "com.cubix.timer"
         minSdk = 24
         targetSdk = 37
         versionCode 1
@@ -21,13 +21,13 @@ android {
             minifyEnabled = true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'),
                     'proguard-rules.pro'
-            resValue "string", "app_name", "TickyTimer"
-            resValue "string", "file_provider_authority", "com.tickytimer.android.fileprovider"
+            resValue "string", "app_name", "CubiX Timer"
+            resValue "string", "file_provider_authority", "com.cubix.timer.fileprovider"
         }
         debug {
             applicationIdSuffix ".debug"
-            resValue "string", "app_name", "TickyTimer (Debug)"
-            resValue "string", "file_provider_authority", "com.tickytimer.android.debug.fileprovider"
+            resValue "string", "app_name", "CubiX Timer (Debug)"
+            resValue "string", "file_provider_authority", "com.cubix.timer.debug.fileprovider"
         }
     }
     lint {

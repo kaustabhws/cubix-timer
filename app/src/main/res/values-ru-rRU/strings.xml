@@ -126,7 +126,7 @@
     <string name="pagerEnabledSummary">Если этот параметр выключен, вам нужно будет нажимать на вкладки, чтобы переключаться между ними.</string>
     <string name="pagerEnabledTitle">Пролистывание вкладок</string>
     <string name="panel_swipe_down_to_hide">Проведите вниз, чтобы спрятать</string>
-    <string name="permission_denied_explanation">Чтобы экспорт/импорт заработал, вам нужно принять разрешение от TickyTimer для записи во внешнеее хранилище.</string>
+    <string name="permission_denied_explanation">Чтобы экспорт/импорт заработал, вам нужно принять разрешение от CubiX Timer для записи во внешнеее хранилище.</string>
     <string name="personal_best_message">Поздравляем!\nВы побили свой предудущий личный рекорд на: %1$s</string>
     <string name="personal_worst_message">Поздравляем!\nЭто худшая сборка за все время, хуже предудущей на: %1$s</string>
     <string name="pref_category_title_advanced">Дополнительно</string>

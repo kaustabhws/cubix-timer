@@ -5,5 +5,5 @@ pluginManagement {
         gradlePluginPortal()
     }
 }
-rootProject.name = 'TickyTimer'
+rootProject.name = 'CubiX Timer'
 include ':app'

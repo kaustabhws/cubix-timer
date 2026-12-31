@@ -130,7 +130,7 @@
     <string name="pagerEnabledSummary">اذا كان هذا الإعداد معطّل، سيتوجّب عليك النقر على علامات التبويب من أجل الانتقال فيما بينها.</string>
     <string name="pagerEnabledTitle">السماح بالتنقل بالسحب بين التبويبات</string>
     <string name="panel_swipe_down_to_hide">اسحب للأسفل للإخفاء</string>
-    <string name="permission_denied_explanation">من أجل أن تعمل ميزة التصدير/الاستيراد، تحتاج الى منح تطبيق TickyTimer الإذن بالوصول الى تخزينك الخارجي.</string>
+    <string name="permission_denied_explanation">من أجل أن تعمل ميزة التصدير/الاستيراد، تحتاج الى منح تطبيق CubiX Timer الإذن بالوصول الى تخزينك الخارجي.</string>
     <string name="personal_best_message">تهانينا!\nلقد كسرت رقمك القياسي السابق بـ%1$s</string>
     <string name="personal_worst_message">تهانينا!\nهذا اسوأ حل قمت به مؤخراً، كسرت رقمك بـ%1$s</string>
     <string name="pref_category_title_advanced">إعدادات متقدمة</string>

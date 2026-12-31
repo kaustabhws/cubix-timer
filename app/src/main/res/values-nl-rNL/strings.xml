@@ -128,7 +128,7 @@
     <string name="pagerEnabledSummary">Als deze instelling uitgeschakeld is, moet je op de tabbladen tikken om tussen deze te wisselen.</string>
     <string name="pagerEnabledTitle">Sta swipe tussen tabbladen toe</string>
     <string name="panel_swipe_down_to_hide">Swipe naar beneden om te verbergen</string>
-    <string name="permission_denied_explanation">Om de export/import functie te gebruiken moet je TickyTimer toegang verlenen om je uitwendige opslagruimte te gebruiken.</string>
+    <string name="permission_denied_explanation">Om de export/import functie te gebruiken moet je CubiX Timer toegang verlenen om je uitwendige opslagruimte te gebruiken.</string>
     <string name="personal_best_message">Gefeliciteerd!\nJe heb je vorig persoonlijk record verbeterd met %1$s</string>
     <string name="personal_worst_message">Gefeliciteerd!\nDit is je slechtste solve tot nu toe, het verslaat je record met%1$s</string>
     <string name="pref_category_title_advanced">Geavanceerd</string>

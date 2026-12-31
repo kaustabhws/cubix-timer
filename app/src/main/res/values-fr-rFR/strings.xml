@@ -128,7 +128,7 @@
     <string name="pagerEnabledSummary">Si ce paramètre est désactivé, vous devrez cliquer sur les onglets pour naviguer entre eux.</string>
     <string name="pagerEnabledTitle">Autoriser le glissement entre les onglets</string>
     <string name="panel_swipe_down_to_hide">Glissez vers le bas pour cacher</string>
-    <string name="permission_denied_explanation">Afin de pouvoir importer/exporter des résolutions, vous devez autoriser TickyTimer à accéder à votre espace de stockage externe.</string>
+    <string name="permission_denied_explanation">Afin de pouvoir importer/exporter des résolutions, vous devez autoriser CubiX Timer à accéder à votre espace de stockage externe.</string>
     <string name="personal_best_message">Félicitations !\nVous venez juste de battre votre ancien record personnel de %1$s</string>
     <string name="personal_worst_message">Félicitations !\nC\'est la pire résolution que vous avez réalisée, battant le record de %1$s</string>
     <string name="pref_category_title_advanced">Options avancées</string>

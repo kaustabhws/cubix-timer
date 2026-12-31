@@ -361,6 +361,6 @@
             android:defaultValue="palette" />
         <Preference android:key="practiceColors" android:title="Timer and puzzle colors" />
         <Preference android:key="practiceBackup" android:title="Daily backups and folder sync" />
-        <Preference android:key="practiceImport" android:title="Import csTimer JSON or a TickyTimer snapshot" />
+        <Preference android:key="practiceImport" android:title="Import csTimer JSON or a CubiX Timer snapshot" />
     </PreferenceCategory>
 </PreferenceScreen>
