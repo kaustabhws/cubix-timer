@@ -8,4 +8,7 @@
 
     <!-- Default screen margins, per the Android Design guidelines. -->
 
+    <!-- Reserve the wider action group on both sides so the picker stays centered. -->
+    <dimen name="picker_side_space">92dp</dimen>
+    <dimen name="picker_side_space_multi">136dp</dimen>
 </resources>

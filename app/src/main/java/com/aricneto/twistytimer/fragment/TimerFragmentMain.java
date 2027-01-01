@@ -384,6 +384,13 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
         updateHistorySwitchItem();
         boolean multiBlind = PuzzleUtils.TYPE_MULTI_BLD.equals(currentPuzzle);
         cubeCountButton.setVisibility(multiBlind ? View.VISIBLE : View.GONE);
+        int sideSpace = getResources().getDimensionPixelSize(
+                multiBlind ? R.dimen.picker_side_space_multi : R.dimen.picker_side_space);
+        ViewGroup.MarginLayoutParams pickerParams = (ViewGroup.MarginLayoutParams) puzzleSpinnerLayout.getLayoutParams();
+        if (pickerParams.leftMargin != sideSpace) {
+            pickerParams.leftMargin = pickerParams.rightMargin = sideSpace;
+            puzzleSpinnerLayout.setLayoutParams(pickerParams);
+        }
         if (multiBlind) {
             int cubes = PracticeEvents.count(currentPuzzle, currentPuzzleCategory);
             cubeCountButton.setText(String.format(java.util.Locale.getDefault(), "%d", cubes));
