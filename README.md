@@ -1,11 +1,11 @@
-# TickyTimer
+# CubiX Timer
 
-TickyTimer is an Android speedcubing timer derived from [TwistyTimer 4.7.0](https://github.com/aricneto/TwistyTimer/tree/2fcd6f7d2697a0810f37245ac033f1da12448382) by Ariovaldo Neto and the TwistyTimer community. This repository contains the modified app. The original project remains at [aricneto/TwistyTimer](https://github.com/aricneto/TwistyTimer).
+CubiX Timer is an open-source Android speedcubing timer forked from [TwistyTimer](https://github.com/aricneto/TwistyTimer), created by Ariovaldo Neto and maintained by the TwistyTimer community. CubiX Timer builds on [TwistyTimer 4.7.0](https://github.com/aricneto/TwistyTimer/tree/2fcd6f7d2697a0810f37245ac033f1da12448382).
 
 ## Changes on 2026-12-29
 
 - Restored the upstream debug build using AndroidX Preference, AppCompat and a repository mirror scoped to Vintage Chroma. The local tag `twistytimer-working-debug` marks that baseline.
-- Changed the application ID to `com.tickytimer.android` and version to 0.1.0-dev. Debug builds append `.debug`. Each installation has its own solves, preferences and file provider.
+- CubiX Timer uses the application ID `com.cubix.timer`. Debug builds append `.debug`. Each installation has its own solves, preferences and file provider.
 - Revised About and license notices, archived the original contributor credits, and removed the original feedback, rating, translation recruitment and donation actions.
 
 ## Android dependency migration
@@ -25,7 +25,9 @@ The APK is written to app/build/outputs/apk/debug/app-debug.apk.
 
 ## Source and credits
 
-When distributing an APK, make its matching source, build scripts and modifications available under the GPL. The upstream link covers the original version only. This checkout contains the TickyTimer changes.
+The Android Views bottom sheets use the RecessedSheet preset from [TiltingSheet Kotlin](https://github.com/kaustabhws/tilting-sheet-kotlin). The [original MIT notice](app/src/main/res/raw/tilting_sheet_license.txt) is included.
+
+When distributing an APK, make its matching source, build scripts and modifications available under the GPL. The upstream link covers the original version only. This checkout contains the CubiX Timer changes.
 
 - [TwistyTimer contributors](contributors.txt) and [original translators](app/src/main/res/raw/translators)
 - [Prisma Puzzle Timer solver license](app/src/main/java/com/aricneto/twistytimer/solver/LICENSE) and [data structure credits](app/src/main/java/com/aricneto/twistytimer/structures/README)
@@ -49,3 +51,7 @@ TwistyTimer credits Prisma Puzzle Timer, TNoodle and PlusTimer as inspirations. 
 
     You should have received a copy of the GNU General Public License
     along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+### Interface icons
+
+The app uses [Hugeicons Free](https://hugeicons.com/) paths from [RikkaHub's Compose port](https://github.com/rikkahub/hugeicons-compose/tree/18c1a6fe92a2b4e381397befd3eba9892f9e2686). We converted them to Android vector drawables, increased stroke weights and adapted the selected navigation states and puzzle diagrams.
