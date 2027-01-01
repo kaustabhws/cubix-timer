@@ -85,11 +85,6 @@ public class SettingsActivity extends TimerActivity {
 
     }
 
-    @Override
-    protected boolean usesLightSystemBars() {
-        return !"black".equals(ThemeUtils.getAppearanceMode());
-    }
-
     public void onRecreateRequired() {
         if (DEBUG_ME) Log.d(TAG, "onRecreationRequired(): " + this);
         new Handler().post(new Runnable() {
@@ -335,6 +330,28 @@ public class SettingsActivity extends TimerActivity {
             super.onActivityResult(requestCode, resultCode, data);
             if (resultCode == android.app.Activity.RESULT_OK)
                 PracticePreferences.result(this, requestCode, data);
+        }
+
+        @Override
+        public androidx.recyclerview.widget.RecyclerView.Adapter<?> onCreateAdapter(PreferenceScreen screen) {
+            return new androidx.preference.PreferenceGroupAdapter(screen) {
+                @Override
+                public androidx.preference.PreferenceViewHolder onCreateViewHolder(
+                        android.view.ViewGroup parent, int viewType) {
+                    androidx.preference.PreferenceViewHolder holder = super.onCreateViewHolder(parent, viewType);
+                    wrapLabel(holder, android.R.id.title);
+                    wrapLabel(holder, android.R.id.summary);
+                    return holder;
+                }
+            };
+        }
+
+        private static void wrapLabel(androidx.preference.PreferenceViewHolder holder, int id) {
+            if (holder.findViewById(id) instanceof TextView label) {
+                label.setSingleLine(false);
+                label.setMaxLines(Integer.MAX_VALUE);
+                label.setEllipsize(null);
+            }
         }
 
         @Override

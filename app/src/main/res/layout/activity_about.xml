@@ -100,6 +100,16 @@
                 android:text="@string/upstream_source" />
 
             <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/feedbackButton"
+                style="@style/AboutLink"
+                android:text="@string/cubix_feedback" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/upstreamButton"
+                style="@style/AboutLink"
+                android:text="@string/original_source" />
+
+            <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/translatorsButton"
                 style="@style/AboutLink"
                 android:text="@string/upstream_translations" />

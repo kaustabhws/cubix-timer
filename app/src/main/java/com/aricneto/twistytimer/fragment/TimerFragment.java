@@ -620,6 +620,9 @@ public class                                                                    
         this.detailTextOther = root.findViewById(R.id.sessionDetailTextOther);
         this.detailAverageRecordMesssage = root.findViewById(R.id.detail_average_record_message);
         this.chronometer = root.findViewById(R.id.chronometer);
+        timerSource = root.findViewById(R.id.timer_source);
+        viewTheme = ThemeUtils.getPreferredTheme();
+        restore = new androidx.lifecycle.ViewModelProvider(requireActivity()).get(TimerRestore.class);
         this.scrambleBox = root.findViewById(R.id.scramble_box);
         this.scrambleText = root.findViewById(R.id.scramble_text);
         this.scrambleImg = root.findViewById(R.id.scramble_img);
@@ -968,11 +971,54 @@ public class                                                                    
             return;
         }
 
+        if (TIMER_MODE_TIMER.equals(currentTimerMode) && getParentFragment() instanceof TimerFragmentMain parent) {
+            android.widget.ImageView icon = parent.timerBluetoothIcon();
+            icon.setAlpha(0.6f);
+            timerSource.setOnClickListener(v -> {
+                if (isBusy() || !animationDone || holdingDNF) return;
+                selectTimerSource(!useExternalTimer);
+            });
+            bluetooth = restore.timer;
+            bluetooth.attach(this, icon, this::timerEvent);
+            if (bluetooth.ready()) {
+                icon.setAlpha(1f);
+                timerEvent(TimerPackets.Event.CONNECTED, 0);
+                android.widget.Toast.makeText(requireContext(), R.string.bt_connected,
+                        android.widget.Toast.LENGTH_SHORT).show();
+            }
+            icon.setOnClickListener(v -> {
+                if (isBusy()) return;
+                if (bluetooth.active()) {
+                    bluetooth.close(R.string.bt_lost);
+                    return;
+                }
+                String[] permissions = android.os.Build.VERSION.SDK_INT >= 31
+                        ? new String[]{"android.permission.BLUETOOTH_SCAN", "android.permission.BLUETOOTH_CONNECT"}
+                        : new String[]{"android.permission.ACCESS_FINE_LOCATION"};
+                restore.external = true;
+                for (String permission : permissions) {
+                    if (requireContext().checkSelfPermission(permission) != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                        timerPermissions.launch(permissions);
+                        return;
+                    }
+                }
+                bluetooth.scan();
+            });
+            parent.updateBluetoothVisibility(parent.currentPage);
+        }
+
         // Chronometer
         startTimerLayout.setOnTouchListener(new View.OnTouchListener() {
             @Override
             public boolean onTouch(View view, MotionEvent motionEvent) {
 
+                if (useExternalTimer && expandedImageView.getVisibility() != View.VISIBLE) {
+                    if (motionEvent.getActionMasked() == MotionEvent.ACTION_UP && !isBusy()
+                            && animationDone && !isLocked && countdown != null) {
+                        beginExternalInspection();
+                    }
+                    return true;
+                }
                 if (expandedImageView.getVisibility() == View.VISIBLE) {
                     if (motionEvent.getActionMasked() == MotionEvent.ACTION_UP
                             && mCurrentAnimator == null) {
@@ -1453,6 +1499,7 @@ public class                                                                    
     }
 
     private void showItems() {
+        if (bluetooth != null && bluetooth.ready()) timerSource.setVisibility(View.VISIBLE);
 
         // reset chronometer position
         chronometer.animate()
@@ -1521,6 +1568,7 @@ public class                                                                    
     }
 
     private void hideToolbar() {
+        if (timerSource != null) timerSource.setVisibility(View.GONE);
         lockOrientation(getActivity());
         broadcast(CATEGORY_UI_INTERACTIONS, ACTION_TIMER_STARTED);
 
@@ -1586,6 +1634,111 @@ public class                                                                    
     /**
      * Starts the chronometer from zero and removes any color highlight.
      */
+    private BluetoothTimer bluetooth;
+    private boolean externalRunning;
+    private boolean useExternalTimer;
+    private int viewTheme;
+    private TimerRestore restore;
+
+    // The GATT link survives theme recreation. All view references are detached on stop.
+    public static final class TimerRestore extends androidx.lifecycle.ViewModel {
+        final BluetoothTimer timer = new BluetoothTimer();
+        boolean external = true;
+
+        @Override protected void onCleared() {
+            timer.close(0);
+        }
+    }
+
+    private android.widget.TextView timerSource;
+
+    private void selectTimerSource(boolean external) {
+        useExternalTimer = external;
+        chronometer.setHighlighted(false);
+        timerSource.setText(external ? R.string.bt_use_timer : R.string.bt_use_phone);
+        timerSource.setContentDescription(getString(external ? R.string.bt_switch_phone : R.string.bt_switch_timer));
+    }
+
+    private final androidx.activity.result.ActivityResultLauncher<String[]> timerPermissions =
+            registerForActivityResult(new androidx.activity.result.contract.ActivityResultContracts.RequestMultiplePermissions(),
+                    grants -> {
+                        if (bluetooth == null || isBusy()) return;
+                        if (!grants.isEmpty() && !grants.containsValue(false)) bluetooth.scan();
+                        else android.widget.Toast.makeText(requireContext(), R.string.bt_error, android.widget.Toast.LENGTH_LONG).show();
+                    });
+
+    private void beginExternalInspection() {
+        hideToolbar();
+        startInspectionCountdown(Prefs.getInt(R.string.pk_inspection_time, 15));
+    }
+
+    private void timerEvent(TimerPackets.Event event, int millis) {
+        if (bluetooth == null || chronometer == null) return;
+        if (event == TimerPackets.Event.CONNECTED) {
+            // Preserve a phone solve started during service discovery.
+            selectTimerSource(restore.external && !isBusy() && animationDone && !holdingDNF);
+            timerSource.setVisibility(isBusy() ? View.GONE : View.VISIBLE);
+            return;
+        }
+        boolean disconnected = event == TimerPackets.Event.DISCONNECTED;
+        if (disconnected) timerSource.setVisibility(View.GONE);
+        if (!useExternalTimer) return;
+        if (disconnected || event == TimerPackets.Event.RESET && externalRunning) {
+            if (disconnected) useExternalTimer = false;
+            if (externalRunning || countingDown) {
+                stopInspectionCountdown();
+                stopChronometer();
+                chronometer.reset();
+                currentPenalty = NO_PENALTY;
+                isCanceled = true;
+            }
+            chronometer.setHighlighted(false);
+            return;
+        }
+        if (!isResumed() || isHidden() || !getUserVisibleHint()) return;
+        switch (event) {
+            case RESET:
+                chronometer.setHighlighted(false);
+                if (countdown != null && !isBusy() && animationDone && !isLocked
+                        && Prefs.getPrefs().getBoolean("btResetInspection", false)) {
+                    beginExternalInspection();
+                }
+                break;
+            case READY:
+            case CLEAR:
+                if (!isRunning) chronometer.setHighlighted(event == TimerPackets.Event.READY);
+                break;
+            case START:
+                if (isRunning || !animationDone || isLocked || holdingDNF) return;
+                if (countingDown) stopInspectionCountdown();
+                else hideToolbar();
+                externalRunning = true;
+                startChronometer();
+                break;
+            case STOP:
+                if (!externalRunning || !isRunning || millis <= 0 || millis > Integer.MAX_VALUE - 2000) return;
+                animationDone = false;
+                int adjusted = millis + 1000 * PuzzleUtils.penaltySeconds(currentPenalty);
+                chronometer.stopAtRecordedTime(adjusted, currentPenalty);
+                stopChronometer();
+                addNewSolve();
+                break;
+        }
+    }
+
+    @Override
+    public void onStop() {
+        if (bluetooth != null && bluetooth.ready()
+                && (viewTheme != ThemeUtils.getPreferredTheme() || requireActivity().isChangingConfigurations())) {
+            restore.external = useExternalTimer;
+            bluetooth.detach();
+            bluetooth = null;
+        } else if (bluetooth != null) {
+            bluetooth.close(0);
+        }
+        super.onStop();
+    }
+
     private void startChronometer() {
         chronometer.reset(); // Start from "0.00"; do not resume from the previous time.
         chronometer.start();
@@ -1616,6 +1769,7 @@ public class                                                                    
      * Stops the chronometer
      */
     private void stopChronometer() {
+        externalRunning = false;
         practice.stop();
         if (pauseButton != null) pauseButton.setVisibility(View.GONE);
         chronometer.stop();
@@ -1671,6 +1825,11 @@ public class                                                                    
 
     @Override
     public void onDestroyView() {
+        if (bluetooth != null) bluetooth.close(0);
+        if (bluetooth != null) bluetooth.detach();
+        bluetooth = null;
+        timerSource = null;
+        countdown = null;
         practice.stop();
         pauseButton = null;
         if (scrambleGeneratorAsync != null) scrambleGeneratorAsync.cancel(true);

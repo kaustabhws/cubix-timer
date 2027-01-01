@@ -23,6 +23,11 @@
             android:title="@string/pref_screen_title_inspection_behavior">
 
             <PreferenceCategory android:title="@string/pref_category_title_inspection">
+                <SwitchPreferenceCompat
+                    android:key="btResetInspection"
+                    android:dependency="@string/pk_inspection_enabled"
+                    android:title="@string/bt_reset"
+                    android:defaultValue="false" />
 
                 <SwitchPreferenceCompat
                     android:defaultValue="@bool/default_inspectionEnabled"
@@ -356,9 +361,6 @@
     </PreferenceScreen>
 
     <PreferenceCategory android:title="@string/practice_settings">
-        <ListPreference android:key="appearanceMode" android:title="Appearance"
-            android:entries="@array/practice_modes" android:entryValues="@array/practice_mode_values"
-            android:defaultValue="palette" />
         <Preference android:key="practiceColors" android:title="Timer and puzzle colors" />
         <Preference android:key="practiceBackup" android:title="Daily backups and folder sync" />
         <Preference android:key="practiceImport" android:title="Import csTimer JSON or a CubiX Timer snapshot" />

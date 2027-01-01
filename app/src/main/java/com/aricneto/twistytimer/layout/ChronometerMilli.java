@@ -322,6 +322,12 @@ public class ChronometerMilli extends AppCompatTextView {
     }
 
     /** Restore an edited result. Stored times include their total time penalty. */
+    public void stopAtRecordedTime(int time, int penalty) {
+        mIsStarted = false;
+        showRecordedTime(time, penalty);
+        updateRunning();
+    }
+
     public void showRecordedTime(int time, int penalty) {
         if (mIsStarted || mIsHoldingForStart) return;
         mStartedAt = 0L;

@@ -438,7 +438,7 @@
     <string name="list_sort_descending">Descending</string>
 
     <string name="fork_notice">Based on TwistyTimer by Ariovaldo Neto and contributors.\nCopyright © 2016 Ariovaldo Neto\n\nModified on 29 December 2026 for TickyTimer with separate app identity, updated dependencies and revised credits. The app is now named CubiX Timer.\n\nYou may modify and redistribute this app under GPL v3 or later. It comes without warranty. See License for terms.</string>
-    <string name="upstream_source">TwistyTimer source on GitHub</string>
+    <string name="upstream_source">CubiX Timer source on GitHub</string>
     <string name="upstream_translations">TwistyTimer translators</string>
     <string name="nav_solves">Solves</string>
     <string name="nav_statistics">Statistics</string>
@@ -543,12 +543,21 @@
     <string name="practice_resume">Resume</string>
     <string name="practice_manual">Custom puzzle</string>
     <string name="practice_algorithms">Algorithm practice</string>
-    <string-array name="practice_modes">
-        <item>Selected theme</item><item>Light</item><item>Dark</item><item>System</item>
-    </string-array>
-    <string-array name="practice_mode_values" translatable="false">
-        <item>palette</item><item>white</item><item>black</item><item>system</item>
-    </string-array>
+    <string name="cubix_feedback">Send feedback on GitHub</string>
+    <string name="original_source">TwistyTimer source and contributors</string>
+    <string name="bt_use_timer">Use Bluetooth timer &#183; Tap for phone</string>
+    <string name="bt_use_phone">Use phone &#183; Tap for Bluetooth timer</string>
+    <string name="bt_switch_phone">Bluetooth timer connected and active. Switch to phone timing</string>
+    <string name="bt_switch_timer">Bluetooth timer connected. Phone timing active. Switch to Bluetooth timing</string>
+    <string name="bt_timer">Bluetooth timer</string>
+    <string name="bt_scan">Bluetooth devices</string>
+    <string name="bt_scanning">Scanning…</string>
+    <string name="bt_reset">Start inspection on Bluetooth timer reset</string>
+    <string name="bt_connecting">Connecting to timer...</string>
+    <string name="bt_error">Check Bluetooth, device permissions and timer availability.</string>
+    <string name="bt_connected">Timer connected. Tap Bluetooth to disconnect.</string>
+    <string name="bt_lost">Timer disconnected</string>
+    <string name="bt_empty">No timers found. Wake your timer and try again.</string>
     <string name="unarchive_empty">There are no archived solves in this category.</string>
     <string name="unarchive_invalid_count">Enter a number from 1 to %1$d.</string>
     <string name="multi_open">View %1$d scrambles</string>

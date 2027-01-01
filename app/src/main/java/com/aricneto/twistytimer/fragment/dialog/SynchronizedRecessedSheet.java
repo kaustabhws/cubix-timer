@@ -38,6 +38,27 @@ public abstract class SynchronizedRecessedSheet extends TiltBottomSheetDialogFra
         }
     }
 
+    @Override
+    public void onStart() {
+        super.onStart();
+        android.view.Window window = requireDialog().getWindow();
+        if (window == null) return;
+        window.clearFlags(android.view.WindowManager.LayoutParams.FLAG_TRANSLUCENT_NAVIGATION);
+        window.addFlags(android.view.WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS);
+        androidx.core.view.WindowCompat.setDecorFitsSystemWindows(window, false);
+        if (android.os.Build.VERSION.SDK_INT >= 30) {
+            android.view.WindowManager.LayoutParams params = window.getAttributes();
+            params.setFitInsetsTypes(0);
+            window.setAttributes(params);
+        }
+        window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        if (android.os.Build.VERSION.SDK_INT >= 29) window.setNavigationBarContrastEnforced(false);
+        View decor = window.getDecorView();
+        androidx.core.view.WindowCompat.getInsetsController(window, decor)
+                .setAppearanceLightNavigationBars(true);
+        decor.requestApplyInsets();
+    }
+
     @Nullable
     @Override
     protected TiltableHost findParentTiltHost() {

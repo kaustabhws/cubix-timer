@@ -26,15 +26,6 @@ final class PracticePreferences {
         Context context = screen.requireContext();
         Preference backup = screen.findPreference("practiceBackup");
         if (backup == null) return;
-        Preference appearance = screen.findPreference("appearanceMode");
-        if (appearance != null) {
-            appearance.setOnPreferenceChangeListener((preference, value) -> {
-                screen.requireView().post(() -> {
-                    if (screen.isAdded()) screen.requireActivity().recreate();
-                });
-                return true;
-            });
-        }
         for (String key : new String[]{"tempo", "stages"}) {
             androidx.preference.EditTextPreference entry = screen.findPreference(key);
             if (entry == null) continue;

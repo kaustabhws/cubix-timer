@@ -41,7 +41,7 @@ public class AboutActivity extends TimerActivity {
                         .positiveText(R.string.action_ok));
                     break;
                 case R.id.sourceButton:
-                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/aricneto/TwistyTimer"));
+                    Intent browserIntent = new Intent(Intent.ACTION_VIEW, Uri.parse("https://github.com/kaustabhws/cubix-timer"));
                     startActivity(browserIntent);
                     break;
             }
@@ -54,11 +54,23 @@ public class AboutActivity extends TimerActivity {
     }
 
     @Override
+    protected boolean usesLightSystemBars() {
+        int background = ThemeUtils.fetchAttrColor(this, R.attr.colorPrimary);
+        return androidx.core.graphics.ColorUtils.calculateLuminance(background) > 0.179;
+    }
+
+    @Override
     protected void onCreate(Bundle savedInstanceState) {
         setTheme(ThemeUtils.getPreferredTheme());
 
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_about);
+        // TimerActivity pads this container around the scroll view for both system bars.
+        findViewById(android.R.id.content).setBackgroundColor(
+                ThemeUtils.fetchAttrColor(this, R.attr.colorPrimary));
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            getWindow().setNavigationBarContrastEnforced(false);
+        }
         this.licenseButton = findViewById(R.id.licenseButton);
         this.sourceButton = findViewById(R.id.sourceButton);
         this.appVersion = findViewById(R.id.appVersion);
@@ -76,6 +88,10 @@ public class AboutActivity extends TimerActivity {
 
         licenseButton.setOnClickListener(clickListener);
         sourceButton.setOnClickListener(clickListener);
+        findViewById(R.id.feedbackButton).setOnClickListener(v -> startActivity(new Intent(
+                Intent.ACTION_VIEW, Uri.parse("https://github.com/kaustabhws/cubix-timer/issues"))));
+        findViewById(R.id.upstreamButton).setOnClickListener(v -> startActivity(new Intent(
+                Intent.ACTION_VIEW, Uri.parse("https://github.com/aricneto/TwistyTimer/graphs/contributors"))));
         translatorsButton.setOnClickListener(clickListener);
     }
 }

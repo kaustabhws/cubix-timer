@@ -133,6 +133,11 @@
         <item name="colorPrimaryDark">#121212</item>
         <item name="colorAccent">@color/md_indigo_200</item>
         <item name="android:windowBackground">#121212</item>
+        <item name="android:colorBackground">#121212</item>
+        <item name="android:textColor">#F5F5F5</item>
+        <item name="android:textColorPrimary">#F5F5F5</item>
+        <item name="android:textColorSecondary">#CCCCCC</item>
+        <item name="android:textColorTertiary">#BDBDBD</item>
         <item name="android:windowLightStatusBar">false</item>
         <item name="colorCardBackgroundFaded">#1C1C1C</item>
         <item name="colorItemListBackgroundSelected">#3A3A3A</item>
@@ -623,11 +628,14 @@
     </style>
 
     <style name="AppBottomSheetDialogTheme" parent="Theme.Design.Light.BottomSheetDialog">
+        <item name="enableEdgeToEdge">true</item>
+        <item name="android:navigationBarColor">@android:color/transparent</item>
         <item name="bottomSheetStyle">@style/AppModalStyle</item>
         <item name="android:windowAnimationStyle">@style/SynchronizedSheetWindowAnimation</item>
     </style>
 
     <style name="AppModalStyle" parent="Widget.Design.BottomSheet.Modal">
+        <item name="paddingBottomSystemWindowInsets">true</item>
         <item name="android:background">@drawable/outline_background_card_top</item>
     </style>
 

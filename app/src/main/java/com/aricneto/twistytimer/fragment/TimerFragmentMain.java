@@ -134,6 +134,16 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
     View puzzleSpinnerLayout;
 
     View navButtonSettings;
+
+    android.widget.ImageView timerBluetoothIcon() {
+        return mToolbar.findViewById(R.id.ble_timer);
+    }
+
+    void updateBluetoothVisibility(int page) {
+        View icon = timerBluetoothIcon();
+        icon.setVisibility(page == TIMER_PAGE && icon.hasOnClickListeners() ? View.VISIBLE : View.GONE);
+    }
+
     View navButtonCategory;
     private TextView cubeCountButton;
     private MultiBlindCountTip cubeCountTip;
@@ -687,6 +697,7 @@ public class TimerFragmentMain extends BaseFragment implements OnBackPressedInFr
      * @param pageNum
      */
     private void setupPage(int pageNum) {
+        if (mToolbar != null) updateBluetoothVisibility(pageNum);
         if (DEBUG_ME) Log.d(TAG, "setupPage(pageNum=" + pageNum + ")");
 
         if (actionMode != null)
